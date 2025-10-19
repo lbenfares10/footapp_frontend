@@ -1,0 +1,31 @@
+// React
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { DarkTheme, Theme as NavTheme } from "@react-navigation/native";
+
+// Navigation
+import RootNavigator from "./src/app/navigation/RootNavigator";
+
+// Theme
+import { palette } from "./src/shared/styles/theme";
+
+// Thème Navigation (conservateur, on reste proche de DarkTheme)
+const navigationTheme: NavTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: palette.background,
+    card: palette.background,
+    text: palette.primary,
+    border: "#00000000",
+    primary: palette.primary,
+  },
+};
+
+export default function App() {
+    return (
+        <NavigationContainer theme={navigationTheme}>
+            <RootNavigator />
+        </NavigationContainer>
+    );
+}

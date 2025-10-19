@@ -1,0 +1,56 @@
+import { Match } from "../../data/dto/Match";
+import { http } from "../../shared/lib/http";
+import { toLocalIsoString } from "../../shared/utils/date";
+
+export async function fetchMatchesList(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
+  const url = buildMatchesUrl(params);
+  const { data } = await http.get<Match[]>(url);
+  return data ?? [];
+}
+
+/** GET /api/matches/:id */
+export async function getMatchById(id: number) {
+  const { data } = await http.get(`/api/matches/${id}`);
+  return data;
+}
+
+/** POST /api/matches/:matchId/accepter/:pendingUserId?createurId=:userId */
+export async function acceptPending(matchId: number, pendingUserId: number, createurId: number) {
+  const { data } = await http.post(
+    `/api/matches/${matchId}/accepter/${pendingUserId}`,
+    null,
+    { params: { createurId } }
+  );
+  return data;
+}
+
+/** POST /api/matches/:matchId/refuser/:pendingUserId?createurId=:userId */
+export async function rejectPending(matchId: number, pendingUserId: number, createurId: number) {
+  const { data } = await http.post(
+    `/api/matches/${matchId}/refuser/${pendingUserId}`,
+    null,
+    { params: { createurId } }
+  );
+  return data;
+}
+
+
+
+function buildMatchesUrl(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
+  const { ville, dateIso, chosenFormat } = params;
+  const formattedDate = dateIso ? toLocalIsoString(dateIso) : undefined;
+
+  if (ville && formattedDate && chosenFormat) {
+    return `/api/matches/search?ville=${encodeURIComponent(ville)}&dateHeure=${encodeURIComponent(formattedDate)}&format=${encodeURIComponent(chosenFormat)}`;
+  }
+  if (ville && formattedDate) {
+    return `/api/matches/byVilleAndAfterDate?ville=${encodeURIComponent(ville)}&dateHeure=${encodeURIComponent(formattedDate)}`;
+  }
+  if (ville) {
+    return `/api/matches/byVille?ville=${encodeURIComponent(ville)}`;
+  }
+  if (formattedDate) {
+    return `/api/matches/byDate?dateHeure=${encodeURIComponent(formattedDate)}`;
+  }
+  return "/api/matches";
+}
