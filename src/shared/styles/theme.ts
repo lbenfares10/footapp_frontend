@@ -5,22 +5,32 @@
 //
 // !! Tu changes ici => toute l’app se met à jour !!
 
+// src/shared/styles/theme.ts
 export const palette = {
-  // Base (dark)
-  background: "#0f172a", // slate-900
-  surface: "#1f2937",    // slate-800
-  border: "#334155",     // slate-700
-  textPrimary: "#e5e7eb",// gray-200
-  textSecondary: "#94a3b8", // slate-400
+  // Fond général clair
+  background: "#f9fafb",
 
-  // Accents
-  primary: "#22c55e",    // green-500
-  secondary: "#94a3b8",
-  primaryMuted: "#16a34a",
-  info: "#60a5fa",       // blue-400
-  warning: "#f59e0b",
-  danger: "#ef4444",
+  // Surfaces (cartes, zones, headers)
+  surface: "#ffffff",
+  mutedBg: "#f3f4f6",
+  border: "#e5e7eb",
+
+  // Texte
+  textPrimary: "#111827",
+  textSecondary: "#374151",
+  textTertiary: "#6b7280",
+
+  // Couleurs principales
+  primary: "#16a34a",
+  primaryLight: "#86efac",
+  success: "#22c55e",
+  error: "#ef4444",
+  info: "#3b82f6",
+
+  // Accent
+  highlight: "#bbf7d0",
 };
+
 
 export const tokens = {
   radius: {
