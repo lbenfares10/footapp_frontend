@@ -1,0 +1,203 @@
+// SearchCard.tsx
+// ⚠️ On conserve 100% les props, la logique et DateTimePicker.
+// ✅ On ne change que l'affichage (verre dépoli, inputs plus lisibles sur image), + commentaires.
+
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from "react-native";
+import DateTimePicker from "@react-native-community/datetimepicker";
+
+// Thème & constantes
+import { palette } from "../../../shared/styles/theme";
+import { MATCH_FORMATS, MatchFormat } from "../../../shared/constants";
+
+type Props = {
+  ville: string;
+  onVilleChange: (v: string) => void;
+
+  date: Date;
+  onDateChange: (d: Date) => void;
+
+  format: MatchFormat;
+  onFormatChange: (f: MatchFormat) => void;
+
+  onSubmit: () => void;
+  disabled?: boolean;
+};
+
+export default function SearchCard({
+  ville,
+  onVilleChange,
+  date,
+  onDateChange,
+  format,
+  onFormatChange,
+  onSubmit,
+  disabled,
+}: Props) {
+  const [showPicker, setShowPicker] = useState(false);
+
+  const onPickDate = (_: any, selected?: Date) => {
+    setShowPicker(false);
+    const today = new Date(new Date().setHours(0, 0, 0, 0));
+    if (selected && selected >= today) {
+      onDateChange(selected);
+    }
+  };
+
+  return (
+    <View
+      style={styles.card}
+      accessibilityLabel="Formulaire recherche"
+      accessibilityHint="Renseigner ville, date et format"
+    >
+      {/* === Ville === */}
+      <View style={styles.row}>
+        <Text style={styles.label}>Ville</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Saisir une ville"
+          placeholderTextColor="rgba(255,255,255,0.7)"
+          value={ville}
+          onChangeText={onVilleChange}
+          returnKeyType="next"
+          accessibilityLabel="Saisir la ville du match"
+        />
+      </View>
+
+      {/* === Date === */}
+      <View style={styles.row}>
+        <Text style={styles.label}>Date</Text>
+        <TouchableOpacity
+          style={styles.input}
+          onPress={() => setShowPicker(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Choisir la date du match"
+        >
+          <Text style={styles.inputText}>{date.toLocaleDateString()}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* === DatePicker natif === */}
+      {showPicker && (
+        <DateTimePicker
+          mode="date"
+          value={date}
+          onChange={onPickDate}
+          minimumDate={new Date()}
+          display={Platform.select({ ios: "inline", android: "calendar" })}
+        />
+      )}
+
+      {/* === Format === */}
+      <View style={styles.row}>
+        <Text style={styles.label}>Format de match</Text>
+        <View style={styles.grid}>
+          {MATCH_FORMATS.map((f) => (
+            <TouchableOpacity
+              key={f}
+              style={[styles.chip, format === f && styles.chipActive]}
+              onPress={() => onFormatChange(f)}
+              accessibilityRole="button"
+              accessibilityLabel={`Choisir le format ${f}`}
+              accessibilityState={{ selected: format === f }}
+            >
+              <Text
+                style={[styles.chipText, format === f && styles.chipTextActive]}
+              >
+                {f}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* === CTA === */}
+      <TouchableOpacity
+        style={[styles.cta, disabled && styles.ctaDisabled]}
+        onPress={onSubmit}
+        disabled={!!disabled}
+        accessibilityRole="button"
+        accessibilityLabel="Rechercher des matches"
+        accessibilityState={{ disabled: !!disabled }}
+      >
+        <Text style={styles.ctaText}>Rechercher</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// === Styles : “verre dépoli” simple (sans lib), lisible sur image ===
+const styles = StyleSheet.create({
+  card: {
+    // Fond translucide pour l’effet glass sur l’image
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderColor: "rgba(255,255,255,0.35)",
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+
+    // Ombre douce (iOS) / elevation (Android)
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+
+  row: { marginBottom: 14 },
+
+  // Textes clairs (lisibles sur fond sombre de l'image)
+  label: {
+    color: "#fff",
+    opacity: 0.9,
+    marginBottom: 6,
+    fontWeight: "700",
+  },
+
+  input: {
+    backgroundColor: "rgba(255,255,255,0.14)", // input translucide
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  inputText: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+
+  chip: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  chipActive: {
+    backgroundColor: palette.primary, // on garde votre primaire
+    borderColor: palette.primary,
+  },
+  chipText: { color: "#fff", fontWeight: "800" },
+  chipTextActive: { color: palette.background },
+
+  cta: {
+    backgroundColor: palette.primary,
+    borderRadius: 14,
+    alignItems: "center",
+    paddingVertical: 16,
+    marginTop: 6,
+  },
+  ctaDisabled: { opacity: 0.6 },
+  ctaText: { color: palette.background, fontWeight: "800", fontSize: 16 },
+});
