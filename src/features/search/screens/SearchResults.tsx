@@ -100,7 +100,7 @@ export default function SearchResults({ route, navigation }: Props) {
         ({ item }: { item: Match }) => (
         <MatchCard
             item={item}
-            onDetails={(id) => navigation.navigate("MatchDetails", { matchId: id })} // on garde { id } pour respecter ta nav
+            onDetails={() => navigation.navigate("MatchDetails", { id: item.id })} // on garde { id } pour respecter ta nav
             onParticipate={handleParticipate}
         />
         ),

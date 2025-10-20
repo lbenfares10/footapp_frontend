@@ -36,7 +36,7 @@ export type SearchStackParamList = {
         date?: string;       // Param pour date (ISO string, optionnel)
         format?: string;     // Param pour format (ex: "5v5", optionnel)
         };
-    MatchDetails: { matchId: number };  // Param requis pour ID du match
+    MatchDetails: { id: number };  // Param requis pour ID du match
 };
 
 export type MyMatchesStackParamList = { 
