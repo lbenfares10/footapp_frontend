@@ -67,8 +67,8 @@ const s = StyleSheet.create({
     borderColor: palette.border,
     marginBottom: 6,
   },
-  itemText: { color: palette.textPrimary },
-  sub: { color: palette.textSecondary },
-  label: { color: palette.textSecondary, textAlign: "center", marginVertical: 8 },
+  itemText: { color: palette.text.primary },
+  sub: { color: palette.text.secondary },
+  label: { color: palette.text.secondary, textAlign: "center", marginVertical: 8 },
   closeBtn: { marginTop: 8, alignItems: "center" },
 });

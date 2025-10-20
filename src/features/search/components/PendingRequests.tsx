@@ -56,10 +56,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
   },
-  sectionTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginBottom: 8 },
-  sub: { color: palette.textSecondary },
+  sectionTitle: { color: palette.text.primary, fontSize: 16, fontWeight: "700", marginBottom: 8 },
+  sub: { color: palette.text.secondary },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
-  userLine: { color: palette.textPrimary },
+  userLine: { color: palette.text.primary },
 
   actions: { flexDirection: "row", gap: 8 },
 

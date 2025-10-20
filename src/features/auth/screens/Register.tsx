@@ -151,7 +151,7 @@ export default function Register({ navigation }: { navigation: any }) {
                     style={styles.eyeBtn}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                    <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={palette.textSecondary} />
+                    <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={palette.text.secondary} />
                 </TouchableOpacity>
                 </View>
                 <Text style={styles.hint}>8+ caractères, 1 minuscule, 1 majuscule, 1 chiffre.</Text>
@@ -251,15 +251,15 @@ export default function Register({ navigation }: { navigation: any }) {
 
 const styles = StyleSheet.create({
   container: { padding: 20, backgroundColor: palette.background, gap: 14 },
-  title: { fontSize: 28, color: palette.textPrimary, marginBottom: 10, textAlign: "center", marginTop: 20 },
+  title: { fontSize: 28, color: palette.text.primary, marginBottom: 10, textAlign: "center", marginTop: 20 },
   formGroup: { marginBottom: 12 },
-  label: { color: palette.textSecondary, marginBottom: 6 },
+  label: { color: palette.text.secondary, marginBottom: 6 },
   input: {
     backgroundColor: palette.surface,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: palette.textPrimary,
+    color: palette.text.primary,
     borderWidth: 1,
     borderColor: palette.border,
   },
@@ -267,18 +267,18 @@ const styles = StyleSheet.create({
   inputPwdWrapper: { position: "relative", justifyContent: "center" },
   inputPwd: { paddingRight: 44 },
   eyeBtn: { position: "absolute", right: 10, height: "100%", justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
-  hint: { color: palette.textSecondary, marginTop: 6, fontSize: 12 },
+  hint: { color: palette.text.secondary, marginTop: 6, fontSize: 12 },
 
   segmentRow: { flexDirection: "row", gap: 10 },
   segment: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: "#111827", borderWidth: 1, borderColor: "#374151", alignItems: "center" },
   segmentActive: { backgroundColor: palette.primary, borderColor: palette.primary },
-  segmentText: { color: palette.textPrimary, fontWeight: "600" },
+  segmentText: { color: palette.text.primary, fontWeight: "600" },
   segmentTextActive: { color: "#0b1220" },
 
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   chip: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#111827", borderWidth: 1, borderColor: "#374151" },
   chipActive: { backgroundColor: "#3b82f6", borderColor: "#3b82f6" },
-  chipText: { color: palette.textPrimary, fontWeight: "600" },
+  chipText: { color: palette.text.primary, fontWeight: "600" },
   chipTextActive: { color: "#0b1220" },
 
   button: { backgroundColor: palette.primary, borderRadius: 10, paddingVertical: 14, alignItems: "center", marginTop: 8 },

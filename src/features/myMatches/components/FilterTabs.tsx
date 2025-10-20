@@ -35,6 +35,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   tabActive: { backgroundColor: palette.primary, borderColor: palette.primary },
-  tabText: { color: palette.textPrimary, fontWeight: "700" },
+  tabText: { color: palette.text.primary, fontWeight: "700" },
   tabTextActive: { color: palette.background },
 });

@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 12, paddingBottom: 24, backgroundColor: palette.background },
   itemSep: { height: 10 },
   sectionSep: { height: 18 },
-  sectionHeader: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", paddingHorizontal: 12, marginBottom: 8, marginTop: 14 },
-  empty: { color: palette.textSecondary, textAlign: "center", marginTop: 32 },
+  sectionHeader: { color: palette.text.primary, fontSize: 16, fontWeight: "700", paddingHorizontal: 12, marginBottom: 8, marginTop: 14 },
+  empty: { color: palette.text.secondary, textAlign: "center", marginTop: 32 },
   error: { color: palette.danger, textAlign: "center" },
 });

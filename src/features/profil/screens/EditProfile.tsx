@@ -155,7 +155,7 @@ export default function EditProfile() {
           placeholder="Nom complet"
           value={user.nomComplet}
           onChangeText={(t) => setUser({ ...user, nomComplet: t })}
-          placeholderTextColor={palette.textSecondary}
+          placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
           blurOnSubmit={false}
           returnKeyType="next"
@@ -166,7 +166,7 @@ export default function EditProfile() {
           placeholder="Ville"
           value={user.ville}
           onChangeText={(t) => setUser({ ...user, ville: t })}
-          placeholderTextColor={palette.textSecondary}
+          placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
           blurOnSubmit={false}
           returnKeyType="next"
@@ -177,7 +177,7 @@ export default function EditProfile() {
           placeholder="Niveau de jeu (ex: Amateur, Pro)"
           value={user.niveauJeu}
           onChangeText={(t) => setUser({ ...user, niveauJeu: t })}
-          placeholderTextColor={palette.textSecondary}
+          placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
           blurOnSubmit={false}
           returnKeyType="next"
@@ -188,7 +188,7 @@ export default function EditProfile() {
           placeholder="Position préférée (ex: Attaquant)"
           value={user.positionPreferee}
           onChangeText={(t) => setUser({ ...user, positionPreferee: t })}
-          placeholderTextColor={palette.textSecondary}
+          placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
           blurOnSubmit={true}
           returnKeyType="done"
@@ -200,7 +200,7 @@ export default function EditProfile() {
           placeholder="Email (non éditable)"
           value={user.email}
           editable={false}
-          placeholderTextColor={palette.textSecondary}
+          placeholderTextColor={palette.text.secondary}
         />
 
         <TouchableOpacity
@@ -232,11 +232,11 @@ const s = StyleSheet.create({
     backgroundColor: palette.background,
     padding: 20,
   },
-  loadingText: { color: palette.textSecondary, marginTop: 10, fontSize: 16 },
+  loadingText: { color: palette.text.secondary, marginTop: 10, fontSize: 16 },
 
   container: { flex: 1, backgroundColor: palette.background, padding: 16 },
   title: {
-    color: palette.textPrimary,
+    color: palette.text.primary,
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20,
@@ -244,7 +244,7 @@ const s = StyleSheet.create({
   },
   input: {
     backgroundColor: palette.surface,
-    color: palette.textPrimary,
+    color: palette.text.primary,
     padding: 15,
     borderRadius: 10,
     marginBottom: 15,
@@ -252,7 +252,7 @@ const s = StyleSheet.create({
     borderColor: palette.border,
     fontSize: 16,
   },
-  disabledInput: { backgroundColor: palette.secondary, color: palette.textSecondary },
+  disabledInput: { backgroundColor: palette.secondary, color: palette.text.secondary },
 
   saveBtn: {
     backgroundColor: palette.primary,
@@ -261,11 +261,11 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-  saveBtnDisabled: { backgroundColor: palette.textSecondary, opacity: 0.6 },
+  saveBtnDisabled: { backgroundColor: palette.text.secondary, opacity: 0.6 },
   saveText: { color: palette.background, fontWeight: "bold", fontSize: 16 },
 
   cancelBtn: {
-    backgroundColor: palette.textSecondary,
+    backgroundColor: palette.text.secondary,
     padding: 15,
     borderRadius: 10,
     alignItems: "center",

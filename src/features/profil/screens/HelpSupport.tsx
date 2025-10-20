@@ -29,7 +29,7 @@ const AccordionItem = memo(function AccordionItem({
         activeOpacity={0.8}
       >
         <Text style={s.questionText}>{title}</Text>
-        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={20} color={palette.textPrimary} />
+        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={20} color={palette.text.primary} />
       </TouchableOpacity>
       {expanded && <Text style={s.answerText}>{answer}</Text>}
     </View>
@@ -91,7 +91,7 @@ const s = StyleSheet.create({
   containerContent: { paddingBottom: 24 },
 
   title: {
-    color: palette.textPrimary,
+    color: palette.text.primary,
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 12,
@@ -130,10 +130,10 @@ const s = StyleSheet.create({
     alignItems: "center",
     padding: 15,
   },
-  questionText: { color: palette.textPrimary, fontSize: 16, flex: 1, paddingRight: 10 },
+  questionText: { color: palette.text.primary, fontSize: 16, flex: 1, paddingRight: 10 },
 
   answerText: {
-    color: palette.textPrimary,
+    color: palette.text.primary,
     fontSize: 14,
     padding: 15,
     backgroundColor: palette.background,

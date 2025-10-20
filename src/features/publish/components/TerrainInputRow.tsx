@@ -31,7 +31,7 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 12,
   },
-  value: { color: palette.textPrimary },
+  value: { color: palette.text.primary },
   placeholder: { color: palette.secondary },
   addBtn: { backgroundColor: palette.primary, borderRadius: 6, marginLeft: 8, paddingVertical: 12, paddingHorizontal: 16 },
   addBtnText: { color: palette.background, fontWeight: "600" },

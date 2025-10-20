@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
 
   content: { flex: 1, marginLeft: 12 },
   top: { flexDirection: "row", justifyContent: "space-between" },
-  name: { fontSize: 16, fontWeight: "700", color: palette.textPrimary },
-  time: { fontSize: 12, color: palette.textSecondary },
-  preview: { marginTop: 4, fontSize: 14, color: palette.textSecondary },
+  name: { fontSize: 16, fontWeight: "700", color: palette.text.primary },
+  time: { fontSize: 12, color: palette.text.secondary },
+  preview: { marginTop: 4, fontSize: 14, color: palette.text.secondary },
 });

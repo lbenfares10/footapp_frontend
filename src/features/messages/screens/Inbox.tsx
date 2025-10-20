@@ -267,7 +267,7 @@ export default function Inbox() {
         keyExtractor={(c) => c.id}
         renderItem={renderConversation}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.textPrimary} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.text.primary} />
         }
         ListEmptyComponent={
           <View style={styles.convEmpty}>
@@ -284,20 +284,20 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: palette.background },
   centerPad: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16, backgroundColor: palette.background },
-  loadingText: { marginTop: 8, color: palette.textSecondary },
+  loadingText: { marginTop: 8, color: palette.text.secondary },
   error: { marginBottom: 12, textAlign: "center", color: palette.danger },
 
-  retry: { backgroundColor: palette.textPrimary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 },
+  retry: { backgroundColor: palette.text.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 },
   retryText: { color: palette.background, fontWeight: "600" },
 
   header: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.border },
-  title: { fontSize: 20, fontWeight: "800", color: palette.textPrimary },
-  subtitle: { fontSize: 12, color: palette.textSecondary, marginTop: 2 },
+  title: { fontSize: 20, fontWeight: "800", color: palette.text.primary },
+  subtitle: { fontSize: 12, color: palette.text.secondary, marginTop: 2 },
 
   suggestions: { paddingVertical: 10 },
   suggestionsContent: { paddingHorizontal: 16 },
   suggestionsEmpty: { paddingHorizontal: 16 },
-  muted: { color: palette.textSecondary },
+  muted: { color: palette.text.secondary },
 
   convContent: { paddingVertical: 6 },
   convEmpty: { alignItems: "center", marginTop: 40 },

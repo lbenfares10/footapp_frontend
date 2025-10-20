@@ -30,8 +30,8 @@ export default function MyMatchCard({ item, onDetails }: Props) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: palette.surface, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: palette.border },
-  title: { color: palette.textPrimary, fontSize: 16, fontWeight: "700" },
-  sub: { color: palette.textSecondary, marginTop: 6 },
+  title: { color: palette.text.primary, fontSize: 16, fontWeight: "700" },
+  sub: { color: palette.text.secondary, marginTop: 6 },
   btn: { marginTop: 10, backgroundColor: palette.primary, borderRadius: 10, paddingVertical: 10, alignItems: "center" },
   btnText: { color: palette.background, fontWeight: "700" },
 });

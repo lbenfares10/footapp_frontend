@@ -21,5 +21,5 @@ export default function SuggestionItem({ displayName, avatarUrl, onPress }: Prop
 const styles = StyleSheet.create({
   root: { alignItems: "center", marginRight: 12, width: 72 },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.surface },
-  name: { marginTop: 6, fontSize: 12, color: palette.textSecondary, textAlign: "center" },
+  name: { marginTop: 6, fontSize: 12, color: palette.text.secondary, textAlign: "center" },
 });

@@ -45,12 +45,12 @@ export default function MatchCard({ item, onDetails, onParticipate }: Props) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: palette.surface, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: palette.border },
-  title: { color: palette.textPrimary, fontSize: 15, fontWeight: "700" },
-  sub: { color: palette.textSecondary, marginTop: 6 },
+  title: { color: palette.text.primary, fontSize: 15, fontWeight: "700" },
+  sub: { color: palette.text.secondary, marginTop: 6 },
   row: { flexDirection: "row", gap: 10, marginTop: 12 },
   btn: { flex: 1, backgroundColor: palette.primary, borderRadius: 10, paddingVertical: 10, alignItems: "center" },
   btnText: { color: palette.background, fontWeight: "700" },
   btnSecondary: { flex: 1, backgroundColor: palette.surface, borderRadius: 10, paddingVertical: 10, alignItems: "center", borderWidth: 1, borderColor: palette.border },
-  btnSecondaryText: { color: palette.textPrimary, fontWeight: "700" },
+  btnSecondaryText: { color: palette.text.primary, fontWeight: "700" },
   btnDisabled: { opacity: 0.5 },
 });

@@ -12,7 +12,7 @@ export default function ChatStack() {
     <Stack.Navigator
       screenOptions={{
         headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.textPrimary,
+        headerTintColor: palette.text.primary,
         headerTitleStyle: { fontWeight: "700" },
       }}
     >

@@ -9,7 +9,7 @@ const Stack = createNativeStackNavigator();
 export default function MyMatchesStack() {
   return (
     <Stack.Navigator
-      screenOptions={{ headerStyle: { backgroundColor: palette.background }, headerTintColor: palette.textPrimary }}
+      screenOptions={{ headerStyle: { backgroundColor: palette.background }, headerTintColor: palette.text.primary }}
     >
       <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: "Vos matchs" }} />
       <Stack.Screen name="MatchDetails" component={MatchDetails} options={{ title: "Détails du match" }} />

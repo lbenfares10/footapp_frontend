@@ -64,7 +64,7 @@ export default function Settings() {
         <Switch
           value={notifications}
           onValueChange={toggleNotifications}
-          trackColor={{ false: palette.textSecondary, true: palette.primary }}
+          trackColor={{ false: palette.text.secondary, true: palette.primary }}
           thumbColor={palette.background}
         />
       </View>
@@ -74,7 +74,7 @@ export default function Settings() {
         <Switch
           value={darkMode}
           onValueChange={toggleDarkMode}
-          trackColor={{ false: palette.textSecondary, true: palette.primary }}
+          trackColor={{ false: palette.text.secondary, true: palette.primary }}
           thumbColor={palette.background}
         />
       </View>
@@ -106,7 +106,7 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.background, padding: 16 },
-  title: { color: palette.textPrimary, fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
+  title: { color: palette.text.primary, fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
 
   settingRow: {
     flexDirection: "row",
@@ -119,11 +119,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
   },
-  label: { color: palette.textPrimary, fontSize: 16 },
+  label: { color: palette.text.primary, fontSize: 16 },
 
   languageOptions: { flexDirection: "row", marginTop: 5, justifyContent: "space-around" },
   langBtn: {
-    backgroundColor: palette.textSecondary,
+    backgroundColor: palette.text.secondary,
     paddingHorizontal: 15,
     paddingVertical: 8,
     borderRadius: 6,

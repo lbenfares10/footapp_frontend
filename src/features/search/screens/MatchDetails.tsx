@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: palette.background },
   screen: { padding: 16, backgroundColor: palette.background },
 
-  title: { color: palette.textPrimary, fontSize: 20, fontWeight: "700", marginBottom: 12 },
-  line: { color: palette.textSecondary, marginTop: 8 },
-  muted: { color: palette.textSecondary },
+  title: { color: palette.text.primary, fontSize: 20, fontWeight: "700", marginBottom: 12 },
+  line: { color: palette.text.secondary, marginTop: 8 },
+  muted: { color: palette.text.secondary },
 });

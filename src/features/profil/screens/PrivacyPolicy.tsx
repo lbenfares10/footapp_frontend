@@ -20,7 +20,7 @@ export default function PrivacyPolicy() {
           accessibilityRole="button"
           accessibilityLabel="Revenir en arrière"
         >
-          <Ionicons name="arrow-back" size={20} color={palette.textPrimary} />
+          <Ionicons name="arrow-back" size={20} color={palette.text.primary} />
           <Text style={styles.backText}>Retour</Text>
         </TouchableOpacity>
 
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     borderBottomColor: palette.border,
   },
   backBtn: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingRight: 8 },
-  backText: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginLeft: 4 },
-  title: { color: palette.textPrimary, fontSize: 18, fontWeight: "800", flex: 1, textAlign: "center" },
+  backText: { color: palette.text.primary, fontSize: 16, fontWeight: "700", marginLeft: 4 },
+  title: { color: palette.text.primary, fontSize: 18, fontWeight: "800", flex: 1, textAlign: "center" },
 
   body: {
     paddingHorizontal: 16,
@@ -123,13 +123,13 @@ const styles = StyleSheet.create({
     maxWidth: 820,
   },
   sectionTitle: { color: palette.primary, fontSize: 18, fontWeight: "700", marginTop: 18, marginBottom: 8 },
-  text: { color: palette.textPrimary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
-  link: { color: palette.textPrimary, textDecorationLine: "underline" },
+  text: { color: palette.text.primary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
+  link: { color: palette.text.primary, textDecorationLine: "underline" },
 
-  footer: { color: palette.textSecondary, textAlign: "center", marginTop: 20, marginBottom: 20, fontSize: 14, fontStyle: "italic" },
+  footer: { color: palette.text.secondary, textAlign: "center", marginTop: 20, marginBottom: 20, fontSize: 14, fontStyle: "italic" },
 
   mailBtn: {
-    backgroundColor: palette.textPrimary,
+    backgroundColor: palette.text.primary,
     padding: 12,
     borderRadius: 8,
     alignItems: "center",

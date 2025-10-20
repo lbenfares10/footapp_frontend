@@ -15,8 +15,8 @@ export default function ProfileStack() {
     <Stack.Navigator
       screenOptions={{
         headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.textPrimary,
-        headerTitleStyle: { color: palette.textPrimary, fontWeight: "700" },
+        headerTintColor: palette.text.primary,
+        headerTitleStyle: { color: palette.text.primary, fontWeight: "700" },
         headerShown: false, // pour clean UX ; tu peux le passer à true si tu veux des boutons Retour
       }}
     >

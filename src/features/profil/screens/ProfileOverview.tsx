@@ -168,27 +168,27 @@ export default function ProfileOverview() {
       {/* Infos */}
       <View style={s.infoSection}>
         <View style={s.infoRow}>
-          <Ionicons name="person-outline" size={20} color={palette.textSecondary} style={s.icon} />
+          <Ionicons name="person-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Nom :</Text>
           <Text style={s.value}>{user?.nomComplet ?? "-"}</Text>
         </View>
         <View style={s.infoRow}>
-          <Ionicons name="mail-outline" size={20} color={palette.textSecondary} style={s.icon} />
+          <Ionicons name="mail-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Email :</Text>
           <Text style={s.value}>{user?.email}</Text>
         </View>
         <View style={s.infoRow}>
-          <Ionicons name="location-outline" size={20} color={palette.textSecondary} style={s.icon} />
+          <Ionicons name="location-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Ville :</Text>
           <Text style={s.value}>{user?.ville ?? "-"}</Text>
         </View>
         <View style={s.infoRow}>
-          <Ionicons name="star-outline" size={20} color={palette.textSecondary} style={s.icon} />
+          <Ionicons name="star-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Niveau :</Text>
           <Text style={s.value}>{user?.niveauJeu ?? "-"}</Text>
         </View>
         <View style={s.infoRow}>
-          <Ionicons name="football-outline" size={20} color={palette.textSecondary} style={s.icon} />
+          <Ionicons name="football-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Position :</Text>
           <Text style={s.value}>{user?.positionPreferee ?? "-"}</Text>
         </View>
@@ -212,7 +212,7 @@ export default function ProfileOverview() {
 const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: palette.background, padding: 20 },
   screen: { flex: 1, backgroundColor: palette.background },
-  loadingText: { color: palette.textSecondary, marginTop: 10, fontSize: 16 },
+  loadingText: { color: palette.text.secondary, marginTop: 10, fontSize: 16 },
   errorText: { color: palette.danger, fontSize: 16, textAlign: "center", marginVertical: 10 },
   retryBtn: { backgroundColor: palette.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, marginTop: 10 },
   retryText: { color: palette.background, fontWeight: "bold" },
@@ -231,7 +231,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  title: { color: palette.textPrimary, fontSize: 20, fontWeight: "700", marginBottom: 24, textAlign: "center" },
+  title: { color: palette.text.primary, fontSize: 20, fontWeight: "700", marginBottom: 24, textAlign: "center" },
 
   infoSection: { paddingHorizontal: 16 },
   infoRow: {
@@ -245,8 +245,8 @@ const s = StyleSheet.create({
     borderColor: palette.border,
   },
   icon: { marginRight: 12 },
-  label: { color: palette.textSecondary, fontSize: 16, flex: 1 },
-  value: { color: palette.textPrimary, fontSize: 16, flex: 2 },
+  label: { color: palette.text.secondary, fontSize: 16, flex: 1 },
+  value: { color: palette.text.primary, fontSize: 16, flex: 2 },
 
   actions: { padding: 16 },
   editBtn: {

@@ -112,7 +112,7 @@ export default function Login() {
                             style={styles.eyeBtn}
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         >
-                            <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={palette.textSecondary} />
+                            <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={palette.text.secondary} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -144,15 +144,15 @@ export default function Login() {
 // Styles : palette centrale (zéro couleur magique en dur ailleurs dans l'app)
 const styles = StyleSheet.create({
     container: { flexGrow: 1, padding: 20, backgroundColor: palette.background, justifyContent: "center" },
-    title: { fontSize: 28, color: palette.textPrimary, marginBottom: 24, textAlign: "center" },
+    title: { fontSize: 28, color: palette.text.primary, marginBottom: 24, textAlign: "center" },
     formGroup: { marginBottom: 14 },
-    label: { color: palette.textSecondary, marginBottom: 6 },
+    label: { color: palette.text.secondary, marginBottom: 6 },
     input: {
         backgroundColor: palette.surface,
         borderRadius: 10,
         paddingHorizontal: 14,
         paddingVertical: 12,
-        color: palette.textPrimary,
+        color: palette.text.primary,
         borderWidth: 1,
         borderColor: palette.border,
     },

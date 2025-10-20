@@ -24,10 +24,10 @@ export default function ProfileDrawer() {
       screenOptions={{
         drawerStyle: { backgroundColor: palette.background, width: 280 },
         drawerActiveTintColor: palette.primary,
-        drawerInactiveTintColor: palette.textSecondary,
+        drawerInactiveTintColor: palette.text.secondary,
         headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.textPrimary,
-        headerTitleStyle: { color: palette.textPrimary, fontSize: 18, fontWeight: "bold" }
+        headerTintColor: palette.text.primary,
+        headerTitleStyle: { color: palette.text.primary, fontSize: 18, fontWeight: "bold" }
       }}
     >
       {/* Écran principal */}

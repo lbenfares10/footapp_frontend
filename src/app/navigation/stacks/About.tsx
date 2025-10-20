@@ -67,7 +67,7 @@ const s = StyleSheet.create({
   containerContent: { paddingBottom: 24 },
 
   title: {
-    color: palette.textPrimary,
+    color: palette.text.primary,
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 12,
@@ -90,10 +90,10 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
   },
-  description: { color: palette.textPrimary, fontSize: 16, lineHeight: 22 },
+  description: { color: palette.text.primary, fontSize: 16, lineHeight: 22 },
 
-  label: { color: palette.textSecondary, fontSize: 16, fontWeight: "bold", marginBottom: 5 },
-  value: { color: palette.textPrimary, fontSize: 16 },
+  label: { color: palette.text.secondary, fontSize: 16, fontWeight: "bold", marginBottom: 5 },
+  value: { color: palette.text.primary, fontSize: 16 },
 
   linkBtn: {
     flexDirection: "row",
@@ -106,5 +106,5 @@ const s = StyleSheet.create({
   },
   linkText: { color: palette.background, fontWeight: "bold", marginLeft: 8, fontSize: 16 },
 
-  footer: { color: palette.textSecondary, textAlign: "center", marginTop: 20, fontSize: 14 },
+  footer: { color: palette.text.secondary, textAlign: "center", marginTop: 20, fontSize: 14 },
 });

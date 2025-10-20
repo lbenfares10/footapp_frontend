@@ -20,7 +20,7 @@ export default function AuthStack() {
     <Stack.Navigator
       screenOptions={{
         headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.textPrimary
+        headerTintColor: palette.text.primary
     }}
     >
       <Stack.Screen name="Splash" component={Splash} options={{ headerShown: false }} />

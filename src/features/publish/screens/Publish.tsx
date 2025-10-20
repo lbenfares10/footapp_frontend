@@ -238,25 +238,25 @@ export default function Publish() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.background },
-  title: { color: palette.textPrimary, fontSize: 20, fontWeight: "700", marginBottom: 12, paddingHorizontal: 12, paddingTop: 8 },
+  title: { color: palette.text.primary, fontSize: 20, fontWeight: "700", marginBottom: 12, paddingHorizontal: 12, paddingTop: 8 },
 
-  label: { color: palette.textSecondary, marginTop: 10, marginBottom: 6, paddingHorizontal: 12 },
-  labelInline: { color: palette.textSecondary },
+  label: { color: palette.text.secondary, marginTop: 10, marginBottom: 6, paddingHorizontal: 12 },
+  labelInline: { color: palette.text.secondary },
 
   input: {
     backgroundColor: palette.surface,
-    color: palette.textPrimary,
+    color: palette.text.primary,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: palette.border,
     marginHorizontal: 12,
   },
-  value: { color: palette.textPrimary },
+  value: { color: palette.text.primary },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4, paddingHorizontal: 12 },
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, marginRight: 8, marginBottom: 4 },
   chipActive: { backgroundColor: palette.primary, borderColor: palette.primary },
-  chipText: { color: palette.textPrimary, fontWeight: "700" },
+  chipText: { color: palette.text.primary, fontWeight: "700" },
   chipTextActive: { color: palette.background },
 
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingHorizontal: 12 },

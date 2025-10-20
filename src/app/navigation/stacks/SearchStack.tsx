@@ -16,7 +16,7 @@ export default function SearchStack() {
       initialRouteName="SearchHome"
       screenOptions={{
         headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.textPrimary,
+        headerTintColor: palette.text.primary,
         contentStyle: { backgroundColor: palette.background },
       }}
     >

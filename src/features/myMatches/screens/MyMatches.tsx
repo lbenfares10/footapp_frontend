@@ -96,5 +96,5 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: palette.background },
   listContent: { padding: 12, paddingBottom: 24 },
   itemSep: { height: 10 },
-  empty: { color: palette.textSecondary, textAlign: "center", marginTop: 30 },
+  empty: { color: palette.text.secondary, textAlign: "center", marginTop: 30 },
 });

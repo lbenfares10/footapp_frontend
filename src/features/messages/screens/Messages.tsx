@@ -314,7 +314,7 @@ export default function Messages({ otherUserId = 2 }: Props) {
               value={text}
               onChangeText={setText}
               placeholder="Écrire un message…"
-              placeholderTextColor={palette.textSecondary}
+              placeholderTextColor={palette.text.secondary}
               style={styles.input}
               multiline
               onSubmitEditing={onSend}
@@ -339,23 +339,23 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: palette.background },
   centerPad: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16, backgroundColor: palette.background },
-  loadingText: { marginTop: 8, color: palette.textSecondary },
+  loadingText: { marginTop: 8, color: palette.text.secondary },
   error: { marginBottom: 12, textAlign: "center", color: palette.danger },
 
-  retry: { backgroundColor: palette.textPrimary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 },
+  retry: { backgroundColor: palette.text.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 },
   retryText: { color: palette.background, fontWeight: "600" },
 
   header: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.border },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: palette.textPrimary },
-  headerSubtitle: { fontSize: 12, color: palette.textSecondary, marginTop: 2 },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: palette.text.primary },
+  headerSubtitle: { fontSize: 12, color: palette.text.secondary, marginTop: 2 },
 
   listContent: { paddingTop: 8, paddingBottom: 12 },
 
   inputBar: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: palette.border },
   inputWrap: { flex: 1, borderWidth: 1, borderColor: palette.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: palette.surface },
-  input: { fontSize: 16, color: palette.textPrimary },
+  input: { fontSize: 16, color: palette.text.primary },
 
-  sendBtn: { backgroundColor: palette.textPrimary, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
-  sendBtnDisabled: { backgroundColor: palette.textSecondary },
+  sendBtn: { backgroundColor: palette.text.primary, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
+  sendBtnDisabled: { backgroundColor: palette.text.secondary },
   sendText: { color: palette.background, fontWeight: "700" },
 });
