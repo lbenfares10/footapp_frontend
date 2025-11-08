@@ -11,7 +11,7 @@ import { palette } from "../../../shared/styles/theme";
 // Screens
 import Login from "../../../features/auth/screens/Login";
 import Register from "../../../features/auth/screens/Register";
-import Splash from "../../../features/auth/screens/Splash";
+import ResetPassword from "../../../features/auth/screens/ResetPassword";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -23,9 +23,9 @@ export default function AuthStack() {
         headerTintColor: palette.text.primary
     }}
     >
-      <Stack.Screen name="Splash" component={Splash} options={{ headerShown: false }} />
-      <Stack.Screen name="Login" component={Login} options={{ title: "Connexion" }} />
+      <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
       <Stack.Screen name="Register" component={Register} options={{ title: "Créer un compte" }} />
+      <Stack.Screen name="ResetPassword" component={ResetPassword} options={{ title: "Réinitialiser le mot de passe" }} />
     </Stack.Navigator>
   );
 }

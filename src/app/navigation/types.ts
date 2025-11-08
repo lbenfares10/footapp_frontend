@@ -4,6 +4,7 @@ import { NativeStackNavigationProp, NativeStackScreenProps } from "@react-naviga
 
 /** ----- Root ----- */
 export type RootStackParamList = {
+  Splash: undefined;
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
 };
@@ -14,9 +15,9 @@ export type RootNavigationProp<ParamList extends RootStackParamList = RootStackP
 
 /** ----- Auth stack ----- */
 export type AuthStackParamList = {
-  Splash: undefined;
   Login: undefined;
   Register: undefined;
+  ResetPassword: { token: string };
 };
 
 /** ----- Tabs ----- */

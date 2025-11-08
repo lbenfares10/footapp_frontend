@@ -1,11 +1,9 @@
 // React
 import React, { useEffect, useState, useCallback } from "react";
 import { View, Text, StyleSheet, ActivityIndicator, Alert, ScrollView } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // API
 import { acceptPending, getMatchById, rejectPending } from "../api";
-import { http } from "../../../shared/lib/http";
 
 // Theme
 import { palette } from "../../../shared/styles/theme";
@@ -13,33 +11,19 @@ import { palette } from "../../../shared/styles/theme";
 // Composants
 import PendingRequests from "../components/PendingRequests";
 
+// Provider
+import { useAuth } from "../../auth/provider/AuthProvider";
+
 
 export default function MatchDetails({ route }: any) {
     const id = route?.params?.id as number;
 
+    const { user } = useAuth(); // 👈 on récupère l’utilisateur courant
+    const userId = user?.id ?? null;
+
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-
-    // user courant (id) + "acting" : pending userId en cours d'action (désactive le bouton)
-    const [userId, setUserId] = useState<number | null>(null);
     const [acting, setActing] = useState<number | null>(null);
-
-    // charge l'userId courant (silencieux si non connecté)
-    const loadUserId = useCallback(async () => {
-        try {
-            const token = await AsyncStorage.getItem("authToken");
-            if (!token) return;
-            const base64 = token.split(".")[1];
-            if (!base64) return;
-            const json = JSON.parse(atob(base64.replace(/-/g, "+").replace(/_/g, "/")));
-            const email = json?.sub as string | undefined;
-            if (!email) return;
-            const u = await http.get(`/api/utilisateurs/email/${encodeURIComponent(email)}`);
-            setUserId(u.data.id as number);
-        } catch {
-        // silencieux: l’écran reste consultable sans actions si non connecté
-        }
-    }, []);
 
     // charge les données du match
     const loadMatch = useCallback(async () => {
@@ -55,10 +39,9 @@ export default function MatchDetails({ route }: any) {
 
     useEffect(() => {
         (async () => {
-        await loadUserId();
         await loadMatch();
         })();
-    }, [loadUserId, loadMatch]);
+    }, [loadMatch]);
 
     // --- actions (accepter / refuser) ---
     const accept = useCallback(

@@ -2,15 +2,16 @@
 // ✅ Layout full-screen fiable, aucune logique modifiée.
 
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ImageBackground, Dimensions } from "react-native";
+import { View, Text, StyleSheet, ImageBackground, Dimensions, Button } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 
-import KeyboardContainer from "../../../shared/ui/containers/KeyboardContainer";
+import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { palette } from "../../../shared/styles/theme";
 import { SearchStackParamList } from "../../../app/navigation/types";
 import { MatchFormat } from "../../../shared/constants";
 import SearchCard from "../components/SearchCard";
+import { useAuth } from "../../auth/provider/AuthProvider";
 
 type SearchNav = NativeStackNavigationProp<SearchStackParamList>;
 
@@ -20,6 +21,8 @@ export default function SearchHome() {
   const [ville, setVille] = useState("");
   const [date, setDate] = useState(new Date());
   const [format, setFormat] = useState<MatchFormat>("");
+
+  const { user, token, isAuthenticated, signOut } = useAuth();
 
   const onSearch = () => {
     if (!(ville && format)) return;
@@ -70,7 +73,21 @@ export default function SearchHome() {
               disabled={!(ville && format)}
             />
           </View>
+          {/* // Affichage de l'utilisateur connecté (si besoin)
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor:'white' }}>
+            <>
+                <Text>Bienvenue {user?.nomComplet}</Text>
+                <Text>Email : {user?.email}</Text>
+                <Text>Token : {token?.slice(0, 20)}...</Text>
+                <Text>isAuthenticated : {String(isAuthenticated)}</Text>
+
+                <Button title="Se déconnecter" onPress={signOut} />
+            </>
+          
+          </View>*/}
         </View>
+
+        
       </View>
     </KeyboardContainer>
   );

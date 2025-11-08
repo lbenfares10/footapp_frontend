@@ -7,4 +7,5 @@ export type Position = (typeof POSITIONS)[number] | "";
 export type MatchFormat = (typeof MATCH_FORMATS)[number] | "";
 
 // Constantes de STORAGE
- export const AUTH_TOKEN_KEY = "authToken";
+ export const AUTH_TOKEN_KEY = "authTOKEN";
+ export const AUTH_USER_KEY = "authUSER";

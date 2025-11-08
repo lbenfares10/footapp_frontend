@@ -8,6 +8,8 @@ import RootNavigator from "./src/app/navigation/RootNavigator";
 
 // Theme
 import { palette } from "./src/shared/styles/theme";
+import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
+import { linking } from "./src/app/navigation/linking";
 
 // Thème Navigation (conservateur, on reste proche de DarkTheme)
 const navigationTheme: NavTheme = {
@@ -24,8 +26,10 @@ const navigationTheme: NavTheme = {
 
 export default function App() {
     return (
-        <NavigationContainer theme={navigationTheme}>
+      <AuthProvider>
+        <NavigationContainer theme={navigationTheme} linking={linking}>
             <RootNavigator />
         </NavigationContainer>
+      </AuthProvider>
     );
 }

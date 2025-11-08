@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import {
   View,
   Text,
@@ -9,95 +9,41 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ProfileStackNavigationProp, RootNavigationProp, RootStackParamList } from "../../../app/navigation/types";
-
-import { http } from "../../../shared/lib/http";
 import { palette } from "../../../shared/styles/theme";
-import KeyboardContainer from "../../../shared/ui/containers/KeyboardContainer";
-import { decodeJwt } from "../../../shared/lib/decodeJWT";
+import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
+import { useAuth } from "../../auth/provider/AuthProvider";
+import { updateUserRemote } from "../api";
 
-
-// Interface User alignée backend
-interface User {
-  id: number;
-  email: string;
-  nomComplet: string;
-  ville: string;
-  niveauJeu: string;
-  positionPreferee: string;
-}
 
 export default function EditProfile() {
   const navigation = useNavigation<ProfileStackNavigationProp>();
 
-  const [user, setUser] = useState<User>({
-    id: 0,
-    email: "",
-    nomComplet: "",
-    ville: "",
-    niveauJeu: "",
-    positionPreferee: "",
-  });
-  const [loading, setLoading] = useState(true);
+  // Contexte de connexion
+  const { user, updateUser, signOut } = useAuth();
   const [saving, setSaving] = useState(false);
+  const snapshotRef = useRef(user); // pour rollback
 
-  useEffect(() => {
-    loadUser();
-  }, []);
+  // Si l'utilisateur n'est pas bien chargé
+  if (!user) {
+    return (
+      <View style={s.center}>
+        <ActivityIndicator color={palette.primary} />
+        <Text style={s.loadingText}>Chargement du profil...</Text>
+      </View>
+    );
+  }
 
-  const logout = async () => {
-    await AsyncStorage.removeItem("authToken");
-    navigation.getParent<RootNavigationProp<RootStackParamList>>()?.reset({
-      index: 0,
-      routes: [{ name: "Auth" }],
-    });
-  };
-
-  const loadUser = async () => {
-    try {
-      setLoading(true);
-      const token = await AsyncStorage.getItem("authToken");
-      if (!token) {
-        Alert.alert("Erreur", "Non connecté");
-        navigation.goBack();
-        return;
-      }
-      // Décodage JWT → email (sub)
-      const payload = decodeJwt(token);
-      const email = (payload?.sub as string) || null;
-      if (!email) throw new Error("Email manquant dans le token");
-
-      // GET /api/utilisateurs/email/{email}
-      const res = await http.get<User>(
-        `/api/utilisateurs/email/${encodeURIComponent(email)}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setUser(res.data);
-    } catch (error: any) {
-      console.error(
-        "Load error:",
-        error?.response?.status,
-        error?.response?.data || error?.message
-      );
-      if (error?.response?.status === 403) {
-        Alert.alert("Session expirée", "Reconnecte-toi", [{ text: "OK", onPress: logout }]);
-      } else if (error?.response?.status === 400) {
-        Alert.alert("Requête invalide", "Email ou token incorrect");
-      } else {
-        Alert.alert("Erreur", "Impossible de charger les données");
-      }
-      navigation.goBack();
-    } finally {
-      setLoading(false);
-    }
+  // on tape directement dans le contexte pour un form réactif
+  const onChange = (patch: Partial<typeof user>) => {
+    updateUser(patch); // optimistic update local
   };
 
   const canSave =
-    user.nomComplet.trim() &&
-    user.ville.trim() &&
-    user.niveauJeu.trim() &&
-    user.positionPreferee.trim();
+    user.nomComplet?.trim() &&
+    user.ville?.trim() &&
+    user.niveauJeu?.trim() &&
+    user.positionPreferee?.trim();
 
   const saveChanges = async () => {
     if (!canSave) {
@@ -106,44 +52,41 @@ export default function EditProfile() {
     }
     try {
       setSaving(true);
-      const token = await AsyncStorage.getItem("authToken");
-      if (!token || !user.id) {
-        Alert.alert("Erreur", "Non connecté ou ID manquant");
-        return;
-      }
-      // PUT /api/utilisateurs/{id}
-      await http.put(`/api/utilisateurs/${user.id}`, user, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      snapshotRef.current = user;
+      const patch = {
+        nomComplet: user!.nomComplet,
+        ville: user!.ville,
+        niveauJeu: user!.niveauJeu,
+        positionPreferee: user!.positionPreferee,
+      };
+
+      // Update Server
+      const serverUser = await updateUserRemote(user!.id, patch);
+
+      // Update Context
+      updateUser(serverUser);
+      
       Alert.alert("Succès", "Profil mis à jour !");
       navigation.goBack();
     } catch (error: any) {
+      // rollback si erreur
+      if (snapshotRef.current) updateUser(snapshotRef.current);
+      if (error?.response?.status === 403) signOut();
       console.error(
         "Save error:",
         error?.response?.status,
         error?.response?.data || error?.message
       );
-      if (error?.response?.status === 403) {
-        Alert.alert("Session expirée", "Reconnecte-toi");
-        logout();
-      } else if (error?.response?.status === 400) {
+      if (error?.response?.status === 400) {
         Alert.alert("Validation échouée", "Vérifie les champs (ex: email valide)");
       } else {
         Alert.alert("Erreur", "Échec de la mise à jour");
       }
     } finally {
       setSaving(false);
+      snapshotRef.current = null;
     }
   };
-
-  if (loading) {
-    return (
-      <View style={s.center}>
-        <ActivityIndicator size="large" color={palette.primary} />
-        <Text style={s.loadingText}>Chargement...</Text>
-      </View>
-    );
-    }
 
   return (
     <KeyboardContainer backgroundColor={palette.background} extraOffset={8}>
@@ -154,10 +97,9 @@ export default function EditProfile() {
           style={s.input}
           placeholder="Nom complet"
           value={user.nomComplet}
-          onChangeText={(t) => setUser({ ...user, nomComplet: t })}
+          onChangeText={(t) => onChange({ nomComplet: t })}
           placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
-          blurOnSubmit={false}
           returnKeyType="next"
         />
 
@@ -165,10 +107,9 @@ export default function EditProfile() {
           style={s.input}
           placeholder="Ville"
           value={user.ville}
-          onChangeText={(t) => setUser({ ...user, ville: t })}
+          onChangeText={(t) => onChange({ ville: t })}
           placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
-          blurOnSubmit={false}
           returnKeyType="next"
         />
 
@@ -176,10 +117,9 @@ export default function EditProfile() {
           style={s.input}
           placeholder="Niveau de jeu (ex: Amateur, Pro)"
           value={user.niveauJeu}
-          onChangeText={(t) => setUser({ ...user, niveauJeu: t })}
+          onChangeText={(t) => onChange({ niveauJeu: t })}
           placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
-          blurOnSubmit={false}
           returnKeyType="next"
         />
 
@@ -187,10 +127,9 @@ export default function EditProfile() {
           style={s.input}
           placeholder="Position préférée (ex: Attaquant)"
           value={user.positionPreferee}
-          onChangeText={(t) => setUser({ ...user, positionPreferee: t })}
+          onChangeText={(t) => onChange({ positionPreferee: t })}
           placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
-          blurOnSubmit={true}
           returnKeyType="done"
         />
 

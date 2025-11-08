@@ -8,6 +8,7 @@ import { ProfileStackNavigationProp, RootNavigationProp, RootStackParamList } fr
 import { decodeJwt } from "../../../shared/lib/decodeJWT";
 import { http } from "../../../shared/lib/http";
 import { palette } from "../../../shared/styles/theme";
+import { useAuth } from "../../auth/provider/AuthProvider";
 
 // palette + helpers
 
@@ -35,30 +36,18 @@ export default function ProfileOverview() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const logout = async () => {
-    await AsyncStorage.removeItem("authToken");
-    navigation.getParent<RootNavigationProp<RootStackParamList>>()?.reset({
-      index: 0,
-      routes: [{ name: "Auth" }],
-    });
-  };
+  const { user: userFromApi, signOut } = useAuth();
 
   const load = async () => {
     try {
       setLoading(true);
       setError(null);
-      const token = await AsyncStorage.getItem("authToken");
-      if (!token) throw new Error("Session expirée");
-      const payload = decodeJwt(token);
-      const email = (payload?.sub as string) || null;
-      if (!email) throw new Error("Email introuvable dans le token");
-      const res = await http.get<User>(`/api/utilisateurs/email/${encodeURIComponent(email)}`);
-      setUser(res.data);
+      setUser(userFromApi);
     } catch (e: any) {
       console.error("Load error:", e?.response?.status, e?.response?.data || e?.message);
       setError(e?.message ?? "Chargement profil échoué");
       if (e?.response?.status === 403) {
-        Alert.alert("Session expirée", "Reconnecte-toi", [{ text: "OK", onPress: logout }]);
+        Alert.alert("Session expirée", "Reconnecte-toi", [{ text: "OK", onPress: signOut }]);
       } else if (e?.response?.status === 400) {
         Alert.alert("Requête invalide", "Vérifie ton email ou contacte le support");
       } else {
@@ -200,7 +189,7 @@ export default function ProfileOverview() {
           <Ionicons name="create-outline" size={20} color={palette.background} />
           <Text style={s.editText}>Éditer Profil</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={s.logoutBtn} onPress={logout}>
+        <TouchableOpacity style={s.logoutBtn} onPress={signOut}>
           <Ionicons name="log-out-outline" size={20} color={palette.background} />
           <Text style={s.logoutText}>Se Déconnecter</Text>
         </TouchableOpacity>

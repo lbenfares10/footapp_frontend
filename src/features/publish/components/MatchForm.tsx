@@ -17,6 +17,7 @@ import { createMatch, CreateMatchBody } from "../api";
 import { Terrain } from "../../../data/dto/Terrain";  // ✅ Import du type Terrain
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { http } from "../../../shared/lib/http";
+import { useAuth } from "../../auth/provider/AuthProvider";
 
 type Props = {
   terrainData: Omit<Terrain, 'id'>; 
@@ -51,6 +52,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
   const [needsBallFromPlayers, setNeedsBallFromPlayers] = useState(true);
 
   const [description, setDescription] = useState("");
+
+  const { user } = useAuth();
+  const createurId = user?.id;
 
   React.useEffect(() => {
     setVille(terrainData.ville);
@@ -130,17 +134,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
 
     setLoading(true);
     try {
-      const token = await AsyncStorage.getItem("authToken");
-      if (!token) throw new Error("Session expirée");
-      const base64 = token.split(".")[1];
-      if (!base64) throw new Error("Token invalide");
-      const json = JSON.parse(atob(base64.replace(/-/g, "+").replace(/_/g, "/")));
-      const email = json?.sub as string;
-      if (!email) throw new Error("Email introuvable dans le token");
-
-      const u = await http.get(`/api/utilisateurs/email/${encodeURIComponent(email)}`);
-      const createurId = u.data.id as number;
-      if (createurId == null) throw new Error("Session expirée");
+      if (createurId == null) throw new Error("Utilisateur non reconnu pour créer le Match.");
 
       // ✅ Body avec le typage CreateMatchBody
       const body: CreateMatchBody = {

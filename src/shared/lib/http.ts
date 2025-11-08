@@ -10,7 +10,7 @@ import { AUTH_TOKEN_KEY } from "../constants";
 const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
   process.env.EXPO_PUBLIC_API_URL ||
-  "http://192.168.1.134:8081";
+  "http://10.0.2.2:8081";
 
 export const http = axios.create({
   baseURL: DEFAULT_BASE_URL,
@@ -45,15 +45,40 @@ http.interceptors.response.use(
 );
 
 // 🧰 Helper pour normaliser les erreurs axios → message lisible
-export function getHttpErrorMessage(err: unknown, fallback = "Erreur inconnue") {
+export function getHttpErrorMessage(err: unknown, fallback = "Erreur réseau") {
   if (axios.isAxiosError(err)) {
-    const data: any = err.response?.data;
-    // backend peut renvoyer { message: "..."} ou autre format
-    if (typeof data === "string") return data;
-    if (data?.message && typeof data.message === "string") return data.message;
-    if (err.message) return err.message;
-  } else if (err instanceof Error) {
-    return err.message;
+    const status = err.response?.status;
+    if (status === 401) return "Identifiants invalides.";
+    if (status === 403) return "Accès refusé.";
+    if (status === 404) return "Ressource introuvable.";
+    if (status === 429) return "Trop de tentatives, réessayez plus tard.";
+    if (status && status >= 500) return "Serveur indisponible. Réessayez.";
+    if (err.code === "ERR_CANCELED") return "Requête annulée.";
   }
-  return fallback;
+  return (err as any)?.message || fallback;
+}
+
+// Combine un signal externe + un timeout local en un seul signal
+export function withTimeoutSignal(opts?: { signal?: AbortSignal; timeoutMs?: number }) {
+  if (!opts?.timeoutMs) return opts?.signal;
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), opts.timeoutMs);
+  // si l'appelant annule, on annule aussi
+  opts?.signal?.addEventListener("abort", () => controller.abort(), { once: true });
+  return new AbortControllerProxy(controller, id).signal;
+}
+
+// petit util pour clearTimeout proprement
+class AbortControllerProxy {
+  controller: AbortController;
+  id: ReturnType<typeof setTimeout>;
+  constructor(controller: AbortController, id: ReturnType<typeof setTimeout>) {
+    this.controller = controller;
+    this.id = id;
+  }
+  get signal() {
+    const s = this.controller.signal;
+    s.addEventListener("abort", () => clearTimeout(this.id), { once: true });
+    return s;
+  }
 }

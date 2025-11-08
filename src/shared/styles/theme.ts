@@ -19,6 +19,7 @@ export const palette = {
         primary: "#111827",
         secondary: "#374151",
         tertiary: "#6b7280",
+        muted: "#6b7280"
     },
 
     // Couleurs principales

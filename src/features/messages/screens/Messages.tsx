@@ -18,7 +18,7 @@ import { axiosJson, computeWsUrl } from "../api";
 import { http } from "../../../shared/lib/http";
 import { palette } from "../../../shared/styles/theme";
 import Bubble from "../components/Bubble";
-import KeyboardContainer from "../../../shared/ui/containers/KeyboardContainer";
+import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { getUidFromToken } from "../../../shared/lib/decodeJWT";
 
 // ===== Types (identiques) =====

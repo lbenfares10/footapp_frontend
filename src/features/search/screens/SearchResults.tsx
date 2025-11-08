@@ -16,6 +16,7 @@ import { Section } from "../../../data/dto/Section";
 import { participateInMatch } from "../services/participation";
 import MatchCard from "../components/MatchCard";
 import { palette } from "../../../shared/styles/theme";
+import { useAuth } from "../../auth/provider/AuthProvider";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "SearchResults">;
 
@@ -29,6 +30,10 @@ export default function SearchResults({ route, navigation }: Props) {
     const [matches, setMatches] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    // Contexte
+    const { user } = useAuth();
+    const userId = user?.id ?? null;
 
     // Charge la liste des matches (page unique pour l’instant ; pagination possible plus tard)
     const fetchMatches = useCallback(async () => {
@@ -64,7 +69,8 @@ export default function SearchResults({ route, navigation }: Props) {
 
     const handleParticipate = useCallback(async (matchId: number) => {
         try {
-            const status = await participateInMatch(matchId);
+            if (!userId) return;
+            const status = await participateInMatch(matchId, userId);
             if (status === "pending") {
                 Alert.alert("Demande en attente", "Votre demande de participation est en attente de validation par le créateur du match.");
             } else {
