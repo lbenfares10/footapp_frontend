@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // ---- SSO Google ----
     async function signInWithGoogle(idToken: string) {
-      const jwt = await loginWithGoogle({ idToken });
+      const jwt = await loginWithGoogle(idToken);
       await finalizeLogin(jwt);
     }
 

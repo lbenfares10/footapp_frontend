@@ -38,11 +38,26 @@ export async function login(data: AuthRequest, opts?: ApiOpts): Promise<string> 
   }
 }
 
+// SSO Google
+export async function loginWithGoogle(idToken: string, opts?: ApiOpts): Promise<string> {
+  try {
+    const res = await http.post<AuthResponse>(
+      "/api/auth/google",
+      { idToken }
+    );
+    const token = res.data?.token;
+    if (!token) throw new Error("Token manquant dans la réponse");
+    return token;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Connexion Google impossible"));
+  }
+}
+
 // SSO Apple
 export async function loginWithApple(data: AppleLoginRequest, opts?: ApiOpts): Promise<string> {
   try {
     const res = await http.post<AuthResponse>(
-      "/auth/login/apple",
+      "/api/auth/login/apple",
       data,
       { signal: withTimeoutSignal({ signal: opts?.signal, timeoutMs: opts?.timeoutMs ?? 12000 }) }
     );
@@ -54,21 +69,7 @@ export async function loginWithApple(data: AppleLoginRequest, opts?: ApiOpts): P
   }
 }
 
-// SSO Google
-export async function loginWithGoogle(data: GoogleLoginRequest, opts?: ApiOpts): Promise<string> {
-  try {
-    const res = await http.post<AuthResponse>(
-      "/auth/login/google",
-      data,
-      { signal: withTimeoutSignal({ signal: opts?.signal, timeoutMs: opts?.timeoutMs ?? 12000 }) }
-    );
-    const token = res.data?.token;
-    if (!token) throw new Error("Token manquant dans la réponse");
-    return token;
-  } catch (err) {
-    throw new Error(getHttpErrorMessage(err, "Connexion Google impossible"));
-  }
-}
+
 
 // Logout local (server-side logout si besoin plus tard)
 export async function logout(): Promise<void> {

@@ -28,6 +28,7 @@ import type { AuthStackParamList } from "../../../app/navigation/types";
 import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { useAuth } from "../provider/AuthProvider";
 import { COLORS } from "../../../shared/styles/colors";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 
 // ---------- Navigation ----------
 type AuthNav = NativeStackNavigationProp<AuthStackParamList>;
@@ -382,30 +383,8 @@ export default function Login() {
           )}
 
           {/* SSO (UI) */}
-          {SSO_ENABLED ? (
-            <View style={styles.ssoColumn}>
-              <TouchableOpacity
-                style={styles.ssoGoogle}
-                onPress={notImplemented}
-                accessibilityRole="button"
-                accessibilityLabel="Continuer avec Google"
-              >
-                <Ionicons name="logo-google" size={20} color="#4285F4" />
-                <Text style={styles.ssoText}>Continuer avec Google</Text>
-              </TouchableOpacity>
-
-              {/*<TouchableOpacity
-                style={styles.ssoApple}
-                onPress={notImplemented}
-                accessibilityRole="button"
-                accessibilityLabel="Continuer avec Apple"
-              >
-                <Ionicons name="logo-apple" size={20} color="#000" />
-                <Text style={styles.ssoText}>Continuer avec Apple</Text>
-              </TouchableOpacity>*/}
-            </View>
-          ) : null}
-
+          {SSO_ENABLED ? (<GoogleSignInButton />) : null}
+          
           {/* Légal */}
           <Text style={styles.legal}>
             En continuant, vous acceptez nos <Text style={styles.legalLink}>Conditions</Text> et notre{" "}

@@ -14,7 +14,11 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.chyyy777.footapp",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -22,13 +26,27 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.chyyy777.footapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
-    ]
+      "expo-font",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.972670640741-gkcinijjgrqs0jl14l3vtphjvk8pqmp7"
+        }
+      ]
+    ],
+    "extra": {
+      "GOOGLE_WEB_CLIENT_ID": "972670640741-1ma9lqlmid96a86m4jbvctagl81r62gl.apps.googleusercontent.com",
+      "eas": {
+        "projectId": "8cc43a56-9ca1-4870-b23b-c15b2c08438e"
+      }
+    },
+    "owner": "chyyy777"
   }
 }
