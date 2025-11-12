@@ -29,6 +29,7 @@ import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { useAuth } from "../provider/AuthProvider";
 import { COLORS } from "../../../shared/styles/colors";
 import GoogleSignInButton from "../components/GoogleSignInButton";
+import { requestPasswordReset } from "../api";
 
 // ---------- Navigation ----------
 type AuthNav = NativeStackNavigationProp<AuthStackParamList>;
@@ -153,9 +154,9 @@ export default function Login() {
         triggerShake();
         return;
       }
-      await resetPassword?.(email.trim());
-      setError("Si ce compte existe, un email de réinitialisation a été envoyé.");
+      await requestPasswordReset(email.trim());
       LayoutAnimation.easeInEaseOut();
+      authNav.navigate("ResetPassword", {email :email.trim()});
     } catch (e) {
       setError(mapError(e));
       LayoutAnimation.easeInEaseOut();
@@ -362,7 +363,7 @@ export default function Login() {
 
           {/* Liens secondaires */}
           <View style={styles.linksRow}>
-            <TouchableOpacity onPress={notImplemented} accessibilityRole="link">
+            <TouchableOpacity onPress={onForgotPwd} accessibilityRole="link">
               <Text style={styles.link}>Mot de passe oublié ?</Text>
             </TouchableOpacity>
 

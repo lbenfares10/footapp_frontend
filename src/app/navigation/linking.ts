@@ -1,17 +1,25 @@
-import * as ExpoLinking from "expo-linking"; // si Expo; sinon utilisez "react-native" Linking
+import * as ExpoLinking from "expo-linking";
 import type { LinkingOptions } from "@react-navigation/native";
 import type { RootStackParamList } from "./types";
 
-const prefix = ExpoLinking.createURL(""); // si Expo + "scheme" défini; sinon: const prefix = "myapp://";
+// Ton domaine pour universal links
+const webPrefix = "https://footapp.vercel.app";
+
+// Ton scheme pour deep links internes
+const appPrefix = ExpoLinking.createURL("/");
 
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: [prefix, "myfootapp://"],
+  prefixes: [webPrefix, appPrefix, "myfootapp://"],
   config: {
     screens: {
-      // Tu peux mapper Splash/Main si tu veux, pas obligatoire
       Auth: {
         screens: {
-          ResetPassword: "reset", // myapp://reset?token=...
+          ResetPassword: {
+            path: "reset",
+            parse: {
+              token: (token: string) => token,
+            },
+          },
         },
       },
     },

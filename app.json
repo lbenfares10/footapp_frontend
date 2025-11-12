@@ -16,11 +16,25 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.chyyy777.footapp",
+      "associatedDomains": [
+        "applinks:footapp.vercel.app"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [{
+            "scheme": "https",
+            "host": "footapp.vercel.app",
+            "pathPrefix": "/reset"
+          }]
+        }
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
