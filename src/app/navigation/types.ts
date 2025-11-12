@@ -17,7 +17,7 @@ export type RootNavigationProp<ParamList extends RootStackParamList = RootStackP
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
-  ResetPassword: { token: string };
+  ResetPassword: { email: string };
 };
 
 /** ----- Tabs ----- */

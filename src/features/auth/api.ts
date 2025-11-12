@@ -89,26 +89,20 @@ export async function getUserById(userId: number) {
 }
 
 // Mot de passe oublié
-export async function requestPasswordReset(email: string, opts?: ApiOpts): Promise<void> {
+export async function requestPasswordReset(email: string) {
   try {
-    await http.post<void>(
-      "/api/auth/reset-password",
-      { email } as PasswordResetRequest,
-      { signal: withTimeoutSignal({ signal: opts?.signal, timeoutMs: opts?.timeoutMs ?? 10000 }) }
-    );
+    const res = http.post('/api/auth/password/reset-request', { email });
+    return res;
   } catch (err) {
-    throw new Error(getHttpErrorMessage(err, "Impossible d'envoyer l'email de réinitialisation"));
+    throw new Error(getHttpErrorMessage(err, "Erreur lors de requestPasswordReset"));
   }
 }
 
-// SSO Google
-export async function handleGoogle(idToken: string): Promise<void> {
+export async function confirmPasswordReset(email: string, code: string, newPassword: string) {
   try {
-    await http.post<void>(
-      "/api/auth/google-idtoken",
-      JSON.stringify({ idToken })
-    );
+    const res = http.post('/api/auth/password/reset-confirm', { email, code, newPassword });
+    return res;
   } catch (err) {
-    throw new Error(getHttpErrorMessage(err, "Erreur lors de la demande la connexion Google vers l'API"));
+    throw new Error(getHttpErrorMessage(err, "Erreur lors de confirmPasswordReset"));
   }
 }
