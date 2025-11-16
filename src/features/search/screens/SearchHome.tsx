@@ -76,7 +76,7 @@ export default function SearchHome() {
           {/* // Affichage de l'utilisateur connecté (si besoin)
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor:'white' }}>
             <>
-                <Text>Bienvenue {user?.nomComplet}</Text>
+                <Text>Bienvenue {user?.nom}</Text>
                 <Text>Email : {user?.email}</Text>
                 <Text>Token : {token?.slice(0, 20)}...</Text>
                 <Text>isAuthenticated : {String(isAuthenticated)}</Text>

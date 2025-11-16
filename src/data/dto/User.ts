@@ -1,8 +1,11 @@
 export type User = { 
     id: number; 
-    nomComplet?: string; 
+    nom: string;
+    prenom: string;
     email: string; 
+    pays?: string;
     ville?: string;
     niveauJeu?: string;
     positionPreferee?: string;
+    photoUrl?: string;
 };

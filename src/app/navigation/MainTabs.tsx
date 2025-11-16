@@ -73,7 +73,7 @@ export default function MainTabs() {
         />
         <Tab.Screen 
             name="Messages" 
-            component={ChatStack}     
+            component={ProfileDrawer}     
             options={{ title: "Messages" }} 
         />
         <Tab.Screen

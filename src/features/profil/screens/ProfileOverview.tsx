@@ -9,21 +9,11 @@ import { decodeJwt } from "../../../shared/lib/decodeJWT";
 import { http } from "../../../shared/lib/http";
 import { palette } from "../../../shared/styles/theme";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { User } from "../../../data/dto/User";
 
 // palette + helpers
 
 // Types navigation (inchangés)
-
-// Type User identique
-type User = {
-  id: number;
-  email: string;
-  nomComplet?: string;
-  ville?: string;
-  niveauJeu?: string;
-  positionPreferee?: string;
-  photoUrl?: string;
-};
 
 const defaultAvatar =
   "https://ui-avatars.com/api/?name=Profil&background=22c55e&color=fff&size=256";
@@ -90,7 +80,7 @@ export default function ProfileOverview() {
       } as any);
 
       const res = await http.post<{ photoUrl: string }>(
-        `/api/utilisateurs/${user.id}/photo`,
+        `/api/users/${user.id}/photo`,
         form,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -151,7 +141,7 @@ export default function ProfileOverview() {
             )}
           </TouchableOpacity>
         </View>
-        <Text style={s.title}>Profil de {user?.nomComplet || user?.email || "Utilisateur"}</Text>
+        <Text style={s.title}>Profil de {user?.nom + " " + user?.prenom || user?.email || "Utilisateur"}</Text>
       </View>
 
       {/* Infos */}
@@ -159,7 +149,12 @@ export default function ProfileOverview() {
         <View style={s.infoRow}>
           <Ionicons name="person-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Nom :</Text>
-          <Text style={s.value}>{user?.nomComplet ?? "-"}</Text>
+          <Text style={s.value}>{user?.nom ?? "-"}</Text>
+        </View>
+        <View style={s.infoRow}>
+          <Ionicons name="person-outline" size={20} color={palette.text.secondary} style={s.icon} />
+          <Text style={s.label}>Prénom :</Text>
+          <Text style={s.value}>{user?.prenom ?? "-"}</Text>
         </View>
         <View style={s.infoRow}>
           <Ionicons name="mail-outline" size={20} color={palette.text.secondary} style={s.icon} />
@@ -169,7 +164,7 @@ export default function ProfileOverview() {
         <View style={s.infoRow}>
           <Ionicons name="location-outline" size={20} color={palette.text.secondary} style={s.icon} />
           <Text style={s.label}>Ville :</Text>
-          <Text style={s.value}>{user?.ville ?? "-"}</Text>
+          <Text style={s.value}>{(user?.ville?.toUpperCase() + " - " +user?.pays?.toUpperCase())}</Text>
         </View>
         <View style={s.infoRow}>
           <Ionicons name="star-outline" size={20} color={palette.text.secondary} style={s.icon} />

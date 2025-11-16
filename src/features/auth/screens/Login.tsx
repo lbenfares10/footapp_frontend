@@ -48,7 +48,7 @@ export default function Login() {
 
   // ---------- État UI/feature (inchangé) ----------
   const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export default function Login() {
 
   // ---------- Validation ----------
   const isEmailValid = /\S+@\S+\.\S+/.test(email.trim());
-  const isPwdValid = motDePasse.trim().length >= 6;
+  const isPwdValid = password.trim().length >= 6;
   const canSubmit = isEmailValid && isPwdValid && !loading && cooldown === 0;
 
   // ---------- Mapping d'erreurs lisibles ----------
@@ -127,7 +127,7 @@ export default function Login() {
       const controller = new AbortController();
       const t = setTimeout(() => controller.abort(), 10000);
 
-      await signIn(email.trim(), motDePasse, { signal: controller.signal } as any);
+      await signIn(email.trim(), password, { signal: controller.signal } as any);
 
       clearTimeout(t);
       await SecureStore.setItemAsync(EMAIL_KEY, email.trim());
@@ -277,7 +277,7 @@ export default function Login() {
               style={[
                 styles.inputWrapper,
                 pwdFocused && styles.inputFocused,
-                motDePasse.length > 0 && !isPwdValid && styles.inputError,
+                password.length > 0 && !isPwdValid && styles.inputError,
               ]}
             >
               <Ionicons
@@ -294,9 +294,9 @@ export default function Login() {
                 placeholder="••••••••"
                 placeholderTextColor={COLORS.textMuted}
                 secureTextEntry={!showPwd}
-                value={motDePasse}
+                value={password}
                 onChangeText={(t) => {
-                  setMotDePasse(t);
+                  setPassword(t);
                   if (error) setError(null);
                 }}
                 onFocus={() => setPwdFocused(true)}
@@ -317,7 +317,7 @@ export default function Login() {
                 <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
-            {motDePasse.length > 0 && !isPwdValid && (
+            {password.length > 0 && !isPwdValid && (
               <Text style={styles.helperError} accessibilityLiveRegion="polite">
                 Au moins 6 caractères.
               </Text>

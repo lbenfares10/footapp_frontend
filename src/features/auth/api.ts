@@ -79,7 +79,7 @@ export async function logout(): Promise<void> {
 
 // Récupérer les infos de l'utilisateur connecté avec son ID
 export async function getUserById(userId: number) {
-  const apiURL = `/api/utilisateurs/${userId}`;
+  const apiURL = `/api/users/${userId}`;
   try {
     const user = await http.get<User>(apiURL);
     return user;

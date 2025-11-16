@@ -70,10 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     // ---- Connexion ----
-    async function signIn(email: string, motDePasse: string, opts?: { signal?: AbortSignal }) {
+    async function signIn(email: string, password: string, opts?: { signal?: AbortSignal }) {
       try {
         // Gestion du token
-        const tokenFromAPI: string = await login({ email, motDePasse }, { signal: opts?.signal });
+        const tokenFromAPI: string = await login({ email, password }, { signal: opts?.signal });
         await finalizeLogin(tokenFromAPI);
       } catch (error) {
         console.error('Login failed:', error);

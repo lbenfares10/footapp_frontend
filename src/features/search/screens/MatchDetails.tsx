@@ -109,7 +109,7 @@ export default function MatchDetails({ route }: any) {
             <Text style={styles.line}>Terrain: {data.terrain?.nom ?? "-"}</Text>
             <Text style={styles.line}>Adresse: {data.terrain?.adresse ?? "-"}</Text>
             <Text style={styles.line}>Ville: {data.terrain?.ville ?? "-"}</Text>
-            <Text style={styles.line}>Créateur: {data.createur?.nomComplet ?? data.createur?.email}</Text>
+            <Text style={styles.line}>Créateur: {data.createur?.prenom} {data.createur?.nom ?? data.createur?.email}</Text>
             {data.demandes?.length ? <Text style={styles.line}>Demandes en attente: {data.demandes.length}</Text> : null}
 
             {needsApproval && (

@@ -12,14 +12,14 @@ const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 export async function validateRegisterForm({
   email,
-  motDePasse,
+  password,
   ville,
   pays,
 }: ValidateArg): Promise<RegisterError> {
   const error: RegisterError = {};
 
   if (!EMAIL_REGEX.test(email)) error.email = "Email invalide.";
-  if (!PASSWORD_REGEX.test(motDePasse)) error.motDePasse = "Min 8, une minuscule, une majuscule, un chiffre.";
+  if (!PASSWORD_REGEX.test(password)) error.password = "Min 8, une minuscule, une majuscule, un chiffre.";
   if (!ville.trim()) error.ville = "Ville requise.";
   else if (!pays) error.ville = "Choisir un pays pour valider la ville.";
   else {

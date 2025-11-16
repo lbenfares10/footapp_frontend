@@ -1,4 +1,5 @@
 import { Terrain } from "./Terrain";
+import { User } from "./User";
 
 export type Match = {
   id: number;
@@ -8,9 +9,5 @@ export type Match = {
   participants?: any[];
   demandes?: any[];
   terrain: Terrain;
-  createur: { 
-    id: number; 
-    nomComplet?: string; 
-    email: string 
-  };
+  createur: User;
 };

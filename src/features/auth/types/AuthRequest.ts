@@ -1,6 +1,6 @@
 export type AuthRequest = {
   email: string;
-  motDePasse: string;
+  password: string;
 };
 
 export type AppleLoginRequest = { idToken: string; nonce?: string };   // depuis Expo Apple

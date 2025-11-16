@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { palette } from "../../../shared/styles/theme";
 
-type UserLite = { id: number; nomComplet?: string; email?: string };
+type UserLite = { id: number; nom?: string; prenom?: string; email?: string };
 
 type Props = {
   demandes: UserLite[];
@@ -21,7 +21,7 @@ export default function PendingRequests({ demandes, actingId, onAccept, onReject
       ) : (
         demandes.map((u) => (
           <View key={u.id} style={styles.rowBetween}>
-            <Text style={styles.userLine}>{u.nomComplet ?? u.email}</Text>
+            <Text style={styles.userLine}>{u.nom && u.prenom ? `${u.prenom} ${u.nom}` : u.email}</Text>
 
             <View style={styles.actions}>
               <TouchableOpacity

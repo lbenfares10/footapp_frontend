@@ -140,13 +140,16 @@ export default function Publish() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={s.root}>
-        <TerrainMap
-          userLocation={userLocation}
-          onSelectTerrain={onSelectMarker}
-          addMode={addMode}
-          onToggleAddMode={setAddMode}
-          translateY={translateY}
-        />
+        {/*
+          <TerrainMap
+            userLocation={userLocation}
+            onSelectTerrain={onSelectMarker}
+            addMode={addMode}
+            onToggleAddMode={setAddMode}
+            translateY={translateY}
+          />
+        */}
+        
 
         <Animated.View style={[s.bottomSheet, animatedStyle]}>
           <GestureDetector gesture={panGesture}>

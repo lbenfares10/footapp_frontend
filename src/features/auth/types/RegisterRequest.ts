@@ -1,7 +1,9 @@
 export type RegisterRequest = {
   email: string;
-  motDePasse: string;
-  nomComplet: string;
+  password: string;
+  nom: string;
+  prenom: string;
+  pays?: string;
   ville?: string;
   niveauJeu?: string;
   positionPreferee?: string;

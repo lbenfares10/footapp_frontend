@@ -4,7 +4,7 @@ import { http } from "../../shared/lib/http";
 export type FilterKind = "created" | "participating" | "requested";
 
 export function getEndpoint(userId: number, filter: FilterKind) {
-  const apiURL = `/api/utilisateurs/${userId}`;
+  const apiURL = `/api/users/${userId}`;
   
   if (filter === "created") return `${apiURL}/matches/created`;
   if (filter === "participating") return `${apiURL}/matches/participating`;

@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { ProfileStackNavigationProp, RootNavigationProp, RootStackParamList } from "../../../app/navigation/types";
+import { ProfileStackNavigationProp } from "../../../app/navigation/types";
 import { palette } from "../../../shared/styles/theme";
 import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { useAuth } from "../../auth/provider/AuthProvider";
@@ -40,7 +40,9 @@ export default function EditProfile() {
   };
 
   const canSave =
-    user.nomComplet?.trim() &&
+    user.nom?.trim() &&
+    user.prenom?.trim() &&
+    user.pays?.trim() &&
     user.ville?.trim() &&
     user.niveauJeu?.trim() &&
     user.positionPreferee?.trim();
@@ -54,7 +56,9 @@ export default function EditProfile() {
       setSaving(true);
       snapshotRef.current = user;
       const patch = {
-        nomComplet: user!.nomComplet,
+        nom: user!.nom,
+        prenom: user!.prenom,
+        pays: user!.pays,
         ville: user!.ville,
         niveauJeu: user!.niveauJeu,
         positionPreferee: user!.positionPreferee,
@@ -95,9 +99,29 @@ export default function EditProfile() {
 
         <TextInput
           style={s.input}
-          placeholder="Nom complet"
-          value={user.nomComplet}
-          onChangeText={(t) => onChange({ nomComplet: t })}
+          placeholder="Nom"
+          value={user.nom}
+          onChangeText={(t) => onChange({ nom: t })}
+          placeholderTextColor={palette.text.secondary}
+          autoCapitalize="words"
+          returnKeyType="next"
+        />
+
+        <TextInput
+          style={s.input}
+          placeholder="Prénom"
+          value={user.prenom}
+          onChangeText={(t) => onChange({ prenom: t })}
+          placeholderTextColor={palette.text.secondary}
+          autoCapitalize="words"
+          returnKeyType="next"
+        />
+
+        <TextInput
+          style={s.input}
+          placeholder="Pays"
+          value={user.pays}
+          onChangeText={(t) => onChange({ pays: t })}
           placeholderTextColor={palette.text.secondary}
           autoCapitalize="words"
           returnKeyType="next"
@@ -115,7 +139,7 @@ export default function EditProfile() {
 
         <TextInput
           style={s.input}
-          placeholder="Niveau de jeu (ex: Amateur, Pro)"
+          placeholder="Niveau de jeu"
           value={user.niveauJeu}
           onChangeText={(t) => onChange({ niveauJeu: t })}
           placeholderTextColor={palette.text.secondary}
@@ -125,7 +149,7 @@ export default function EditProfile() {
 
         <TextInput
           style={s.input}
-          placeholder="Position préférée (ex: Attaquant)"
+          placeholder="Position préférée"
           value={user.positionPreferee}
           onChangeText={(t) => onChange({ positionPreferee: t })}
           placeholderTextColor={palette.text.secondary}

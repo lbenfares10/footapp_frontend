@@ -54,24 +54,26 @@ const Gradient: React.FC<{ style?: any; children?: React.ReactNode; colors?: str
 export default function Register({ navigation }: { navigation: any }) {
   // État des champs
   const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
-  const [nomComplet, setNomComplet] = useState("");
+  const [password, setPassword] = useState("");
+  const [nom, setNom] = useState("");
+  const [prenom, setPrenom] = useState("");
   const [ville, setVille] = useState("");
+  const [pays, setPays] = useState<string>("FR");
   const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | "">("");
   const [positionPreferee, setPositionPreferee] = useState<(typeof POSITIONS)[number] | "">("");
-  const [pays, setPays] = useState<string>("FR");
 
   // État UI
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; motDePasse?: string; ville?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; ville?: string; pays?: string }>({});
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
 
   // Bouton activable si tous les champs requis sont remplis
   const canSubmit: boolean =
     !!email.trim() &&
-    !!motDePasse.trim() &&
-    !!nomComplet.trim() &&
+    !!password.trim() &&
+    !!nom.trim() &&
+    !!prenom.trim() &&
     !!niveauJeu &&
     !!positionPreferee &&
     !!pays &&
@@ -86,15 +88,17 @@ export default function Register({ navigation }: { navigation: any }) {
     setLoading(true);
     try {
       // Validation et gestion des erreurs
-      const error = await validateRegisterForm({ email, motDePasse, ville, pays });
-      setErrors(error);
-      if (Object.keys(error).length > 0) return;
+      const registerErrors = await validateRegisterForm({ email, password, ville, pays });
+      setErrors(registerErrors);
+      if (Object.keys(registerErrors).length > 0) return;
 
       // Appel API
       await registerApi({
         email,
-        motDePasse,
-        nomComplet,
+        password,
+        nom,
+        prenom,
+        pays,
         ville,
         niveauJeu,
         positionPreferee,
@@ -118,15 +122,30 @@ export default function Register({ navigation }: { navigation: any }) {
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
       >
-        {/* Nom complet */}
+        {/* Nom */}
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Nom complet</Text>
+          <Text style={styles.label}>Nom</Text>
           <TextInput
             style={styles.input}
-            placeholder="Nom Prénom"
+            placeholder="Nom"
             placeholderTextColor={COLORS.textMuted}
-            value={nomComplet}
-            onChangeText={setNomComplet}
+            value={nom}
+            onChangeText={setNom}
+            textContentType="name"
+            autoComplete="name"
+            importantForAutofill="yes"
+          />
+        </View>
+
+        {/* Prénom */}
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Prénom</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Prénom"
+            placeholderTextColor={COLORS.textMuted}
+            value={prenom}
+            onChangeText={setPrenom}
             textContentType="name"
             autoComplete="name"
             importantForAutofill="yes"
@@ -138,7 +157,7 @@ export default function Register({ navigation }: { navigation: any }) {
           <Text style={styles.label}>Email</Text>
           <TextInput
             style={[styles.input, errors.email && styles.inputError]}
-            placeholder="ex: user@mail.com"
+            placeholder="user@mail.com"
             placeholderTextColor={COLORS.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -160,14 +179,14 @@ export default function Register({ navigation }: { navigation: any }) {
           <Text style={styles.label}>Mot de passe</Text>
           <View style={styles.inputPwdWrapper}>
             <TextInput
-              style={[styles.input, styles.inputPwd, errors.motDePasse && styles.inputError]}
+              style={[styles.input, styles.inputPwd, errors.password && styles.inputError]}
               placeholder="••••••••"
               placeholderTextColor={COLORS.textMuted}
               secureTextEntry={!showPwd}
-              value={motDePasse}
+              value={password}
               onChangeText={(t) => {
-                setMotDePasse(t);
-                if (errors.motDePasse) setErrors((x) => ({ ...x, motDePasse: undefined }));
+                setPassword(t);
+                if (errors.password) setErrors((x) => ({ ...x, password: undefined }));
               }}
               textContentType="newPassword"
               autoComplete="password-new"
@@ -183,12 +202,12 @@ export default function Register({ navigation }: { navigation: any }) {
             </TouchableOpacity>
           </View>
           <Text style={styles.hint}>8+ caractères, 1 minuscule, 1 majuscule, 1 chiffre.</Text>
-          {!!errors.motDePasse && <Text style={styles.error}>{errors.motDePasse}</Text>}
+          {!!errors.password && <Text style={styles.error}>{errors.password}</Text>}
         </View>
 
-        {/* Pays (picker) */}
+        {/* Pays */}
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Pays (validation ville)</Text>
+          <Text style={styles.label}>Pays</Text>
           <Pressable
             onPress={() => setCountryPickerOpen(true)}
             accessibilityRole="button"
@@ -201,7 +220,6 @@ export default function Register({ navigation }: { navigation: any }) {
             </Text>
             <Ionicons name="chevron-down" size={18} color={COLORS.textSecondary} style={{ marginLeft: "auto" }} />
           </Pressable>
-          <Text style={styles.hint}>Le pays n’est pas envoyé au backend.</Text>
 
           <CountryPickerModal
             visible={countryPickerOpen}
@@ -211,6 +229,7 @@ export default function Register({ navigation }: { navigation: any }) {
             onSelect={(code) => {
               setPays(code);
               setCountryPickerOpen(false);
+              if (errors.pays) setErrors((x) => ({ ...x, pays: undefined }));
             }}
             COLORS={COLORS}
           />

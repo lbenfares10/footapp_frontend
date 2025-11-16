@@ -1,5 +1,5 @@
 export type RegisterError = {
   email?: string;
-  motDePasse?: string;
+  password?: string;
   ville?: string;
 };
