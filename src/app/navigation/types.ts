@@ -7,6 +7,7 @@ export type RootStackParamList = {
   Splash: undefined;
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
+  CompleteProfile: undefined;
 };
 
 export type RootScreenProps<ScreenName extends keyof RootStackParamList = keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, ScreenName>;

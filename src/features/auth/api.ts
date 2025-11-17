@@ -22,7 +22,7 @@ export async function register(data: RegisterRequest): Promise<string> {
 }
 
 // Login
-export async function login(data: AuthRequest, opts?: ApiOpts): Promise<string> {
+export async function login(data: AuthRequest, opts?: ApiOpts): Promise<AuthResponse> {
   const apiURL = "/api/auth/login";
   try {
     const res = await http.post<AuthResponse>(
@@ -32,14 +32,14 @@ export async function login(data: AuthRequest, opts?: ApiOpts): Promise<string> 
     );
     const token = res.data?.token;
     if (!token) throw new Error("Token manquant dans la réponse");
-    return token;
+    return res.data;
   } catch (err) {
     throw new Error(getHttpErrorMessage(err, "Connexion impossible"));
   }
 }
 
 // SSO Google
-export async function loginWithGoogle(idToken: string, opts?: ApiOpts): Promise<string> {
+export async function loginWithGoogle(idToken: string, opts?: ApiOpts): Promise<AuthResponse> {
   try {
     const res = await http.post<AuthResponse>(
       "/api/auth/google",
@@ -47,7 +47,7 @@ export async function loginWithGoogle(idToken: string, opts?: ApiOpts): Promise<
     );
     const token = res.data?.token;
     if (!token) throw new Error("Token manquant dans la réponse");
-    return token;
+    return res.data;
   } catch (err) {
     throw new Error(getHttpErrorMessage(err, "Connexion Google impossible"));
   }

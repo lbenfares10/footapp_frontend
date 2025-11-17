@@ -60,6 +60,7 @@
   "devDependencies": {
     "@eslint/js": "^9.38.0",
     "@react-native/eslint-config": "^0.82.0",
+    "@react-native-community/cli": "latest",
     "@types/base-64": "^1.0.2",
     "@types/react": "~19.1.0",
     "@types/react-native-maps": "^0.24.1",

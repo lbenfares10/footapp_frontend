@@ -13,7 +13,7 @@ import { ProfileStackNavigationProp } from "../../../app/navigation/types";
 import { palette } from "../../../shared/styles/theme";
 import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
 import { useAuth } from "../../auth/provider/AuthProvider";
-import { updateUserRemote } from "../api";
+import { updateUserAPI } from "../api";
 
 
 export default function EditProfile() {
@@ -65,7 +65,7 @@ export default function EditProfile() {
       };
 
       // Update Server
-      const serverUser = await updateUserRemote(user!.id, patch);
+      const serverUser = await updateUserAPI(user!.id, patch);
 
       // Update Context
       updateUser(serverUser);

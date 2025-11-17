@@ -20,6 +20,12 @@ export const http = axios.create({
 // 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
 http.interceptors.request.use(async (config) => {
   try {
+    // ⛔ NE PAS AJOUTER DE TOKEN POUR /api/auth/*
+    const url = config.url ?? "";
+    if (url.startsWith("/api/auth")) {
+      return config; // on sort avant d'ajouter le header
+    }
+    
     const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
     if (token) {
       config.headers = config.headers ?? {};

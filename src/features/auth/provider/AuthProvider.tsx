@@ -4,6 +4,7 @@ import { User } from "../../../data/dto/User";
 import { getTokenFromStorage, getUserFromStorage, setUserAtStorage, setTokenAtStorage, removeTokenFromStorage, removeUserFromStorage } from "../services/storage";
 import { jwtDecode } from "jwt-decode";
 import { getUserById, login, loginWithApple, loginWithGoogle, requestPasswordReset } from "../api";
+import { AuthResponse } from "../types/AuthResponse";
 
 type JwtPayload = {
   sub: string;  // c’est le "subject", ici = email
@@ -20,19 +21,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isProfileComplete, setIsProfileComplete] = useState(false);
 
     // ---- helper commun pour consolider la session ----
-    async function finalizeLogin(tokenFromAPI: string) {
-      const decoded = jwtDecode<JwtPayload>(tokenFromAPI);
-      await setTokenAtStorage(tokenFromAPI);
-      setToken(tokenFromAPI);
+    async function finalizeLogin(authResponse: AuthResponse) {
+      // Gestion du token
+      const decoded = jwtDecode<JwtPayload>(authResponse.token);
+      await setTokenAtStorage(authResponse.token);
+      setToken(authResponse.token);
 
+      // Gestion du profil utilisateur
       const userId = decoded.uid;
       const response = await getUserById(userId);
       const userData: User = response.data;
-
       await setUserAtStorage(JSON.stringify(userData));
       setUser(userData);
+
+      // Profil complet ?
+      setIsProfileComplete(authResponse.profileCompleted);
     }
 
     // ---- Recharger la session au démarrage ----
@@ -72,9 +78,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // ---- Connexion ----
     async function signIn(email: string, password: string, opts?: { signal?: AbortSignal }) {
       try {
-        // Gestion du token
-        const tokenFromAPI: string = await login({ email, password }, { signal: opts?.signal });
-        await finalizeLogin(tokenFromAPI);
+        const authResponse = await login({ email, password }, { signal: opts?.signal });
+        await finalizeLogin(authResponse);
       } catch (error) {
         console.error('Login failed:', error);
         throw error;
@@ -83,14 +88,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // ---- SSO Apple ----
     async function signInWithApple(idToken: string, nonce?: string) {
-      const jwt = await loginWithApple({ idToken, nonce });
-      await finalizeLogin(jwt);
+      const authResponse = await loginWithApple({ idToken, nonce });
+      //await finalizeLogin(authResponse);
     }
 
     // ---- SSO Google ----
     async function signInWithGoogle(idToken: string) {
-      const jwt = await loginWithGoogle(idToken);
-      await finalizeLogin(jwt);
+      const authResponse = await loginWithGoogle(idToken);
+      await finalizeLogin(authResponse);
     }
 
     // ---- Mot de passe oublié ----
@@ -112,10 +117,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     // ---- Update User ----
-    function updateUser(patchOrUser: Partial<User> | User) {
+    function updateUser(patchOrUser: Partial<User> | User, profileCompleted?: boolean) {
       setUser((prev) => {
         const next = prev ? { ...prev, ...patchOrUser } : (patchOrUser as User);
         setUserAtStorage(JSON.stringify(next)).catch?.(() => {});
+        if (profileCompleted !== undefined) {
+          setIsProfileComplete(profileCompleted);
+        }
         return next;
       });
     }
@@ -127,6 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           token,
           isLoading,
           isAuthenticated: !!user,
+          isProfileComplete,
           signIn,
           signInWithApple,
           signInWithGoogle,

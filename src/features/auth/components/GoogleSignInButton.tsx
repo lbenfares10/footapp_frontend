@@ -1,11 +1,8 @@
 import {
   GoogleSignin,
-  // GoogleSigninButton,        // ❌ non utilisé
   isErrorWithCode,
-  // isNoSavedCredentialFoundResponse, // ❌ non utilisé
   isSuccessResponse,
   statusCodes,
-  // User                      // ❌ non utilisé
 } from "@react-native-google-signin/google-signin";
 
 import { useState } from "react";
@@ -17,7 +14,8 @@ GoogleSignin.configure({
   webClientId:
     "972670640741-1ma9lqlmid96a86m4jbvctagl81r62gl.apps.googleusercontent.com",
   iosClientId:
-    "972670640741-gkcinijjgrqs0jl14l3vtphjvk8pqmp7.apps.googleusercontent.com"
+    "972670640741-gkcinijjgrqs0jl14l3vtphjvk8pqmp7.apps.googleusercontent.com",
+  
 });
 
 // ✅ TON composant final simple
@@ -66,30 +64,7 @@ export default function GoogleSignInButton() {
       setLoading(false);
     }
   };
-
-  // ✅ tout ceci devient inutile → COMMENTÉ
-  /*
-  const [userData, setUserData] = useState<any>(null);
-
-  const getCurrentUser = async () => {
-    try {
-      const response = await GoogleSignin.signInSilently();
-      setUserData(response.data);
-    } catch {
-      Alert.alert("Error", "Failed to fetch current user.");
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await GoogleSignin.signOut();
-      setUserData(null);
-    } catch {
-      Alert.alert("Error", "Failed to log out.");
-    }
-  };
-  */
-
+  
   return (
     <View style={styles.container}>
       <TouchableOpacity
