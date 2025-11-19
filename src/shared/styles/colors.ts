@@ -29,6 +29,7 @@ export const COLORS = {
   info: "#2563EB",
   danger: "#EF4444",
   success: "#10B981",
+  warning: "#F59E0B",
   
   // Bordures/dividers
   border: "#E5E7EB",

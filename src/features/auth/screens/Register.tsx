@@ -30,6 +30,8 @@ import CountryPickerModal from "../components/CountryPickerModal";
 
 // Thème
 import { COLORS } from "../../../shared/styles/colors";
+import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 // Dégradé indigo→violet (identique Login)
 const Gradient: React.FC<{ style?: any; children?: React.ReactNode; colors?: string[] }> = ({
@@ -115,13 +117,10 @@ export default function Register({ navigation }: { navigation: any }) {
   };
 
   return (
-    <KeyboardContainer style={{ flex: 1, backgroundColor: COLORS.bg }}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        showsVerticalScrollIndicator={false}
-      >
+    <KeyboardLayout
+      withScroll
+      contentContainerStyle={styles.container}
+    >
         {/* Nom */}
         <View style={styles.formGroup}>
           <Text style={styles.label}>Nom</Text>
@@ -309,8 +308,7 @@ export default function Register({ navigation }: { navigation: any }) {
         <TouchableOpacity onPress={() => navigation.replace("Login")} accessibilityRole="link">
           <Text style={styles.link}>Déjà inscrit ? Se connecter</Text>
         </TouchableOpacity>
-      </ScrollView>
-    </KeyboardContainer>
+      </KeyboardLayout>
   );
 }
 

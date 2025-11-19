@@ -10,6 +10,8 @@ import RootNavigator from "./src/app/navigation/RootNavigator";
 import { palette } from "./src/shared/styles/theme";
 import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 
+import { KeyboardProvider } from "react-native-keyboard-controller";
+
 // Thème Navigation (conservateur, on reste proche de DarkTheme)
 const navigationTheme: NavTheme = {
   ...DefaultTheme,
@@ -26,9 +28,11 @@ const navigationTheme: NavTheme = {
 export default function App() {
     return (
       <AuthProvider>
-        <NavigationContainer theme={navigationTheme}>
-            <RootNavigator />
-        </NavigationContainer>
+        <KeyboardProvider>
+          <NavigationContainer theme={navigationTheme}>
+              <RootNavigator />
+          </NavigationContainer>
+        </KeyboardProvider>
       </AuthProvider>
     );
 }
