@@ -23,6 +23,8 @@ export type ColorRole = {
   accent: {
     default: string;       // couleur principale de l’app (brand)
     onAccent: string;      // texte ou icône sur couleur d’accent
+    secondary: string;     // couleur secondaire
+    onSecondary: string;   // texte sur couleur secondaire
   };
 
   // Bordures et séparateurs

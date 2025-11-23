@@ -12,48 +12,50 @@ export const lightTheme: Theme = {
   colors: {
     // Couleurs de fond
     bg: {
-      surface: "#F9FAF9",           // fond principal global (écran)
+      surface: "#F8FAFC",           // fond principal global (écran)
       elevated: "#FFFFFF",          // surfaces surélevées (cards, modals)
-      inverse: "#0B0F0C",           // fond inverse (pour composants inversés)
+      inverse: "#0B1220",           // fond inverse (pour composants inversés)
       overlayScrim: "rgba(0,0,0,0.4)", // voile semi-transparent sur fond clair
     },
 
     // Couleurs du texte
     text: {
-      primary: "#0B0F0C",  // texte principal
-      secondary: "#333933", // sous-titres / texte secondaire
-      muted: "#6B6F6C",     // texte désactivé ou faible contraste
+      primary: "#0B1220",  // texte principal
+      secondary: "#667085", // sous-titres / texte secondaire
+      muted: "#98A2B3",     // texte désactivé ou faible contraste
       inverse: "#FFFFFF",   // texte sur fond foncé
     },
 
     // Accent principal (brand)
     accent: {
-      default: "#16A34A",   // ta couleur principale
+      default: "#4CB881",   // ta couleur principale
       onAccent: "#FFFFFF",  // texte lisible sur fond accentué
+      secondary: "#E7D3A5", // ta couleur secondaire
+      onSecondary: "#0B1220", // texte lisible sur fond secondaire
     },
 
     // Bordures
     border: {
-      default: "#D1D5DB",   // gris standard
-      muted: "#E5E7EB",     // gris plus clair
+      default: "#E5E7EB",   // gris standard
+      muted: "#F1F5F9",     // gris plus clair
     },
 
     // Séparateur (ex: lignes de liste)
-    separator: "#E5E7EB",
+    separator: "#E6E6E6",   // gris standard
 
     // États interactifs
     state: {
       pressed: "rgba(0,0,0,0.08)",     // feedback lors d'un appui
-      focused: "rgba(22,163,74,0.25)", // halo vert autour de l'élément focus
+      focused: "rgba(76, 184, 129, 0.25)", // halo vert autour de l'élément focus
       disabled: "#9CA3AF",             // texte / bordure désactivée
     },
 
     // États de statut (succès, info, etc.)
     status: {
-      success: "#16A34A", onSuccess: "#FFFFFF", // vert succès
-      info: "#2563EB",    onInfo: "#FFFFFF",   // bleu informatif
-      warning: "#D97706", onWarning: "#FFFFFF",// orange avertissement
-      danger: "#DC2626",  onDanger: "#FFFFFF", // rouge erreur
+      success: "#10B981", onSuccess: "#FFFFFF", // vert succès
+      info: "#2563EB", onInfo: "#FFFFFF",   // bleu informatif
+      warning: "#F59E0B", onWarning: "#FFFFFF",// orange avertissement
+      danger: "#EF4444", onDanger: "#FFFFFF", // rouge erreur
     },
   },
 };
@@ -62,7 +64,7 @@ export const lightTheme: Theme = {
  * 🌙 Thème sombre
  * - Fond sombre (#0D0F0D)
  * - Texte clair
- * - Accent conservé (#16A34A)
+ * - Accent conservé (#4CB881)
  */
 export const darkTheme: Theme = {
   name: "dark",
@@ -86,8 +88,10 @@ export const darkTheme: Theme = {
 
     // Accent
     accent: {
-      default: "#16A34A", // vert principal (même couleur, bonne lisibilité)
+      default: "#4CB881", // vert principal (même couleur, bonne lisibilité)
       onAccent: "#FFFFFF", // texte lisible sur accent
+      secondary: "#E7D3A5", // On garde le même secondaire pour l'instant
+      onSecondary: "#0B1220",
     },
 
     // Bordures
@@ -102,16 +106,16 @@ export const darkTheme: Theme = {
     // États interactifs
     state: {
       pressed: "rgba(255,255,255,0.12)", // léger blanc pour effet press
-      focused: "rgba(22,163,74,0.3)",    // halo vert focus
+      focused: "rgba(76, 184, 129, 0.3)",    // halo vert focus
       disabled: "#555B55",               // gris désactivé
     },
 
     // États de statut
     status: {
-      success: "#22C55E", onSuccess: "#FFFFFF", // vert vif
-      info: "#3B82F6",    onInfo: "#FFFFFF",   // bleu
+      success: "#10B981", onSuccess: "#FFFFFF", // vert vif
+      info: "#3B82F6", onInfo: "#FFFFFF",   // bleu
       warning: "#F59E0B", onWarning: "#FFFFFF",// orange
-      danger: "#EF4444",  onDanger: "#FFFFFF", // rouge
+      danger: "#EF4444", onDanger: "#FFFFFF", // rouge
     },
   },
 };

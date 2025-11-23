@@ -1,62 +1,59 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
   StyleSheet,
-  ScrollView,
-  Pressable,
-  I18nManager,
+  TouchableOpacity,
+  Alert
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
+import * as yup from "yup";
 
 // Contexte d'auth
 import { useAuth } from "../provider/AuthProvider";
+
+// API
+import { updateUserAPI } from "../../profil/api";
 
 // Constantes
 import { NIVEAUX, POSITIONS } from "../../../shared/constants";
 import { PAYS } from "../../geo/countries";
 
-// Composants
-import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
+// Composants UI partagés
+import { AppInput } from "../../../shared/ui/AppInput";
+import { AppButton } from "../../../shared/ui/AppButton";
+import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import CountryPickerModal from "../components/CountryPickerModal";
 
 // Thème
-import { COLORS } from "../../../shared/styles/colors";
-import { updateUserAPI } from "../../profil/api";
-import { useNavigation } from "@react-navigation/native";
-import { validateRegisterForm } from "../services/registerValidation";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
-// Gradient réutilisé
-const Gradient: React.FC<{ style?: any; children?: React.ReactNode; colors?: string[] }> = ({
-  style,
-  children,
-  colors = [COLORS.primary, COLORS.primaryAlt],
-}) => {
-  const Component: any = LinearGradient ?? View;
-  return (
-    <Component
-      style={style}
-      colors={LinearGradient ? colors : undefined}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-    >
-      {children}
-    </Component>
-  );
-};
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
+
+import { registerSchema, RegisterFormValues } from "../schemas";
+
+// ...
+
+type ProfileFormValues = RegisterFormValues;
+
+/* -------------------------------------------------------------------------- */
+/*                               Composant CompleteProfile                    */
+/* -------------------------------------------------------------------------- */
 
 export default function CompleteProfile() {
+  // --- Hooks & Contextes ---
   const { user, updateUser } = useAuth();
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
-  // -------------------- Champs pré-remplis depuis user --------------------
-  const [password, setPassword] = useState("");
+  // --- États ---
+  // Champs pré-remplis depuis user
   const [nom, setNom] = useState(user?.nom ?? "");
   const [prenom, setPrenom] = useState(user?.prenom ?? "");
+  const [password, setPassword] = useState("");
   const [ville, setVille] = useState(user?.ville ?? "");
   const [pays, setPays] = useState<string>(user?.pays ?? "FR");
   const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | "">(
@@ -66,333 +63,369 @@ export default function CompleteProfile() {
     (user as any)?.positionPreferee ?? ""
   );
 
-  // email : souvent on ne le change pas ici (SSO), on peut juste l’afficher en read-only
+  // Email en read-only
   const email = user?.email ?? "";
 
-  // -------------------- État UI --------------------
-  const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof ProfileFormValues, string>>>({});
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
-  const [errors, setErrors] = useState<{ ville?: string; pays?: string; password?: string }>({});
 
-  // Bouton activable si tous les champs requis sont remplis
-  const canSubmit: boolean =
-    !!password.trim() &&
-    !!nom.trim() &&
-    !!prenom.trim() &&
-    !!pays &&
-    !!ville.trim() &&
-    !!niveauJeu &&
-    !!positionPreferee &&
-    !loading;
+  // --- Handlers ---
 
-  // -------------------- Submit --------------------
-  const onSubmit = async () => {
-    if (!canSubmit) {
-      Alert.alert("Champs requis", "Merci de compléter tous les champs obligatoires.");
-      return;
-    }
-
+  const handleSubmit = async () => {
+    setFieldErrors({});
     setLoading(true);
+
     try {
-        // Validation et gestion des erreurs
-        const registerErrors = await validateRegisterForm({ email, password, ville, pays });
-        setErrors(registerErrors);
-        if (Object.keys(registerErrors).length > 0) return;
+      // 1. Validation
+      const values = await registerSchema.validate(
+        { nom, prenom, email, password, ville, pays, niveauJeu, positionPreferee },
+        { abortEarly: false }
+      );
 
-        // Appel API pour mettre à jour le profil
-        const patch = {
-            email: email,
-            password: password,
-            nom: nom,
-            prenom: prenom,
-            pays: pays,
-            ville: ville,
-            niveauJeu: niveauJeu,
-            positionPreferee: positionPreferee,
-        };
-        const updatedUser = await updateUserAPI(user!.id, patch);
+      // 2. Appel API
+      const patch = {
+        email: email,
+        password: values.password,
+        nom: values.nom,
+        prenom: values.prenom,
+        pays: values.pays,
+        ville: values.ville,
+        niveauJeu: values.niveauJeu as any,
+        positionPreferee: values.positionPreferee as any,
+      };
 
-        // On met à jour le user dans le provider
-        updateUser(updatedUser, true); // true = profil complété
+      const updatedUser = await updateUserAPI(user!.id, patch);
 
-        Alert.alert("Profil mis à jour", "Ton profil a été complété avec succès.", [
-            {
-                text: "OK"
-            },
-        ]);
+      // 3. Mise à jour du contexte
+      updateUser(updatedUser, true); // true = profil complété
+
+      Alert.alert("Profil mis à jour", "Ton profil a été complété avec succès.", [
+        { text: "OK" },
+      ]);
+
     } catch (err: any) {
-      Alert.alert("Erreur", err?.message ?? "Impossible de mettre à jour le profil.");
+      if (err instanceof yup.ValidationError) {
+        const nextErrors: Partial<Record<keyof ProfileFormValues, string>> = {};
+        err.inner.forEach((e) => {
+          const path = e.path as keyof ProfileFormValues | undefined;
+          if (path) nextErrors[path] = e.message;
+        });
+        setFieldErrors(nextErrors);
+        Alert.alert("Erreur", "Veuillez corriger les erreurs du formulaire.");
+      } else {
+        Alert.alert("Erreur", err?.message ?? "Impossible de mettre à jour le profil.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // --- Render ---
+
+  // Mapping des couleurs pour CountryPickerModal
+  const modalColors = {
+    surface: theme.colors.bg.surface,
+    border: theme.colors.border.default,
+    textPrimary: theme.colors.text.primary,
+    textSecondary: theme.colors.text.secondary,
+    textMuted: theme.colors.text.muted,
+    primary: theme.colors.accent.default,
+    info: theme.colors.status.info,
+    danger: theme.colors.status.danger,
+  };
+
   return (
-    <KeyboardContainer style={{ flex: 1, backgroundColor: COLORS.bg }}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        showsVerticalScrollIndicator={false}
-      >
+    <KeyboardLayout withScroll contentContainerStyle={styles.container}>
 
-        {/* Email en read-only */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={[styles.input, { opacity: 0.7 }]}
-            value={email}
-            editable={false}
-            selectTextOnFocus={false}
-          />
-        </View>
+      <View style={styles.header}>
+        <Text style={styles.title}>Compléter mon profil</Text>
+        <Text style={styles.subtitle}>Quelques dernières informations...</Text>
+      </View>
 
-        {/* Mot de passe */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Mot de passe</Text>
-          <View style={styles.inputPwdWrapper}>
-            <TextInput
-              style={[styles.input, styles.inputPwd, errors.password && styles.inputError]}
-              placeholder="••••••••"
-              placeholderTextColor={COLORS.textMuted}
-              secureTextEntry={!showPwd}
-              value={password}
-              onChangeText={(t) => {
-                setPassword(t);
-                if (errors.password) setErrors((x) => ({ ...x, password: undefined }));
-              }}
-              textContentType="newPassword"
-              autoComplete="password-new"
-            />
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-              onPress={() => setShowPwd((v) => !v)}
-              style={styles.eyeBtn}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={COLORS.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.hint}>8+ caractères, 1 minuscule, 1 majuscule, 1 chiffre.</Text>
-          {!!errors.password && <Text style={styles.error}>{errors.password}</Text>}
-        </View>
+      {/* Email (Read-only) */}
+      <AppInput
+        label="Email"
+        value={email}
+        editable={false}
+        leftIcon="mail-outline"
+        containerStyle={{ opacity: 0.7 }}
+      />
 
-        {/* Nom */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Nom</Text>
-          <TextInput
-            style={styles.input}
+      {/* Mot de passe */}
+      <AppInput
+        label="Mot de passe"
+        placeholder="••••••••"
+        value={password}
+        onChangeText={setPassword}
+        error={fieldErrors.password}
+        leftIcon="lock-closed-outline"
+        secureTextEntry
+      />
+      <Text style={styles.hint}>8+ caractères, 1 majuscule, 1 chiffre.</Text>
+
+      {/* Identité */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Identité</Text>
+      </View>
+
+      <View style={styles.row}>
+        <View style={styles.col}>
+          <AppInput
+            label="Nom"
             placeholder="Nom"
-            placeholderTextColor={COLORS.textMuted}
             value={nom}
             onChangeText={setNom}
-            textContentType="name"
-            autoComplete="name"
-            importantForAutofill="yes"
+            error={fieldErrors.nom}
+            autoCapitalize="words"
           />
         </View>
-
-        {/* Prénom */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Prénom</Text>
-          <TextInput
-            style={styles.input}
+        <View style={styles.col}>
+          <AppInput
+            label="Prénom"
             placeholder="Prénom"
-            placeholderTextColor={COLORS.textMuted}
             value={prenom}
             onChangeText={setPrenom}
-            textContentType="name"
-            autoComplete="name"
-            importantForAutofill="yes"
+            error={fieldErrors.prenom}
+            autoCapitalize="words"
           />
         </View>
+      </View>
 
-        {/* Pays */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Pays</Text>
-          <Pressable
-            onPress={() => setCountryPickerOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Ouvrir la sélection du pays"
-            style={styles.countryField}
-          >
-            <Ionicons name="earth" size={18} color={COLORS.textSecondary} style={{ marginRight: 8 }} />
-            <Text style={styles.countryFieldText}>
-              {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
-            </Text>
-            <Ionicons name="chevron-down" size={18} color={COLORS.textSecondary} style={{ marginLeft: "auto" }} />
-          </Pressable>
+      {/* Localisation */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Localisation</Text>
+      </View>
 
-          <CountryPickerModal
-            visible={countryPickerOpen}
-            onClose={() => setCountryPickerOpen(false)}
-            countries={PAYS}
-            value={pays}
-            onSelect={(code) => {
-              setPays(code);
-              setCountryPickerOpen(false);
-              if (errors.pays) setErrors((x) => ({ ...x, pays: undefined }));
-            }}
-            COLORS={COLORS}
-          />
-          {!!errors.pays && <Text style={styles.error}>{errors.pays}</Text>}
-        </View>
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Pays</Text>
+        <TouchableOpacity
+          onPress={() => setCountryPickerOpen(true)}
+          style={[styles.countryField, !!fieldErrors.pays && styles.countryFieldError]}
+        >
+          <Ionicons name="earth" size={18} color={theme.colors.text.secondary} style={{ marginRight: 8 }} />
+          <Text style={styles.countryFieldText}>
+            {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
+          </Text>
+          <Ionicons name="chevron-down" size={18} color={theme.colors.text.secondary} style={{ marginLeft: "auto" }} />
+        </TouchableOpacity>
+        {!!fieldErrors.pays && <Text style={styles.errorText}>{fieldErrors.pays}</Text>}
+      </View>
 
-        {/* Ville */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Ville</Text>
-          <TextInput
-            style={[styles.input, errors.ville && styles.inputError]}
-            placeholder="Ville"
-            placeholderTextColor={COLORS.textMuted}
-            value={ville}
-            onChangeText={(t) => {
-              setVille(t);
-              if (errors.ville) setErrors((x) => ({ ...x, ville: undefined }));
-            }}
-            textContentType="addressCity"
-          />
-          {!!errors.ville && <Text style={styles.error}>{errors.ville}</Text>}
-        </View>
+      <AppInput
+        label="Ville"
+        placeholder="Votre ville"
+        value={ville}
+        onChangeText={setVille}
+        error={fieldErrors.ville}
+        leftIcon="location-outline"
+        autoCapitalize="words"
+      />
 
-        {/* Niveau de jeu (segments) */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Niveau de jeu</Text>
-          <View style={styles.segmentRow}>
-            {NIVEAUX.map((n) => (
+      {/* Profil Foot */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Profil Joueur</Text>
+      </View>
+
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Niveau de jeu</Text>
+        <View style={styles.segmentRow}>
+          {NIVEAUX.map((n) => {
+            const isActive = niveauJeu === n;
+            return (
               <TouchableOpacity
                 key={n}
-                style={[styles.segment, niveauJeu === n && styles.segmentActive]}
+                style={[styles.segment, isActive && styles.segmentActive]}
                 onPress={() => setNiveauJeu(n)}
-                accessibilityRole="button"
-                accessibilityLabel={`Niveau ${n}`}
               >
-                <Text style={[styles.segmentText, niveauJeu === n && styles.segmentTextActive]}>{n}</Text>
+                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{n}</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
+        {!!fieldErrors.niveauJeu && <Text style={styles.errorText}>{fieldErrors.niveauJeu}</Text>}
+      </View>
 
-        {/* Position préférée (chips) */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Position préférée</Text>
-          <View style={styles.grid}>
-            {POSITIONS.map((p) => (
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Position préférée</Text>
+        <View style={styles.grid}>
+          {POSITIONS.map((p) => {
+            const isActive = positionPreferee === p;
+            return (
               <TouchableOpacity
                 key={p}
-                style={[styles.chip, positionPreferee === p && styles.chipActive]}
+                style={[styles.chip, isActive && styles.chipActive]}
                 onPress={() => setPositionPreferee(p)}
-                accessibilityRole="button"
-                accessibilityLabel={`Position ${p}`}
               >
-                <Text style={[styles.chipText, positionPreferee === p && styles.chipTextActive]}>{p}</Text>
+                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{p}</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
+        {!!fieldErrors.positionPreferee && <Text style={styles.errorText}>{fieldErrors.positionPreferee}</Text>}
+      </View>
 
-        {/* CTA principal */}
-        <TouchableOpacity
-          style={[styles.primaryBtnWrapper, !canSubmit && styles.buttonDisabled]}
-          onPress={onSubmit}
-          disabled={!canSubmit}
-          accessibilityRole="button"
-          accessibilityLabel="Valider le profil"
-        >
-          <Gradient style={styles.primaryButton}>
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Enregistrer le profil</Text>
-            )}
-          </Gradient>
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardContainer>
+      {/* Actions */}
+      <AppButton
+        title="Enregistrer le profil"
+        onPress={handleSubmit}
+        loading={loading}
+        style={styles.submitButton}
+      />
+
+      <CountryPickerModal
+        visible={countryPickerOpen}
+        onClose={() => setCountryPickerOpen(false)}
+        countries={PAYS}
+        value={pays}
+        onSelect={(code) => {
+          setPays(code);
+          setCountryPickerOpen(false);
+        }}
+        COLORS={modalColors}
+      />
+    </KeyboardLayout>
   );
 }
 
 /* -------------------------------------------------------------------------- */
 /*                                   Styles                                   */
 /* -------------------------------------------------------------------------- */
-const styles = StyleSheet.create({
-  container: { padding: 24, backgroundColor: COLORS.bg, gap: 14 },
+
+const createStyles = (theme: Theme) => StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    backgroundColor: theme.colors.bg.surface,
+  },
+  header: {
+    marginBottom: 24,
+    alignItems: "center",
+  },
   title: {
     fontSize: 28,
-    color: COLORS.textPrimary,
-    marginBottom: 18,
-    textAlign: "center",
-    marginTop: 20,
     fontWeight: "700",
+    color: theme.colors.text.primary,
+    marginBottom: 8,
+    textAlign: "center",
   },
-
-  formGroup: { marginBottom: 12 },
-  label: { color: COLORS.textSecondary, marginBottom: 6, fontWeight: "600" },
-
-  input: {
-    backgroundColor: COLORS.surface,
+  subtitle: {
+    fontSize: 16,
+    color: theme.colors.text.secondary,
+    textAlign: "center",
+  },
+  row: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  col: {
+    flex: 1,
+  },
+  hint: {
+    color: theme.colors.text.secondary,
+    fontSize: 12,
+    marginTop: -10,
+    marginBottom: 16,
+    marginLeft: 4,
+  },
+  sectionTitleWrapper: {
+    marginTop: 8,
+    marginBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+    paddingBottom: 8,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: theme.colors.accent.default,
+  },
+  formGroup: {
+    marginBottom: 16,
+  },
+  label: {
+    color: theme.colors.text.secondary,
+    marginBottom: 8,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  countryField: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.colors.bg.elevated,
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: COLORS.textPrimary,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: theme.colors.border.default,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    minHeight: 48,
   },
-  inputError: { borderColor: COLORS.danger },
-  inputPwdWrapper: { position: "relative", justifyContent: "center" },
-    inputPwd: { paddingRight: 44 },
-    eyeBtn: { position: "absolute", right: I18nManager.isRTL ? undefined : 10, left: I18nManager.isRTL ? 10 : undefined, height: "100%", justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
-    hint: { color: COLORS.textSecondary, marginTop: 6, fontSize: 12 },
-
+  countryFieldError: {
+    borderColor: theme.colors.status.danger,
+  },
+  countryFieldText: {
+    color: theme.colors.text.primary,
+    fontSize: 14,
+    flex: 1,
+  },
+  errorText: {
+    marginTop: 6,
+    color: theme.colors.status.danger,
+    fontSize: 12,
+  },
   // Segments
-  segmentRow: { flexDirection: "row", gap: 10 },
+  segmentRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
   segment: {
     flex: 1,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: COLORS.surface,
+    backgroundColor: theme.colors.bg.elevated,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: theme.colors.border.default,
     alignItems: "center",
   },
-  segmentActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  segmentText: { color: COLORS.textPrimary, fontWeight: "700" },
-  segmentTextActive: { color: "#fff" },
-
-  // Chips (positions)
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  segmentActive: {
+    backgroundColor: theme.colors.accent.default,
+    borderColor: theme.colors.accent.default,
+  },
+  segmentText: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  segmentTextActive: {
+    color: "#fff",
+  },
+  // Chips
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
   chip: {
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 999,
-    backgroundColor: COLORS.surface,
+    backgroundColor: theme.colors.bg.elevated,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: theme.colors.border.default,
   },
-  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { color: COLORS.textPrimary, fontWeight: "700" },
-  chipTextActive: { color: "#fff" },
-
-  // CTA principal (gradient)
-  primaryBtnWrapper: { borderRadius: 14, overflow: "hidden", marginTop: 8 },
-  primaryButton: { paddingVertical: 14, alignItems: "center" },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-
-  error: { color: COLORS.danger, marginTop: 6, fontSize: 12 },
-
-  // Country picker
-  countryField: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+  chipActive: {
+    backgroundColor: theme.colors.accent.default,
+    borderColor: theme.colors.accent.default,
   },
-  countryFieldText: { color: COLORS.textPrimary, fontSize: 16, fontWeight: "700" },
+  chipText: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  chipTextActive: {
+    color: "#fff",
+  },
+  submitButton: {
+    marginTop: 24,
+  },
 });

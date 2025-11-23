@@ -1,38 +1,49 @@
 // React
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
-import { DefaultTheme, Theme as NavTheme } from "@react-navigation/native";
+import React, { useMemo } from "react";
+import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
 
 // Theme
-import { palette } from "./src/shared/styles/theme";
+import { ThemeProvider, useTheme } from "./src/shared/theme/provider";
 import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { StatusBar } from "react-native";
 
-// Thème Navigation (conservateur, on reste proche de DarkTheme)
-const navigationTheme: NavTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: palette.background,
-    card: palette.background,
-    text: palette.primary,
-    border: "#00000000",
-    primary: palette.primary,
-  },
+const AppContent = () => {
+  const { theme, mode } = useTheme();
+
+  const navigationTheme = useMemo(() => ({
+    dark: mode === 'dark',
+    colors: {
+      primary: theme.colors.accent.default,
+      background: theme.colors.bg.surface,
+      card: theme.colors.bg.surface,
+      text: theme.colors.text.primary,
+      border: theme.colors.border.default,
+      notification: theme.colors.status.danger,
+    },
+    fonts: DefaultTheme.fonts,
+  }), [theme, mode]);
+
+  return (
+    <NavigationContainer theme={navigationTheme}>
+      <StatusBar barStyle={mode === "dark" ? "dark-content" : "light-content"} />
+      <RootNavigator />
+    </NavigationContainer>
+  );
 };
 
 export default function App() {
-    return (
+  return (
+    <ThemeProvider>
       <AuthProvider>
         <KeyboardProvider>
-          <NavigationContainer theme={navigationTheme}>
-              <RootNavigator />
-          </NavigationContainer>
+          <AppContent />
         </KeyboardProvider>
       </AuthProvider>
-    );
+    </ThemeProvider>
+  );
 }

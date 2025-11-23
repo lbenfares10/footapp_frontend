@@ -1,18 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
   StyleSheet,
-  ScrollView,
-  I18nManager,
-  Pressable,
+  TouchableOpacity,
+  Alert
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
+import * as yup from "yup";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 // API
 import { register as registerApi } from "../api";
@@ -21,422 +18,406 @@ import { register as registerApi } from "../api";
 import { NIVEAUX, POSITIONS } from "../../../shared/constants";
 import { PAYS } from "../../geo/countries";
 
-// Services
-import { validateRegisterForm } from "../services/registerValidation";
-
-// Composants
-import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
+// Composants UI partagés
+import { AppInput } from "../../../shared/ui/AppInput";
+import { AppButton } from "../../../shared/ui/AppButton";
+import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import CountryPickerModal from "../components/CountryPickerModal";
 
 // Thème
-import { COLORS } from "../../../shared/styles/colors";
-import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
+import type { AuthStackParamList } from "../../../app/navigation/types";
 
-// Dégradé indigo→violet (identique Login)
-const Gradient: React.FC<{ style?: any; children?: React.ReactNode; colors?: string[] }> = ({
-  style,
-  children,
-  colors = [COLORS.primary, COLORS.primaryAlt],
-}) => {
-  const Component: any = LinearGradient ?? View;
-  return (
-    <Component
-      style={style}
-      colors={LinearGradient ? colors : undefined}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-    >
-      {children}
-    </Component>
-  );
-};
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
 
+type AuthNav = NativeStackNavigationProp<AuthStackParamList>;
 
-export default function Register({ navigation }: { navigation: any }) {
-  // État des champs
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+import { registerSchema, RegisterFormValues } from "../schemas";
+
+/* -------------------------------------------------------------------------- */
+/*                               Composant Register                           */
+/* -------------------------------------------------------------------------- */
+
+export default function Register() {
+  // --- Hooks & Contextes ---
+  const navigation = useNavigation<AuthNav>();
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  // --- États ---
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [ville, setVille] = useState("");
   const [pays, setPays] = useState<string>("FR");
   const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | "">("");
   const [positionPreferee, setPositionPreferee] = useState<(typeof POSITIONS)[number] | "">("");
 
-  // État UI
   const [loading, setLoading] = useState(false);
-  const [showPwd, setShowPwd] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; ville?: string; pays?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RegisterFormValues, string>>>({});
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
 
-  // Bouton activable si tous les champs requis sont remplis
-  const canSubmit: boolean =
-    !!email.trim() &&
-    !!password.trim() &&
-    !!nom.trim() &&
-    !!prenom.trim() &&
-    !!niveauJeu &&
-    !!positionPreferee &&
-    !!pays &&
-    !loading;
+  // --- Handlers ---
 
-  // Validation du formulaire
-  const onSubmit = async () => {
-    if (!canSubmit) {
-      Alert.alert("Champs requis", "Merci de compléter tous les champs obligatoires.");
-      return;
-    }
+  const handleRegister = async () => {
+    setFieldErrors({});
     setLoading(true);
-    try {
-      // Validation et gestion des erreurs
-      const registerErrors = await validateRegisterForm({ email, password, ville, pays });
-      setErrors(registerErrors);
-      if (Object.keys(registerErrors).length > 0) return;
 
-      // Appel API
+    try {
+      // 1. Validation
+      const values = await registerSchema.validate(
+        { nom, prenom, email, password, ville, pays, niveauJeu, positionPreferee },
+        { abortEarly: false }
+      );
+
+      // 2. Appel API
       await registerApi({
-        email,
-        password,
-        nom,
-        prenom,
-        pays,
-        ville,
-        niveauJeu,
-        positionPreferee,
+        email: values.email,
+        password: values.password,
+        nom: values.nom,
+        prenom: values.prenom,
+        pays: values.pays,
+        ville: values.ville,
+        niveauJeu: values.niveauJeu as any,
+        positionPreferee: values.positionPreferee as any,
       });
 
       Alert.alert("Succès", "Compte créé avec succès. Vous pouvez vous connecter.", [
         { text: "OK", onPress: () => navigation.replace("Login") },
       ]);
+
     } catch (err: any) {
-      Alert.alert("Inscription échouée", err?.message ?? "Erreur inconnue");
+      if (err instanceof yup.ValidationError) {
+        const nextErrors: Partial<Record<keyof RegisterFormValues, string>> = {};
+        err.inner.forEach((e) => {
+          const path = e.path as keyof RegisterFormValues | undefined;
+          if (path) nextErrors[path] = e.message;
+        });
+        setFieldErrors(nextErrors);
+        Alert.alert("Erreur", "Veuillez corriger les erreurs du formulaire.");
+      } else {
+        Alert.alert("Inscription échouée", err?.message ?? "Erreur inconnue");
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // --- Render ---
+
+  // Mapping des couleurs pour CountryPickerModal (compatibilité temporaire)
+  const modalColors = {
+    surface: theme.colors.bg.surface,
+    border: theme.colors.border.default,
+    textPrimary: theme.colors.text.primary,
+    textSecondary: theme.colors.text.secondary,
+    textMuted: theme.colors.text.muted,
+    primary: theme.colors.accent.default,
+    info: theme.colors.status.info,
+    danger: theme.colors.status.danger,
+  };
+
   return (
-    <KeyboardLayout
-      withScroll
-      contentContainerStyle={styles.container}
-    >
-        {/* Nom */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Nom</Text>
-          <TextInput
-            style={styles.input}
+    <KeyboardLayout withScroll contentContainerStyle={styles.container}>
+
+      {/* Localisation */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Profil</Text>
+      </View>
+
+      {/* Identité */}
+      <View style={styles.row}>
+        <View style={styles.col}>
+          <AppInput
+            label="Nom"
             placeholder="Nom"
-            placeholderTextColor={COLORS.textMuted}
             value={nom}
             onChangeText={setNom}
-            textContentType="name"
-            autoComplete="name"
-            importantForAutofill="yes"
+            error={fieldErrors.nom}
+            autoCapitalize="words"
           />
         </View>
-
-        {/* Prénom */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Prénom</Text>
-          <TextInput
-            style={styles.input}
+        <View style={styles.col}>
+          <AppInput
+            label="Prénom"
             placeholder="Prénom"
-            placeholderTextColor={COLORS.textMuted}
             value={prenom}
             onChangeText={setPrenom}
-            textContentType="name"
-            autoComplete="name"
-            importantForAutofill="yes"
+            error={fieldErrors.prenom}
+            autoCapitalize="words"
           />
         </View>
+      </View>
 
-        {/* Email */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={[styles.input, errors.email && styles.inputError]}
-            placeholder="user@mail.com"
-            placeholderTextColor={COLORS.textMuted}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            value={email}
-            onChangeText={(t) => {
-              setEmail(t);
-              if (errors.email) setErrors((x) => ({ ...x, email: undefined }));
-            }}
-            textContentType="emailAddress"
-            autoComplete="email"
-            importantForAutofill="yes"
-          />
-          {!!errors.email && <Text style={styles.error}>{errors.email}</Text>}
-        </View>
+      <AppInput
+        label="Email"
+        placeholder="user@mail.com"
+        value={email}
+        onChangeText={setEmail}
+        error={fieldErrors.email}
+        leftIcon="mail-outline"
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
 
-        {/* Mot de passe */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Mot de passe</Text>
-          <View style={styles.inputPwdWrapper}>
-            <TextInput
-              style={[styles.input, styles.inputPwd, errors.password && styles.inputError]}
-              placeholder="••••••••"
-              placeholderTextColor={COLORS.textMuted}
-              secureTextEntry={!showPwd}
-              value={password}
-              onChangeText={(t) => {
-                setPassword(t);
-                if (errors.password) setErrors((x) => ({ ...x, password: undefined }));
-              }}
-              textContentType="newPassword"
-              autoComplete="password-new"
-            />
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-              onPress={() => setShowPwd((v) => !v)}
-              style={styles.eyeBtn}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Ionicons name={showPwd ? "eye-off" : "eye"} size={20} color={COLORS.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.hint}>8+ caractères, 1 minuscule, 1 majuscule, 1 chiffre.</Text>
-          {!!errors.password && <Text style={styles.error}>{errors.password}</Text>}
-        </View>
+      <AppInput
+        label="Mot de passe"
+        placeholder="••••••••"
+        value={password}
+        onChangeText={setPassword}
+        error={fieldErrors.password}
+        leftIcon="lock-closed-outline"
+        secureTextEntry
+      />
+      <Text style={styles.hint}>8+ caractères, 1 majuscule, 1 chiffre.</Text>
 
-        {/* Pays */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Pays</Text>
-          <Pressable
-            onPress={() => setCountryPickerOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Ouvrir la sélection du pays"
-            style={styles.countryField}
-          >
-            <Ionicons name="earth" size={18} color={COLORS.textSecondary} style={{ marginRight: 8 }} />
-            <Text style={styles.countryFieldText}>
-              {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
-            </Text>
-            <Ionicons name="chevron-down" size={18} color={COLORS.textSecondary} style={{ marginLeft: "auto" }} />
-          </Pressable>
+      {/* Localisation */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Localisation</Text>
+      </View>
 
-          <CountryPickerModal
-            visible={countryPickerOpen}
-            onClose={() => setCountryPickerOpen(false)}
-            countries={PAYS}
-            value={pays}
-            onSelect={(code) => {
-              setPays(code);
-              setCountryPickerOpen(false);
-              if (errors.pays) setErrors((x) => ({ ...x, pays: undefined }));
-            }}
-            COLORS={COLORS}
-          />
-        </View>
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Pays</Text>
+        <TouchableOpacity
+          onPress={() => setCountryPickerOpen(true)}
+          style={[styles.countryField, !!fieldErrors.pays && styles.countryFieldError]}
+        >
+          <Ionicons name="earth" size={18} color={theme.colors.text.secondary} style={{ marginRight: 8 }} />
+          <Text style={styles.countryFieldText}>
+            {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
+          </Text>
+          <Ionicons name="chevron-down" size={18} color={theme.colors.text.secondary} style={{ marginLeft: "auto" }} />
+        </TouchableOpacity>
+        {!!fieldErrors.pays && <Text style={styles.errorText}>{fieldErrors.pays}</Text>}
+      </View>
 
-        {/* Ville */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Ville</Text>
-          <TextInput
-            style={[styles.input, errors.ville && styles.inputError]}
-            placeholder="Ville"
-            placeholderTextColor={COLORS.textMuted}
-            value={ville}
-            onChangeText={(t) => {
-              setVille(t);
-              if (errors.ville) setErrors((x) => ({ ...x, ville: undefined }));
-            }}
-            textContentType="addressCity"
-          />
-          {!!errors.ville && <Text style={styles.error}>{errors.ville}</Text>}
-        </View>
+      <AppInput
+        label="Ville"
+        placeholder="Votre ville"
+        value={ville}
+        onChangeText={setVille}
+        error={fieldErrors.ville}
+        leftIcon="location-outline"
+        autoCapitalize="words"
+      />
 
-        {/* Niveau de jeu (segments) */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Niveau de jeu</Text>
-          <View style={styles.segmentRow}>
-            {NIVEAUX.map((n) => (
+      {/* Profil Foot */}
+      <View style={styles.sectionTitleWrapper}>
+        <Text style={styles.sectionTitle}>Profil Joueur</Text>
+      </View>
+
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Niveau de jeu</Text>
+        <View style={styles.segmentRow}>
+          {NIVEAUX.map((n) => {
+            const isActive = niveauJeu === n;
+            return (
               <TouchableOpacity
                 key={n}
-                style={[styles.segment, niveauJeu === n && styles.segmentActive]}
+                style={[styles.segment, isActive && styles.segmentActive]}
                 onPress={() => setNiveauJeu(n)}
-                accessibilityRole="button"
-                accessibilityLabel={`Niveau ${n}`}
               >
-                <Text style={[styles.segmentText, niveauJeu === n && styles.segmentTextActive]}>{n}</Text>
+                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{n}</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
+        {!!fieldErrors.niveauJeu && <Text style={styles.errorText}>{fieldErrors.niveauJeu}</Text>}
+      </View>
 
-        {/* Position préférée (chips) */}
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>Position préférée</Text>
-          <View style={styles.grid}>
-            {POSITIONS.map((p) => (
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Position préférée</Text>
+        <View style={styles.grid}>
+          {POSITIONS.map((p) => {
+            const isActive = positionPreferee === p;
+            return (
               <TouchableOpacity
                 key={p}
-                style={[styles.chip, positionPreferee === p && styles.chipActive]}
+                style={[styles.chip, isActive && styles.chipActive]}
                 onPress={() => setPositionPreferee(p)}
-                accessibilityRole="button"
-                accessibilityLabel={`Position ${p}`}
               >
-                <Text style={[styles.chipText, positionPreferee === p && styles.chipTextActive]}>{p}</Text>
+                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{p}</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
+        {!!fieldErrors.positionPreferee && <Text style={styles.errorText}>{fieldErrors.positionPreferee}</Text>}
+      </View>
 
-        {/* CTA principal */}
-        <TouchableOpacity
-          style={[styles.primaryBtnWrapper, (!canSubmit) && styles.buttonDisabled]}
-          onPress={onSubmit}
-          disabled={!canSubmit}
-          accessibilityRole="button"
-          accessibilityLabel="Créer le compte"
-        >
-          <Gradient style={styles.primaryButton}>
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Créer le compte</Text>
-            )}
-          </Gradient>
-        </TouchableOpacity>
+      {/* Actions */}
+      <AppButton
+        title="Créer le compte"
+        onPress={handleRegister}
+        loading={loading}
+        style={styles.submitButton}
+      />
 
-        {/* Lien Login */}
-        <TouchableOpacity onPress={() => navigation.replace("Login")} accessibilityRole="link">
-          <Text style={styles.link}>Déjà inscrit ? Se connecter</Text>
-        </TouchableOpacity>
-      </KeyboardLayout>
+      <TouchableOpacity onPress={() => navigation.replace("Login")}>
+        <Text style={styles.link}>Déjà inscrit ? Se connecter</Text>
+      </TouchableOpacity>
+
+      <CountryPickerModal
+        visible={countryPickerOpen}
+        onClose={() => setCountryPickerOpen(false)}
+        countries={PAYS}
+        value={pays}
+        onSelect={(code) => {
+          setPays(code);
+          setCountryPickerOpen(false);
+        }}
+        COLORS={modalColors}
+      />
+    </KeyboardLayout>
   );
 }
 
 /* -------------------------------------------------------------------------- */
 /*                                   Styles                                   */
 /* -------------------------------------------------------------------------- */
-const styles = StyleSheet.create({
-  container: { padding: 24, backgroundColor: COLORS.bg, gap: 14 },
-  title: { fontSize: 28, color: COLORS.textPrimary, marginBottom: 10, textAlign: "center", marginTop: 20, fontWeight: "700" },
 
-  formGroup: { marginBottom: 12 },
-  label: { color: COLORS.textSecondary, marginBottom: 6, fontWeight: "600" },
-
-  input: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: COLORS.textPrimary,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+const createStyles = (theme: Theme) => StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    backgroundColor: theme.colors.bg.surface,
   },
-  inputError: { borderColor: COLORS.danger },
-  inputPwdWrapper: { position: "relative", justifyContent: "center" },
-  inputPwd: { paddingRight: 44 },
-  eyeBtn: { position: "absolute", right: I18nManager.isRTL ? undefined : 10, left: I18nManager.isRTL ? 10 : undefined, height: "100%", justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
-  hint: { color: COLORS.textSecondary, marginTop: 6, fontSize: 12 },
-
-  // Segments
-  segmentRow: { flexDirection: "row", gap: 10 },
-  segment: { flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, alignItems: "center" },
-  segmentActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  segmentText: { color: COLORS.textPrimary, fontWeight: "700" },
-  segmentTextActive: { color: "#fff" },
-
-  // Chips (positions)
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  chip: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border },
-  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { color: COLORS.textPrimary, fontWeight: "700" },
-  chipTextActive: { color: "#fff" },
-
-  // CTA principal (gradient)
-  primaryBtnWrapper: { borderRadius: 14, overflow: "hidden", marginTop: 8 },
-  primaryButton: { paddingVertical: 14, alignItems: "center" },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-
-  link: { color: COLORS.info, textAlign: "center", marginTop: 16, marginBottom: 24, fontWeight: "600" },
-  error: { color: COLORS.danger, marginTop: 6, fontSize: 12 },
-
-  // ------ Country picker styles ------
+  header: {
+    marginBottom: 24,
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: theme.colors.text.primary,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: theme.colors.text.secondary,
+  },
+  row: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  col: {
+    flex: 1,
+  },
+  hint: {
+    color: theme.colors.text.secondary,
+    fontSize: 12,
+    marginTop: -10,
+    marginBottom: 16,
+    marginLeft: 4,
+  },
+  sectionTitleWrapper: {
+    marginTop: 8,
+    marginBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+    paddingBottom: 8,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: theme.colors.accent.default,
+  },
+  formGroup: {
+    marginBottom: 16,
+  },
+  label: {
+    color: theme.colors.text.secondary,
+    marginBottom: 8,
+    fontWeight: "600",
+    fontSize: 13,
+  },
   countryField: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.surface,
+    backgroundColor: theme.colors.bg.elevated,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 14,
+    borderColor: theme.colors.border.default,
+    paddingHorizontal: 12,
     paddingVertical: 12,
+    minHeight: 48,
   },
-  countryFieldText: { color: COLORS.textPrimary, fontSize: 16, fontWeight: "700" },
-
-  modalBackdrop: {
+  countryFieldError: {
+    borderColor: theme.colors.status.danger,
+  },
+  countryFieldText: {
+    color: theme.colors.text.primary,
+    fontSize: 14,
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    justifyContent: "flex-end",
   },
-  modalCard: {
-    backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    maxHeight: "85%",
+  errorText: {
+    marginTop: 6,
+    color: theme.colors.status.danger,
+    fontSize: 12,
   },
-  modalTitle: { color: COLORS.textPrimary, fontSize: 18, fontWeight: "700", marginBottom: 10 },
-  modalSearch: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: COLORS.textPrimary,
-    marginBottom: 10,
-  },
-  suggestionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  suggestionChip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  suggestionChipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  suggestionText: { color: COLORS.textPrimary, fontWeight: "700" },
-  suggestionTextActive: { color: "#fff" },
-
-  countryRow: {
+  // Segments
+  segmentRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-    marginBottom: 8,
+    gap: 10,
   },
-  countryRowActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  countryLabel: { color: COLORS.textPrimary, fontWeight: "700" },
-  countryLabelActive: { color: "#fff" },
-
-  emptyText: { color: COLORS.textSecondary, textAlign: "center", marginVertical: 12 },
-  modalClose: {
-    marginTop: 8,
-    alignSelf: "center",
+  segment: {
+    flex: 1,
     paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    backgroundColor: COLORS.surface,
+    borderRadius: 12,
+    backgroundColor: theme.colors.bg.elevated,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: theme.colors.border.default,
+    alignItems: "center",
   },
-  modalCloseText: { color: COLORS.textPrimary, fontWeight: "700" },
+  segmentActive: {
+    backgroundColor: theme.colors.accent.default,
+    borderColor: theme.colors.accent.default,
+  },
+  segmentText: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  segmentTextActive: {
+    color: "#fff",
+  },
+  // Chips
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: theme.colors.bg.elevated,
+    borderWidth: 1,
+    borderColor: theme.colors.border.default,
+  },
+  chipActive: {
+    backgroundColor: theme.colors.accent.default,
+    borderColor: theme.colors.accent.default,
+  },
+  chipText: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  chipTextActive: {
+    color: "#fff",
+  },
+  submitButton: {
+    marginTop: 24,
+  },
+  link: {
+    color: theme.colors.status.info,
+    textAlign: "center",
+    marginTop: 16,
+    fontWeight: "600",
+    fontSize: 14,
+  },
 });
