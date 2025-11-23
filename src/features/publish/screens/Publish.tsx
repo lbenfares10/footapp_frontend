@@ -31,7 +31,7 @@ const SNAP_POINTS = {
 export default function Publish() {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [addMode, setAddMode] = useState(false);
-  
+
   // ✅ Utilise directement Terrain au lieu de TerrainData
   const [terrainData, setTerrainData] = useState<Omit<Terrain, 'id'> | null>(null);
 
@@ -95,13 +95,13 @@ export default function Publish() {
     .onEnd((event) => {
       const velocityY = event.velocityY;
       const currentY = translateY.value;
-      
+
       let snapTo = SNAP_POINTS.DEFAULT;
-      
+
       const distToMin = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MIN));
       const distToDefault = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.DEFAULT));
       const distToMax = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MAX));
-      
+
       if (Math.abs(velocityY) > 500) {
         if (velocityY > 0) {
           snapTo = SNAP_POINTS.MIN;
@@ -117,7 +117,7 @@ export default function Publish() {
           snapTo = SNAP_POINTS.DEFAULT;
         }
       }
-      
+
       translateY.value = withSpring(SCREEN_HEIGHT - snapTo, {
         damping: 20,
         stiffness: 90,
@@ -140,16 +140,21 @@ export default function Publish() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={s.root}>
-        {/*
-          <TerrainMap
-            userLocation={userLocation}
-            onSelectTerrain={onSelectMarker}
-            addMode={addMode}
-            onToggleAddMode={setAddMode}
-            translateY={translateY}
-          />
+        {/* Faut ajouter dans le fichier android/app/src/main/AndroidManifest.xml et rebuild : 
+            <meta-data
+              android:name="com.google.android.geo.API_KEY"
+              android:value="AIzaSyAcw9TobqTBsUlIuEq5JSl_SD1WNjtfKo8"/>  
         */}
-        
+
+        <TerrainMap
+          userLocation={userLocation}
+          onSelectTerrain={onSelectMarker}
+          addMode={addMode}
+          onToggleAddMode={setAddMode}
+          translateY={translateY}
+        />
+
+
 
         <Animated.View style={[s.bottomSheet, animatedStyle]}>
           <GestureDetector gesture={panGesture}>
@@ -157,7 +162,7 @@ export default function Publish() {
               <View style={s.dragHandle}>
                 <View style={s.dragIndicator} />
               </View>
-              
+
               <View style={s.titleArea}>
                 <Text style={s.title}>Publier un match</Text>
               </View>
@@ -177,9 +182,9 @@ export default function Publish() {
 }
 
 const s = StyleSheet.create({
-  root: { 
-    flex: 1, 
-    backgroundColor: palette.background 
+  root: {
+    flex: 1,
+    backgroundColor: palette.background
   },
   bottomSheet: {
     position: 'absolute',

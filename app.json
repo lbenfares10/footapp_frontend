@@ -27,12 +27,17 @@
       "intentFilters": [
         {
           "action": "VIEW",
-          "category": ["BROWSABLE", "DEFAULT"],
-          "data": [{
-            "scheme": "https",
-            "host": "footapp.vercel.app",
-            "pathPrefix": "/reset"
-          }]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "footapp.vercel.app",
+              "pathPrefix": "/reset"
+            }
+          ]
         }
       ],
       "adaptiveIcon": {
@@ -41,7 +46,12 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.chyyy777.footapp"
+      "package": "com.chyyy777.footapp",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyAcw9TobqTBsUlIuEq5JSl_SD1WNjtfKo8"
+        }
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"

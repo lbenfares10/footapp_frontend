@@ -138,11 +138,6 @@ export default function CompleteProfile() {
   return (
     <KeyboardLayout withScroll contentContainerStyle={styles.container}>
 
-      <View style={styles.header}>
-        <Text style={styles.title}>Compléter mon profil</Text>
-        <Text style={styles.subtitle}>Quelques dernières informations...</Text>
-      </View>
-
       {/* Email (Read-only) */}
       <AppInput
         label="Email"
