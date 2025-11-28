@@ -44,13 +44,13 @@ export default function MainTabs() {
       />
       <Tab.Screen
         name="Messages"
-        component={ChatStack}
+        component={ProfileDrawer}
         options={{ title: "Messages" }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileDrawer}
-        options={{ tabBarLabel: "Profil", headerShown: false }}
+        options={{ title: "Profil" }}
       />
     </Tab.Navigator>
   );

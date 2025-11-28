@@ -1,115 +1,56 @@
 import React from "react";
-import { createDrawerNavigator } from "@react-navigation/drawer";
-import Ionicons from "@expo/vector-icons/Ionicons";
-
-// Screens
-
-// Types
-import { palette } from "../../../shared/styles/theme";
-import { ProfileDrawerParamList } from "../types";
-import ProfileStack from "./ProfileStack";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useTheme } from "../../../shared/theme/provider";
+import ProfileScreen from "../../../features/profil/screens/ProfileScreen";
 import EditProfile from "../../../features/profil/screens/EditProfile";
 import Settings from "../../../features/profil/screens/Settings";
-import TermsConditions from "../../../features/profil/screens/TermsConditions";
-import PrivacyPolicy from "../../../features/profil/screens/PrivacyPolicy";
 import HelpSupport from "../../../features/profil/screens/HelpSupport";
-import About from "./About";
+import PrivacyPolicy from "../../../features/profil/screens/PrivacyPolicy";
+import TermsConditions from "../../../features/profil/screens/TermsConditions";
 
-const Drawer = createDrawerNavigator<ProfileDrawerParamList>();
+const Stack = createNativeStackNavigator();
 
-export default function ProfileDrawer() {
+export default function ProfileStack() {
+  const { theme } = useTheme();
+
   return (
-    <Drawer.Navigator
-      initialRouteName="ProfileTab"
+    <Stack.Navigator
       screenOptions={{
-        drawerStyle: { backgroundColor: palette.background, width: 280 },
-        drawerActiveTintColor: palette.primary,
-        drawerInactiveTintColor: palette.text.secondary,
-        headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.text.primary,
-        headerTitleStyle: { color: palette.text.primary, fontSize: 18, fontWeight: "bold" }
+        headerStyle: { backgroundColor: theme.colors.accent.default },
+        headerTintColor: theme.colors.accent.onAccent,
+        headerTitleStyle: { color: theme.colors.accent.onAccent, fontWeight: "700" },
       }}
     >
-      {/* Écran principal */}
-      <Drawer.Screen
-        name="ProfileTab"
-        component={ProfileStack}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
-          ),
-          title: "Aperçu Profil",
-          headerTitle: "Aperçu Profil",
-        }}
+      <Stack.Screen
+        name="ProfileMain"
+        component={ProfileScreen}
+        options={{ title: "Profil" }}
       />
-
-      {/* Sous-pages */}
-      <Drawer.Screen
-        name="EditProfileDirect"
+      <Stack.Screen
+        name="EditProfile"
         component={EditProfile}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="create-outline" size={size} color={color} />
-          ),
-          title: "Éditer Profil",
-          headerTitle: "Éditer Profil",
-        }}
+        options={{ title: "Éditer Profil" }}
       />
-      <Drawer.Screen
+      <Stack.Screen
         name="Settings"
         component={Settings}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
-          ),
-          title: "Paramètres",
-          headerTitle: "Paramètres",
-        }}
+        options={{ title: "Paramètres" }}
       />
-      <Drawer.Screen
-        name="TermsConditions"
-        component={TermsConditions}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="document-text-outline" size={size} color={color} />
-          ),
-          title: "Conditions Générales",
-          headerTitle: "Conditions Générales",
-        }}
-      />
-      <Drawer.Screen
-        name="PrivacyPolicy"
-        component={PrivacyPolicy}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="shield-checkmark-outline" size={size} color={color} />
-          ),
-          title: "Politique de Confidentialité",
-          headerTitle: "Politique de Confidentialité",
-        }}
-      />
-      <Drawer.Screen
+      <Stack.Screen
         name="HelpSupport"
         component={HelpSupport}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="help-circle-outline" size={size} color={color} />
-          ),
-          title: "Aide & Support",
-          headerTitle: "Aide & Support",
-        }}
+        options={{ title: "Aide & Support" }}
       />
-      <Drawer.Screen
-        name="About"
-        component={About}
-        options={{
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="information-circle-outline" size={size} color={color} />
-          ),
-          title: "À Propos",
-          headerTitle: "À Propos",
-        }}
+      <Stack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicy}
+        options={{ title: "Politique de Confidentialité" }}
       />
-    </Drawer.Navigator>
+      <Stack.Screen
+        name="TermsConditions"
+        component={TermsConditions}
+        options={{ title: "Conditions Générales" }}
+      />
+    </Stack.Navigator>
   );
 }

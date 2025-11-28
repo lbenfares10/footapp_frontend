@@ -1,37 +1,21 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ProfileDrawerNavigationProp, ProfileDrawerParamList } from "../../../app/navigation/types";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 
 export default function PrivacyPolicy() {
   const navigation = useNavigation<ProfileDrawerNavigationProp<ProfileDrawerParamList>>();
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const goBack = () => navigation.goBack();
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      {/* Header custom */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={goBack}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Revenir en arrière"
-        >
-          <Ionicons name="arrow-back" size={20} color={palette.text.primary} />
-          <Text style={styles.backText}>Retour</Text>
-        </TouchableOpacity>
-
-        <Text numberOfLines={1} style={styles.title}>
-          Politique de Confidentialité
-        </Text>
-
-        {/* spacer pour équilibrer */}
-        <View style={{ width: 24 }} />
-      </View>
-
       {/* Contenu */}
       <View style={styles.body}>
         {/* 1 */}
@@ -98,42 +82,60 @@ export default function PrivacyPolicy() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: palette.background },
-  contentContainer: { paddingBottom: 24 },
-
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: palette.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.border,
+const createStyles = (theme: Theme) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.bg.surface,
   },
-  backBtn: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingRight: 8 },
-  backText: { color: palette.text.primary, fontSize: 16, fontWeight: "700", marginLeft: 4 },
-  title: { color: palette.text.primary, fontSize: 18, fontWeight: "800", flex: 1, textAlign: "center" },
-
+  contentContainer: {
+    padding: 24,
+    paddingBottom: 40,
+  },
   body: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    alignSelf: "center",
     width: "100%",
-    maxWidth: 820,
   },
-  sectionTitle: { color: palette.primary, fontSize: 18, fontWeight: "700", marginTop: 18, marginBottom: 8 },
-  text: { color: palette.text.primary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
-  link: { color: palette.text.primary, textDecorationLine: "underline" },
-
-  footer: { color: palette.text.secondary, textAlign: "center", marginTop: 20, marginBottom: 20, fontSize: 14, fontStyle: "italic" },
-
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: theme.colors.accent.default,
+    marginTop: 24,
+    marginBottom: 12,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+  },
+  text: {
+    color: theme.colors.text.secondary,
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 8,
+  },
+  link: {
+    color: theme.colors.accent.default,
+    textDecorationLine: "underline",
+    fontWeight: '600',
+  },
+  footer: {
+    color: theme.colors.text.muted,
+    textAlign: "center",
+    marginTop: 40,
+    fontSize: 13,
+    fontStyle: "italic",
+  },
   mailBtn: {
-    backgroundColor: palette.text.primary,
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: theme.colors.bg.elevated,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     alignItems: "center",
-    marginVertical: 8,
+    alignSelf: 'flex-start',
+    marginVertical: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.border.default,
   },
-  mailBtnText: { color: palette.background, fontWeight: "bold", fontSize: 16 },
+  mailBtnText: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+    fontSize: 14,
+  },
 });

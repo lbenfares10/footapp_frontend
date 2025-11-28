@@ -1,8 +1,9 @@
 // src/screens/HelpSupport.tsx
-import React, { useState, memo } from "react";
+import React, { useState, memo, useMemo } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 // Sous-composant pour une entrée de FAQ (meilleure lisibilité)
 const AccordionItem = memo(function AccordionItem({
@@ -18,25 +19,38 @@ const AccordionItem = memo(function AccordionItem({
   expandedId: number | null;
   onToggle: (id: number) => void;
 }) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createAccordionStyles(theme), [theme]);
   const expanded = expandedId === id;
+
   return (
-    <View style={s.faqItem}>
+    <View style={styles.faqItem}>
       <TouchableOpacity
-        style={s.faqQuestion}
+        style={styles.faqQuestion}
         onPress={() => onToggle(id)}
         accessibilityRole="button"
         accessibilityLabel={expanded ? "Réduire la réponse" : "Afficher la réponse"}
         activeOpacity={0.8}
       >
-        <Text style={s.questionText}>{title}</Text>
-        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={20} color={palette.text.primary} />
+        <Text style={styles.questionText}>{title}</Text>
+        <Ionicons
+          name={expanded ? "chevron-up" : "chevron-down"}
+          size={20}
+          color={theme.colors.text.secondary}
+        />
       </TouchableOpacity>
-      {expanded && <Text style={s.answerText}>{answer}</Text>}
+      {expanded && (
+        <View style={styles.answerContainer}>
+          <Text style={styles.answerText}>{answer}</Text>
+        </View>
+      )}
     </View>
   );
 });
 
 export default function HelpSupport() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [expanded, setExpanded] = useState<number | null>(null);
 
   const faqData = [
@@ -60,94 +74,109 @@ export default function HelpSupport() {
   };
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.containerContent}>
-      <Text style={s.title}>Aide & Support</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>FAQ</Text>
+        <View style={styles.faqList}>
+          {faqData.map((item) => (
+            <AccordionItem
+              key={item.id}
+              id={item.id}
+              title={item.question}
+              answer={item.answer}
+              expandedId={expanded}
+              onToggle={toggleFAQ}
+            />
+          ))}
+        </View>
+      </View>
 
-      <Text style={s.subtitle}>FAQ</Text>
-      <View style={s.body}>
-        {faqData.map((item) => (
-          <AccordionItem
-            key={item.id}
-            id={item.id}
-            title={item.question}
-            answer={item.answer}
-            expandedId={expanded}
-            onToggle={toggleFAQ}
-          />
-        ))}
-
-        <Text style={s.subtitle}>Contact</Text>
-        <TouchableOpacity style={s.contactBtn} onPress={contactSupport} activeOpacity={0.9}>
-          <Ionicons name="mail-outline" size={20} color={palette.background} />
-          <Text style={s.contactText}>Contacter le support</Text>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Besoin d'aide ?</Text>
+        <TouchableOpacity style={styles.contactBtn} onPress={contactSupport} activeOpacity={0.9}>
+          <Ionicons name="mail-outline" size={20} color={theme.colors.accent.onAccent} />
+          <Text style={styles.contactText}>Contacter le support</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
   );
 }
 
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: palette.background },
-  containerContent: { paddingBottom: 24 },
-
-  title: {
-    color: palette.text.primary,
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 12,
-    textAlign: "center",
-    marginTop: 12,
+const createStyles = (theme: Theme) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.bg.surface,
   },
-  subtitle: {
-    color: palette.primary,
+  contentContainer: {
+    padding: 24,
+    paddingBottom: 40,
+  },
+  section: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
     fontSize: 18,
-    fontWeight: "bold",
-    marginTop: 16,
-    marginBottom: 10,
-    textAlign: "left",
-    paddingHorizontal: 16,
+    fontWeight: '700',
+    color: theme.colors.accent.default,
+    marginBottom: 16,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
   },
-
-  body: {
-    paddingHorizontal: 16,
-    // largeur max pour confort de lecture
-    alignSelf: "center",
-    width: "100%",
-    maxWidth: 820,
+  faqList: {
+    gap: 12,
   },
+  contactBtn: {
+    flexDirection: "row",
+    backgroundColor: theme.colors.accent.default,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: theme.colors.accent.default,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  contactText: {
+    color: theme.colors.accent.onAccent,
+    fontWeight: "600",
+    marginLeft: 8,
+    fontSize: 16,
+  },
+});
 
+const createAccordionStyles = (theme: Theme) => StyleSheet.create({
   faqItem: {
-    backgroundColor: palette.surface,
-    borderRadius: 10,
-    marginBottom: 10,
+    backgroundColor: theme.colors.bg.elevated,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
     overflow: "hidden",
   },
   faqQuestion: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: 15,
+    padding: 16,
   },
-  questionText: { color: palette.text.primary, fontSize: 16, flex: 1, paddingRight: 10 },
-
+  questionText: {
+    color: theme.colors.text.primary,
+    fontSize: 15,
+    fontWeight: '500',
+    flex: 1,
+    paddingRight: 10,
+  },
+  answerContainer: {
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border.default,
+    backgroundColor: theme.colors.bg.surface,
+  },
   answerText: {
-    color: palette.text.primary,
+    color: theme.colors.text.secondary,
     fontSize: 14,
-    padding: 15,
-    backgroundColor: palette.background,
-    lineHeight: 20,
+    padding: 16,
+    lineHeight: 22,
   },
-
-  contactBtn: {
-    flexDirection: "row",
-    backgroundColor: palette.primary,
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 10,
-  },
-  contactText: { color: palette.background, fontWeight: "bold", marginLeft: 8, fontSize: 16 },
 });

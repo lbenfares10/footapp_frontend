@@ -5,12 +5,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
     useAnimatedStyle,
     withSpring,
-    withTiming,
-    interpolate,
+    withTiming
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../shared/theme/provider';
-import { LinearGradient } from 'expo-linear-gradient';
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -40,7 +38,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
             style={[
                 styles.container,
                 {
-                    paddingBottom: insets.bottom > 0 ? insets.bottom + 10 : 22,
+                    paddingBottom: insets.bottom > 0 ? insets.bottom + 15 : 22,
                     paddingHorizontal: 16,
                 },
             ]}
@@ -116,7 +114,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
 
                         return {
                             backgroundColor,
-                            transform: [{ scale }],
+                            transform: [{ scale }]
                         };
                     });
 
