@@ -6,7 +6,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../types";
 
 // Theme
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
 
 // Screens
 import Login from "../../../features/auth/screens/Login";
@@ -16,12 +16,14 @@ import ResetPassword from "../../../features/auth/screens/ResetPassword";
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export default function AuthStack() {
+  const { theme } = useTheme();
+
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.text.primary
-    }}
+        headerStyle: { backgroundColor: theme.colors.accent.default },
+        headerTintColor: theme.colors.accent.onAccent,
+      }}
     >
       <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
       <Stack.Screen name="Register" component={Register} options={{ title: "Créer un compte" }} />

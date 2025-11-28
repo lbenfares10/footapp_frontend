@@ -4,19 +4,20 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 // Écrans
 
 // Palette
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
 import ProfileOverview from "../../../features/profil/screens/ProfileOverview";
 import EditProfile from "../../../features/profil/screens/EditProfile";
 
 const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
+  const { theme } = useTheme();
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.text.primary,
-        headerTitleStyle: { color: palette.text.primary, fontWeight: "700" },
+        headerStyle: { backgroundColor: theme.colors.accent.default },
+        headerTintColor: theme.colors.accent.onAccent,
+        headerTitleStyle: { color: theme.colors.accent.onAccent, fontWeight: "700" },
         headerShown: false, // pour clean UX ; tu peux le passer à true si tu veux des boutons Retour
       }}
     >

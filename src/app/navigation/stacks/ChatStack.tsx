@@ -1,18 +1,19 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ChatStackParamList } from "../types";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
 import Inbox from "../../../features/messages/screens/Inbox";
 import Messages from "../../../features/messages/screens/Messages";
 
 const Stack = createNativeStackNavigator<ChatStackParamList>();
 
 export default function ChatStack() {
+  const { theme } = useTheme();
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: palette.background },
-        headerTintColor: palette.text.primary,
+        headerStyle: { backgroundColor: theme.colors.accent.default },
+        headerTintColor: theme.colors.accent.onAccent,
         headerTitleStyle: { fontWeight: "700" },
       }}
     >
@@ -24,8 +25,8 @@ export default function ChatStack() {
       <Stack.Screen
         name="Messages"
         children={({ route }) => (
-                    <Messages otherUserId={route.params?.otherUserId ?? 2} />
-                )}
+          <Messages otherUserId={route.params?.otherUserId ?? 2} />
+        )}
         options={{ title: 'Messages' }}
       />
     </Stack.Navigator>
