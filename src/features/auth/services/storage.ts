@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../../shared/constants";
+import { AUTH_TOKEN_KEY, AUTH_USER_KEY, AUTH_PROFILE_COMPLETE_KEY } from "../../../shared/constants";
 
 /**
  * ==================== Section USER ====================
@@ -59,6 +59,38 @@ export async function setTokenAtStorage(token: string): Promise<void> {
 export async function removeTokenFromStorage(): Promise<void> {
   try {
     await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // idem
+  }
+}
+
+
+/**
+ * ==================== Section PROFILE COMPLETION ====================
+ */
+/** Lit le statut de complétion du profil */
+export async function getProfileCompleteFromStorage(): Promise<boolean> {
+  try {
+    const value = await AsyncStorage.getItem(AUTH_PROFILE_COMPLETE_KEY);
+    return value === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Enregistre le statut de complétion du profil */
+export async function setProfileCompleteAtStorage(isComplete: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(AUTH_PROFILE_COMPLETE_KEY, isComplete ? "true" : "false");
+  } catch {
+    // On ignore pour l'instant
+  }
+}
+
+/** Supprime le statut de complétion du profil */
+export async function removeProfileCompleteFromStorage(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(AUTH_PROFILE_COMPLETE_KEY);
   } catch {
     // idem
   }
