@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Image, Text, TouchableOpacity, View, StyleSheet } from "react-native";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
   id: string;
@@ -21,6 +22,9 @@ export default function ConversationRow({
   timeLabel,
   onPress,
 }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <TouchableOpacity onPress={onPress} style={styles.row}>
       <View>
@@ -45,37 +49,37 @@ export default function ConversationRow({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   row: {
     flexDirection: "row",
     padding: 12,
     marginHorizontal: 16,
     marginVertical: 6,
     borderRadius: 14,
-    backgroundColor: palette.surface,
-    shadowColor: palette.background,
+    backgroundColor: theme.colors.bg.elevated,
+    shadowColor: theme.colors.text.primary,
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: palette.surface },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: theme.colors.bg.surface },
   badge: {
     position: "absolute",
     right: -4,
     top: -4,
-    backgroundColor: palette.danger,
+    backgroundColor: theme.colors.status.danger,
     borderRadius: 10,
     minWidth: 20,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  badgeText: { color: palette.background, fontSize: 11, fontWeight: "700", textAlign: "center" },
+  badgeText: { color: theme.colors.accent.onAccent, fontSize: 11, fontWeight: "700", textAlign: "center" },
 
   content: { flex: 1, marginLeft: 12 },
   top: { flexDirection: "row", justifyContent: "space-between" },
-  name: { fontSize: 16, fontWeight: "700", color: palette.text.primary },
-  time: { fontSize: 12, color: palette.text.secondary },
-  preview: { marginTop: 4, fontSize: 14, color: palette.text.secondary },
+  name: { fontSize: 16, fontWeight: "700", color: theme.colors.text.primary },
+  time: { fontSize: 12, color: theme.colors.text.secondary },
+  preview: { marginTop: 4, fontSize: 14, color: theme.colors.text.secondary },
 });

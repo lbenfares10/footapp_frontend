@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Image, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
   id: number;
@@ -10,6 +11,9 @@ type Props = {
 };
 
 export default function SuggestionItem({ displayName, avatarUrl, onPress }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <TouchableOpacity onPress={onPress} style={styles.root}>
       <Image source={{ uri: avatarUrl }} style={styles.avatar} />
@@ -18,8 +22,8 @@ export default function SuggestionItem({ displayName, avatarUrl, onPress }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   root: { alignItems: "center", marginRight: 12, width: 72 },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.surface },
-  name: { marginTop: 6, fontSize: 12, color: palette.text.secondary, textAlign: "center" },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.bg.elevated },
+  name: { marginTop: 6, fontSize: 12, color: theme.colors.text.secondary, textAlign: "center" },
 });

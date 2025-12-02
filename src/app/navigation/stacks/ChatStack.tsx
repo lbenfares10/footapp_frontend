@@ -24,9 +24,7 @@ export default function ChatStack() {
       />
       <Stack.Screen
         name="Messages"
-        children={({ route }) => (
-          <Messages otherUserId={route.params?.otherUserId ?? 2} />
-        )}
+        component={Messages}
         options={{ title: 'Messages' }}
       />
     </Stack.Navigator>

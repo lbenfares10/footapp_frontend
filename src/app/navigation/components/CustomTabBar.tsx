@@ -24,7 +24,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                 return focused ? 'add-circle' : 'add-circle-outline';
             case 'MyMatches':
                 return focused ? 'football' : 'football-outline';
-            case 'Messages':
+            case 'Chat':
                 return focused ? 'chatbubbles' : 'chatbubbles-outline';
             case 'Profile':
                 return focused ? 'person' : 'person-outline';
