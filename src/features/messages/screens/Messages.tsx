@@ -10,74 +10,197 @@ import {
   Keyboard,
   Platform
 } from "react-native";
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRoute, RouteProp } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { Client, IFrame, IMessage } from "@stomp/stompjs";
 
-// Import des utilitaires et composants
 import { useTheme } from "../../../shared/theme/provider";
 import Bubble from "../components/Bubble";
 import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
-import { messagesApi } from "../api";
+import { messagesApi, computeWsUrl } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { Message } from "../types";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
-import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-// --- Types ---
 type MessagesRouteProp = RouteProp<ChatStackParamList, "Messages">;
 
+/**
+ * Écran de conversation en temps réel avec WebSocket
+ * 
+ * FONCTIONNEMENT:
+ * 1. Chargement initial des messages depuis l'API REST
+ * 2. Connexion WebSocket pour recevoir les nouveaux messages en temps réel
+ * 3. Envoi de messages via API REST qui notifie tous les participants via WebSocket
+ * 4. Mise à jour instantanée de l'UI pour l'expéditeur et les destinataires
+ */
 export default function Messages() {
-  // --- Hooks ---
+  // ==================== HOOKS ====================
   const route = useRoute<MessagesRouteProp>();
-  // Paramètres passés via la navigation (ID de la conversation et ID de l'autre utilisateur)
-  const { conversationId: initialConversationId, otherUserId } = route.params || {};
+  const { conversationId } = route.params || {};
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, token } = useAuth();
   const insets = useSafeAreaInsets();
 
-  // --- États (State) ---
-  const [conversationId, setConversationId] = useState<string | undefined>(initialConversationId);
-  const [messages, setMessages] = useState<Message[]>([]); // Liste des messages de la conversation
-  const [loading, setLoading] = useState(true); // Indicateur de chargement initial
-  const [sending, setSending] = useState(false); // Indicateur d'envoi de message en cours
-  const [inputText, setInputText] = useState(""); // Contenu du champ de texte
+  // ==================== ÉTATS ====================
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [inputText, setInputText] = useState("");
 
-  const flatListRef = useRef<FlatList>(null); // Référence à la liste pour pouvoir scroller programmatiquement
+  // Références
+  const flatListRef = useRef<FlatList>(null);
+  const stompClient = useRef<Client | null>(null);
 
-  // --- Chargement initial ---
+  // ==================== CHARGEMENT INITIAL DES MESSAGES ====================
+  /**
+   * Charge l'historique des messages depuis l'API REST au montage du composant
+   */
   useEffect(() => {
     const init = async () => {
       if (!currentUser) return;
 
       try {
-        // 2. Charger les messages de la conversation depuis l'API
         if (conversationId) {
           const msgs = await messagesApi.getMessages(Number(conversationId));
-
-          // On trie les messages par date (du plus ancien au plus récent) pour l'affichage chronologique
+          // Tri chronologique (plus ancien au plus récent)
           const sorted = msgs.sort((a, b) =>
             new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime()
           );
           setMessages(sorted);
         } else {
-          // Nouvelle conversation, pas de messages
           setMessages([]);
         }
       } catch (error) {
         console.error("Erreur chargement messages:", error);
       } finally {
         setLoading(false);
+        scrollToBottom(false);
       }
     };
 
     init();
   }, [conversationId, currentUser]);
 
-  // --- Animations ---
+  // ==================== CONNEXION WEBSOCKET ====================
+  /**
+   * 🔴 TEMPS RÉEL: Établit une connexion WebSocket pour recevoir les messages instantanément
+   * 
+   * FLUX:
+   * 1. Connexion au serveur WebSocket avec authentification JWT
+   * 2. Souscription à /user/queue/messages (canal personnel de l'utilisateur)
+   * 3. Réception des messages en temps réel de TOUTES les conversations
+   * 4. Filtrage pour n'afficher que les messages de la conversation active
+   * 5. Déduplication pour éviter les doublons (message déjà ajouté localement)
+   */
+  useEffect(() => {
+    if (!currentUser || !token) return;
 
+    const wsUrl = computeWsUrl();
+    console.log('🔌 Connexion WebSocket à:', wsUrl);
+    console.log('🔑 Token présent:', token ? 'Oui' : 'Non');
+
+    // Configuration simplifiée du client STOMP
+    const client = new Client({
+      webSocketFactory: () => new WebSocket(wsUrl, ["v10.stomp", "v11.stomp", "v12.stomp"]),
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+      debug: (str) => {
+        console.log('🔵 STOMP:', str);
+      },
+      reconnectDelay: 5000,
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
+      forceBinaryWSFrames: true,
+      appendMissingNULLonIncoming: true,
+    });
+
+    // Callback de connexion réussie
+    client.onConnect = (frame: IFrame) => {
+      console.log('✅ Connecté au serveur STOMP');
+      console.log('📡 Frame:', frame.command);
+
+      // Souscription au canal personnel de messages
+      const subscription = client.subscribe('/user/queue/messages', (message: IMessage) => {
+        if (message.body) {
+          try {
+            const newMessage: Message = JSON.parse(message.body);
+            console.log('📨 Message WebSocket reçu:', newMessage.id, 'de', newMessage.senderName);
+
+            setMessages((prev) => {
+              // 1. Vérification de duplication (message déjà présent)
+              const isDuplicate = prev.some(m => m.id === newMessage.id);
+              if (isDuplicate) {
+                console.log('⚠️ Message dupliqué ignoré (ID:', newMessage.id, ')');
+                return prev;
+              }
+
+              // 2. Filtrage par conversation active
+              if (conversationId && newMessage.conversationId !== Number(conversationId)) {
+                console.log('ℹ️ Message d\'une autre conversation ignoré');
+                return prev;
+              }
+
+              // 3. Ajout du nouveau message
+              console.log('✅ Nouveau message ajouté via WebSocket');
+              return [...prev, newMessage];
+            });
+          } catch (error) {
+            console.error('❌ Erreur parsing message WebSocket:', error);
+          } finally {
+            scrollToBottom(true);
+          }
+        }
+      });
+
+      console.log('✅ Souscription active:', subscription.id);
+    };
+
+    // Gestion des erreurs
+    client.onStompError = (frame: IFrame) => {
+      console.error('❌ Erreur STOMP:', frame.headers['message']);
+      console.error('📄 Body:', frame.body);
+    };
+
+    client.onDisconnect = () => {
+      console.log('🔌 Déconnecté');
+    };
+
+    client.onWebSocketError = (event: any) => {
+      console.error('❌ Erreur WebSocket:', event);
+    };
+
+    client.onWebSocketClose = (event: any) => {
+      console.log('🔴 WebSocket fermé:', event.code, event.reason);
+    };
+
+    // Activation
+    console.log('🚀 Activation...');
+    try {
+      client.activate();
+      stompClient.current = client;
+      console.log('✅ Client activé');
+    } catch (error) {
+      console.error('❌ Erreur activation:', error);
+    }
+
+    // Nettoyage
+    return () => {
+      console.log('🔌 Cleanup');
+      if (client.active) {
+        client.deactivate();
+      }
+    };
+  }, [currentUser, token, conversationId]);
+
+  // ==================== ANIMATIONS CLAVIER ====================
+  /**
+   * Gère l'animation de la zone de saisie lors de l'ouverture/fermeture du clavier
+   */
   const keyboardBottom = useSharedValue(0);
 
   useEffect(() => {
@@ -101,52 +224,69 @@ export default function Messages() {
   const animatedInputStyle = useAnimatedStyle(() => {
     return {
       bottom: keyboardBottom.value > 0
-        ? keyboardBottom.value + 30   // au-dessus du clavier
-        : (insets.bottom > 0 ? insets.bottom + 15 : 22) + 22 + 80, // ta position tab bar
+        ? keyboardBottom.value + 30   // Au-dessus du clavier
+        : (insets.bottom > 0 ? insets.bottom + 15 : 22) + 90, // Position par défaut (au-dessus de la TabBar)
     };
   });
 
-  // --- Actions ---
+  // ==================== SCROLL ====================
+  const scrollToBottom = (bool: boolean) => {
+    setTimeout(() => { flatListRef.current?.scrollToEnd({ animated: bool }); }, 100);
+  };
 
-  // Fonction pour envoyer un message
+  const animatedListStyle = useAnimatedStyle(() => {
+    if (keyboardBottom.value > 0) {
+      return {
+        bottom: keyboardBottom.value + 110,   // Au-dessus du clavier
+        marginBottom: 0,
+      };
+    } else {
+      return {
+        bottom: 0,
+        marginBottom: (insets.bottom > 0 ? insets.bottom + 15 : 22) + 160, // Position par défaut (au-dessus de la TabBar)
+      };
+    }
+  });
+
+  // ==================== ENVOI DE MESSAGE ====================
+  /**
+   * Envoie un message via l'API REST
+   * 
+   * FLUX OPTIMISTE (pour UX fluide):
+   * 1. Appel API POST /api/messages
+   * 2. Le backend sauvegarde le message en BDD et retourne le MessageDTO avec ID
+   * 3. Ajout OPTIMISTE du message dans l'UI locale (affichage immédiat pour le sender)
+   * 4. Le backend envoie une notification WebSocket à TOUS les participants (y compris le sender)
+   * 5. Le handler WebSocket vérifie si le message existe déjà (déduplication par ID)
+   *    - Pour le SENDER: message ignoré car déjà ajouté en optimiste (étape 3)
+   *    - Pour les AUTRES: message ajouté via WebSocket (affichage temps réel)
+   * 
+   * Résultat: Pas de duplication grâce à la vérification par ID dans le handler WebSocket
+   */
   const sendMessage = async () => {
-    // Vérifications de base : texte non vide, utilisateur identifié
-    if (!inputText.trim() || !currentUser) return;
+    if (!inputText.trim() || !currentUser || !conversationId) return;
 
-    setSending(true); // Active l'état d'envoi (désactive le bouton, etc.)
+    setSending(true);
     try {
-      // Appel API POST pour créer le message
-      // Si conversationId existe, on l'utilise. Sinon on utilise otherUserId (nouvelle conversation)
-      const req = conversationId
-        ? { conversationId: Number(conversationId), content: inputText }
-        : { recipientId: otherUserId, content: inputText };
+      // Envoi du message via API REST (conversationId obligatoire)
+      const newMessage = await messagesApi.sendMessage({
+        conversationId: Number(conversationId),
+        content: inputText
+      });
 
-      const newMessage = await messagesApi.sendMessage(req);
-
-      // Si c'était une nouvelle conversation, on met à jour l'ID pour les prochains messages
-      if (!conversationId) {
-        setConversationId(newMessage.conversationId.toString());
-      }
-
-      // Ajout du nouveau message à la liste locale des messages
+      // ✅ AJOUT OPTIMISTE: Affichage immédiat pour le sender (UX fluide)
+      // Le message sera ignoré quand il reviendra via WebSocket (déduplication par ID)
       setMessages((prev) => [...prev, newMessage]);
-      setInputText(""); // Vider le champ de saisie
-
-      // Scroll vers le bas pour voir le nouveau message
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
-
+      setInputText("");
     } catch (error) {
       console.error("Erreur envoi message:", error);
-      // Ici on pourrait afficher une alerte à l'utilisateur
     } finally {
-      setSending(false); // Désactive l'état d'envoi
+      setSending(false);
+      scrollToBottom(true);
     }
   };
 
-  // --- Rendu (Render) ---
-
+  // ==================== RENDU ====================
   if (loading) {
     return (
       <View style={styles.center}>
@@ -158,11 +298,11 @@ export default function Messages() {
   return (
     <KeyboardLayout>
       {/* Liste des messages */}
-      <View style={{ flex: 1 }}>
+      <Animated.View style={[{ flex: 1 }, animatedListStyle]}>
         <FlatList
           ref={flatListRef}
           data={messages}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item, index) => item.id ? `msg-${item.id}` : `temp-${index}-${Date.now()}`}
           renderItem={({ item }) => (
             <Bubble
               text={item.content}
@@ -173,17 +313,13 @@ export default function Messages() {
             />
           )}
           contentContainerStyle={styles.listContent}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         />
-      </View>
+      </Animated.View>
 
-      {/* Zone de saisie (Input) - Flottant au-dessus de la TabBar */}
-      <Animated.View style={[
-        styles.inputContainer,
-        animatedInputStyle
-      ]}>
+      {/* Zone de saisie flottante */}
+      <Animated.View style={[styles.inputContainer, animatedInputStyle]}>
         <TextInput
           style={styles.input}
           placeholder="Votre message..."
@@ -198,22 +334,15 @@ export default function Messages() {
           onPress={sendMessage}
           disabled={!inputText.trim() || sending}
         >
-          <Text style={styles.sendButtonText}>Envoyer</Text>
+          <Ionicons name="send" size={20} color={theme.colors.accent.onAccent} style={{ marginLeft: 2 }} />
         </TouchableOpacity>
       </Animated.View>
     </KeyboardLayout>
   );
 }
 
-// --- Styles ---
+// ==================== STYLES ====================
 const createStyles = (theme: Theme) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.bg.surface,
-  },
-  safeArea: {
-    flex: 1,
-  },
   center: {
     flex: 1,
     justifyContent: "center",
@@ -222,27 +351,24 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
   listContent: {
     paddingVertical: 16,
-    paddingHorizontal: 10,
-    paddingBottom: 100,
+    paddingHorizontal: 10
   },
   inputContainer: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 16,
+    right: 16,
     flexDirection: "row",
     alignItems: "center",
     padding: 10,
-    borderRadius: 24,
+    borderRadius: 28,
     borderWidth: 1,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border.default,
     borderColor: theme.colors.border.default,
     backgroundColor: theme.colors.bg.elevated,
     shadowColor: theme.isDark ? '#000' : theme.colors.text.primary,
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
-    elevation: 4,
+    elevation: 2,
   },
   input: {
     flex: 1,
@@ -259,15 +385,13 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
   sendButton: {
     backgroundColor: theme.colors.accent.default,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    width: 40,
+    height: 40,
     borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   disabledButton: {
     opacity: 0.5,
-  },
-  sendButtonText: {
-    color: theme.colors.accent.onAccent,
-    fontWeight: "600",
   },
 });

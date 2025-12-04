@@ -20,7 +20,6 @@ export interface Conversation {
 }
 
 export interface SendMessageRequest {
-    recipientId?: number;
-    conversationId?: number;
+    conversationId: number;
     content: string;
 }

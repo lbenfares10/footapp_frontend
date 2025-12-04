@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler'; // IMPORTANT : Toujours en premier ! (Initialise les gestes pour le Drawer)
+import 'text-encoding'; // Polyfill for TextEncoder/TextDecoder required by stompjs
 
 import { registerRootComponent } from 'expo';
 

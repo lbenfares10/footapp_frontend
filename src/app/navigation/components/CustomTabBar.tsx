@@ -147,7 +147,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                                     color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
                                 />
                             </Animated.View>
-                            <Animated.Text
+                            {/* <Animated.Text
                                 style={[
                                     styles.label,
                                     animatedTextStyle,
@@ -158,7 +158,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                                 ]}
                             >
                                 {typeof label === 'string' ? label : ''}
-                            </Animated.Text>
+                            </Animated.Text> */}
                         </AnimatedTouchable>
                     );
                 })}

@@ -6,45 +6,61 @@ import {
   ActivityIndicator,
   RefreshControl,
   StyleSheet,
-  TouchableOpacity
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../../../shared/theme/provider";
-import { formatTime } from "../../../shared/utils/date";
 import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { messagesApi } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { fetchMyMatches } from "../../myMatches/api";
 import { Match } from "../../../data/dto/Match";
-import ConversationRow from "../components/ConversationRow"; // We can reuse or replace this
+import ConversationRow from "../components/ConversationRow";
 
+/**
+ * Écran Inbox - Liste des matchs de l'utilisateur
+ * 
+ * FONCTIONNEMENT:
+ * 1. Récupère tous les matchs de l'utilisateur (créés + participations)
+ * 2. Affiche chaque match comme une conversation potentielle
+ * 3. Au clic sur un match, crée ou récupère la conversation associée
+ * 4. Navigue vers l'écran Messages avec la conversation du match
+ */
 export default function Inbox() {
+  // ==================== HOOKS ====================
   const navigation = useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser } = useAuth();
 
+  // ==================== ÉTATS ====================
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [matches, setMatches] = useState<Match[]>([]);
 
+  // ==================== CHARGEMENT DES MATCHS ====================
+  /**
+   * Récupère tous les matchs de l'utilisateur (créés + participations)
+   * et les fusionne en une seule liste dédupliquée triée par date
+   */
   const fetchMatches = useCallback(async () => {
     if (!currentUser) return;
+
     try {
+      // Récupération parallèle des matchs créés et des participations
       const [created, participating] = await Promise.all([
         fetchMyMatches(currentUser.id, "created"),
         fetchMyMatches(currentUser.id, "participating")
       ]);
 
-      // Merge and deduplicate
+      // Fusion et déduplication (un match peut être à la fois créé et participé)
       const all = [...created, ...participating];
       const unique = Array.from(new Map(all.map(m => [m.id, m])).values());
 
-      // Sort by date desc
+      // Tri par date décroissante (plus récents en premier)
       unique.sort((a, b) => new Date(b.dateHeure).getTime() - new Date(a.dateHeure).getTime());
 
       setMatches(unique);
@@ -60,20 +76,35 @@ export default function Inbox() {
     fetchMatches();
   }, [fetchMatches]);
 
+  // ==================== ACTIONS ====================
+  /**
+   * Rafraîchissement manuel de la liste (pull-to-refresh)
+   */
   const onRefresh = () => {
     setRefreshing(true);
     fetchMatches();
   };
 
+  /**
+   * Gère le clic sur un match
+   * 
+   * FLUX:
+   * 1. Appel API pour créer ou récupérer la conversation du match
+   * 2. Navigation vers l'écran Messages avec l'ID de conversation
+   */
   const onMatchPress = async (match: Match) => {
     try {
+      // Crée ou récupère la conversation associée au match
       const conversation = await messagesApi.createConversationForMatch(match.id);
+
+      // Navigation vers l'écran de chat avec la conversation
       navigation.navigate("Messages", { conversationId: conversation.id.toString() });
     } catch (error) {
       console.error("Erreur création conversation:", error);
     }
   };
 
+  // ==================== RENDU ====================
   if (loading) {
     return (
       <View style={styles.center}>
@@ -91,10 +122,10 @@ export default function Inbox() {
           <ConversationRow
             id={item.id.toString()}
             otherDisplayName={`${item.format} - ${item.terrain?.nom || item.terrain?.adresse || "Terrain"}`}
-            otherAvatarUrl={"https://img.icons8.com/ios/50/football2.png"} // Placeholder or terrain image
+            otherAvatarUrl={"https://img.icons8.com/ios/50/football2.png"}
             lastMessageText={`Le ${new Date(item.dateHeure).toLocaleDateString()} à ${new Date(item.dateHeure).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
             timeLabel=""
-            unreadCount={0} // We don't have this info yet without fetching conversations
+            unreadCount={0}
             onPress={() => onMatchPress(item)}
           />
         )}
@@ -112,6 +143,7 @@ export default function Inbox() {
   );
 }
 
+// ==================== STYLES ====================
 const createStyles = (theme: Theme) => StyleSheet.create({
   container: {
     flex: 1,

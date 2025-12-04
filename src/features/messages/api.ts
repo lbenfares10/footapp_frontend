@@ -1,4 +1,3 @@
-import { User } from "../../data/dto/User";
 import { http } from "../../shared/lib/http";
 import { Conversation, Message, SendMessageRequest } from "./types";
 
@@ -6,8 +5,8 @@ import { Conversation, Message, SendMessageRequest } from "./types";
 export function computeWsUrl(): string {
   const base = http.defaults.baseURL ?? "";
   return base.startsWith("https")
-    ? base.replace(/^https/, "wss") + "/ws"
-    : base.replace(/^http/, "ws") + "/ws";
+    ? base.replace(/^https/, "wss") + "/api/ws"
+    : base.replace(/^http/, "ws") + "/api/ws";
 }
 
 export async function axiosJson<T>(p: Promise<any>): Promise<T> {
@@ -25,17 +24,11 @@ export async function axiosJson<T>(p: Promise<any>): Promise<T> {
 }
 
 export const messagesApi = {
-  getConversations: () =>
-    axiosJson<Conversation[]>(http.get("/api/messages/conversations")),
-
   getMessages: (conversationId: number) =>
     axiosJson<Message[]>(http.get(`/api/messages/conversations/${conversationId}`)),
 
   sendMessage: (req: SendMessageRequest) =>
     axiosJson<Message>(http.post("/api/messages", req)),
-
-  getSuggestions: () =>
-    axiosJson<User[]>(http.get("api/users")), // Using all users as suggestions for now
 
   createConversationForMatch: (matchId: number) =>
     axiosJson<Conversation>(http.post(`/api/messages/matches/${matchId}`)),
