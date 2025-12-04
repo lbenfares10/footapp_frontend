@@ -15,15 +15,14 @@ import { useRoute, RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Client, IFrame, IMessage } from "@stomp/stompjs";
-
 import { useTheme } from "../../../shared/theme/provider";
 import Bubble from "../components/Bubble";
 import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
 import { messagesApi, computeWsUrl } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
-import { Message } from "../types";
 import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
+import { Message } from "../../../data/dto/Message";
 
 type MessagesRouteProp = RouteProp<ChatStackParamList, "Messages">;
 
@@ -48,8 +47,11 @@ export default function Messages() {
   // ==================== ÉTATS ====================
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [sending, setSending] = useState(false);
   const [inputText, setInputText] = useState("");
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
 
   // Références
   const flatListRef = useRef<FlatList>(null);
@@ -57,33 +59,45 @@ export default function Messages() {
 
   // ==================== CHARGEMENT INITIAL DES MESSAGES ====================
   /**
-   * Charge l'historique des messages depuis l'API REST au montage du composant
+   * Charge la première page des messages (les plus récents)
    */
   useEffect(() => {
     const init = async () => {
-      if (!currentUser) return;
+      if (!currentUser || !conversationId) return;
 
       try {
-        if (conversationId) {
-          const msgs = await messagesApi.getMessages(Number(conversationId));
-          // Tri chronologique (plus ancien au plus récent)
-          const sorted = msgs.sort((a, b) =>
-            new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime()
-          );
-          setMessages(sorted);
-        } else {
-          setMessages([]);
-        }
+        setLoading(true);
+        const response = await messagesApi.getMessages(Number(conversationId), 0, 20);
+        setMessages(response.content);
+        setHasMore(!response.last);
+        setPage(0);
       } catch (error) {
         console.error("Erreur chargement messages:", error);
       } finally {
         setLoading(false);
-        scrollToBottom(false);
       }
     };
 
     init();
   }, [conversationId, currentUser]);
+
+  const loadMore = async () => {
+    if (!hasMore || loadingMore || !conversationId) return;
+
+    try {
+      setLoadingMore(true);
+      const nextPage = page + 1;
+      const response = await messagesApi.getMessages(Number(conversationId), nextPage, 20);
+
+      setMessages(prev => [...prev, ...response.content]);
+      setHasMore(!response.last);
+      setPage(nextPage);
+    } catch (error) {
+      console.error("Erreur chargement plus de messages:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   // ==================== CONNEXION WEBSOCKET ====================
   /**
@@ -145,14 +159,12 @@ export default function Messages() {
                 return prev;
               }
 
-              // 3. Ajout du nouveau message
+              // 3. Ajout du nouveau message (au début car inverted)
               console.log('✅ Nouveau message ajouté via WebSocket');
-              return [...prev, newMessage];
+              return [newMessage, ...prev];
             });
           } catch (error) {
             console.error('❌ Erreur parsing message WebSocket:', error);
-          } finally {
-            scrollToBottom(true);
           }
         }
       });
@@ -230,10 +242,6 @@ export default function Messages() {
   });
 
   // ==================== SCROLL ====================
-  const scrollToBottom = (bool: boolean) => {
-    setTimeout(() => { flatListRef.current?.scrollToEnd({ animated: bool }); }, 100);
-  };
-
   const animatedListStyle = useAnimatedStyle(() => {
     if (keyboardBottom.value > 0) {
       return {
@@ -276,13 +284,13 @@ export default function Messages() {
 
       // ✅ AJOUT OPTIMISTE: Affichage immédiat pour le sender (UX fluide)
       // Le message sera ignoré quand il reviendra via WebSocket (déduplication par ID)
-      setMessages((prev) => [...prev, newMessage]);
+      // Ajout au début car inverted
+      setMessages((prev) => [newMessage, ...prev]);
       setInputText("");
     } catch (error) {
       console.error("Erreur envoi message:", error);
     } finally {
       setSending(false);
-      scrollToBottom(true);
     }
   };
 
@@ -302,6 +310,10 @@ export default function Messages() {
         <FlatList
           ref={flatListRef}
           data={messages}
+          inverted
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.colors.accent.default} /> : null}
           keyExtractor={(item, index) => item.id ? `msg-${item.id}` : `temp-${index}-${Date.now()}`}
           renderItem={({ item }) => (
             <Bubble

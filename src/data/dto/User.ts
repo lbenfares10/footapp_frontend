@@ -1,8 +1,8 @@
-export type User = { 
-    id: number; 
+export interface User {
+    id: number;
     nom: string;
     prenom: string;
-    email: string; 
+    email: string;
     pays?: string;
     ville?: string;
     niveauJeu?: string;

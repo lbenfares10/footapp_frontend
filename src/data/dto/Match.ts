@@ -1,7 +1,7 @@
 import { Terrain } from "./Terrain";
 import { User } from "./User";
 
-export type Match = {
+export interface Match {
   id: number;
   dateHeure: string;
   format: string;

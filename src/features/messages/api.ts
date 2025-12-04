@@ -1,5 +1,8 @@
 import { http } from "../../shared/lib/http";
-import { Conversation, Message, SendMessageRequest } from "./types";
+import { SendMessageRequest } from "./types";
+import { Page } from "../../data/model/Page";
+import { Conversation } from "../../data/dto/Conversation";
+import { Message } from "../../data/dto/Message";
 
 // reconstruit wss/ws à partir de baseURL
 export function computeWsUrl(): string {
@@ -24,8 +27,8 @@ export async function axiosJson<T>(p: Promise<any>): Promise<T> {
 }
 
 export const messagesApi = {
-  getMessages: (conversationId: number) =>
-    axiosJson<Message[]>(http.get(`/api/messages/conversations/${conversationId}`)),
+  getMessages: (conversationId: number, page = 0, size = 20) =>
+    axiosJson<Page<Message>>(http.get(`/api/messages/conversations/${conversationId}`, { params: { page, size } })),
 
   sendMessage: (req: SendMessageRequest) =>
     axiosJson<Message>(http.post("/api/messages", req)),

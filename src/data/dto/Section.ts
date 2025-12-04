@@ -1,6 +1,6 @@
 import { Match } from "./Match";
 
-export type Section = { 
-    title: string; 
-    data: Match[] 
+export interface Section {
+    title: string;
+    data: Match[]
 };
