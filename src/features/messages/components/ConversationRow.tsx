@@ -3,22 +3,46 @@ import { Image, Text, TouchableOpacity, View, StyleSheet } from "react-native";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
+/**
+ * ============================================================================
+ * COMPOSANT ConversationRow - Ligne de conversation dans la liste
+ * ============================================================================
+ * 
+ * Affiche une ligne cliquable représentant une conversation dans la liste
+ * des conversations (écran Inbox).
+ * 
+ * AFFICHE:
+ * - Avatar de la conversation (ou du match)
+ * - Nom/description de la conversation
+ * - Aperçu du dernier message (ou texte par défaut)
+ * - Timestamp du dernier message
+ */
+
 type Props = {
+  /** ID unique de la conversation (non utilisé actuellement mais peut servir pour la clé) */
   id: string;
+  /** Nom à afficher (ex: "5v5 - Terrain X") */
   otherDisplayName: string;
+  /** URL de l'avatar à afficher */
   otherAvatarUrl: string;
+  /** Texte du dernier message (optionnel) */
   lastMessageText?: string | null;
-  lastMessageAt?: string | null;
-  unreadCount: number;
+  /** Label de temps formaté à afficher (ex: "Il y a 2h") */
   timeLabel: string;
+  /** Callback appelé lors du clic sur la ligne */
   onPress: () => void;
 };
 
+/**
+ * Composant ConversationRow - Affiche une ligne de conversation dans la liste.
+ * 
+ * @param props Propriétés du composant
+ * @returns Composant React Native affichant la ligne de conversation
+ */
 export default function ConversationRow({
   otherDisplayName,
   otherAvatarUrl,
   lastMessageText,
-  unreadCount,
   timeLabel,
   onPress,
 }: Props) {
@@ -27,20 +51,19 @@ export default function ConversationRow({
 
   return (
     <TouchableOpacity onPress={onPress} style={styles.row}>
+      {/* Avatar */}
       <View>
         <Image source={{ uri: otherAvatarUrl }} style={styles.avatar} />
-        {unreadCount > 0 && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{unreadCount}</Text>
-          </View>
-        )}
       </View>
 
+      {/* Contenu principal */}
       <View style={styles.content}>
+        {/* En-tête: nom + timestamp */}
         <View style={styles.top}>
           <Text style={styles.name}>{otherDisplayName}</Text>
           <Text style={styles.time}>{timeLabel}</Text>
         </View>
+        {/* Aperçu du dernier message */}
         <Text numberOfLines={1} style={styles.preview}>
           {lastMessageText ?? "Démarrer la conversation…"}
         </Text>

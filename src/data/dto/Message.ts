@@ -4,7 +4,6 @@ export interface Message {
     senderId: number;
     conversationId: number;
     sentAt: string;
-    read: boolean;
     senderName?: string;
     senderAvatar?: string;
 }

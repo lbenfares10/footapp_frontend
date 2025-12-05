@@ -6,5 +6,4 @@ export interface Conversation {
     participants: User[];
     lastMessage?: Message;
     updatedAt: string;
-    unreadCount?: number;
 }

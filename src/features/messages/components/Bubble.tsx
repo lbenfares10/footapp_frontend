@@ -1,25 +1,51 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, Image } from "react-native";
-import StatusIcon, { MsgStatus } from "./StatusIcon";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
+/**
+ * ============================================================================
+ * COMPOSANT BUBBLE - Bulle de message dans une conversation
+ * ============================================================================
+ * 
+ * Affiche un message individuel avec:
+ * - Style différent selon si c'est le message de l'utilisateur courant ou d'un autre
+ * - Avatar pour les messages des autres utilisateurs
+ * - Nom de l'expéditeur pour les messages des autres
+ * - Timestamp formaté
+ * 
+ * DESIGN:
+ * - Messages de l'utilisateur: alignés à droite, style neutre
+ * - Messages des autres: alignés à gauche, style accentué avec avatar
+ */
+
 type Props = {
+  /** Contenu textuel du message */
   text: string;
+  /** Timestamp formaté (ex: "14:30") */
   time: string;
+  /** true si c'est un message de l'utilisateur courant */
   mine: boolean;
-  status?: MsgStatus;
+  /** Nom de l'expéditeur (affiché uniquement si mine = false) */
   senderName?: string;
+  /** URL de l'avatar de l'expéditeur (affiché uniquement si mine = false) */
   avatarUrl?: string;
 };
 
-export default function Bubble({ text, time, mine, status, senderName, avatarUrl }: Props) {
+/**
+ * Composant Bubble - Affiche une bulle de message dans la conversation.
+ * 
+ * @param props Propriétés du composant
+ * @returns Composant React Native affichant la bulle de message
+ */
+export default function Bubble({ text, time, mine, senderName, avatarUrl }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
     <View style={[styles.wrap, { alignItems: mine ? "flex-end" : "flex-start" }]}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', maxWidth: '80%' }}>
+        {/* Avatar uniquement pour les messages des autres utilisateurs */}
         {!mine && (
           <Image
             source={{ uri: avatarUrl || "https://i.pravatar.cc/150" }}
@@ -27,11 +53,13 @@ export default function Bubble({ text, time, mine, status, senderName, avatarUrl
           />
         )}
         <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther, !mine && { marginLeft: 8 }]}>
+          {/* Nom de l'expéditeur uniquement pour les messages des autres */}
           {!mine && senderName && <Text style={styles.senderName}>{senderName}</Text>}
+          {/* Contenu du message */}
           <Text style={[styles.msg, mine ? styles.msgMine : styles.msgOther]}>{text}</Text>
+          {/* Métadonnées (timestamp) */}
           <View style={[styles.meta, { justifyContent: mine ? "flex-end" : "flex-start" }]}>
             <Text style={[styles.time, mine ? styles.timeMine : styles.timeOther]}>{time}</Text>
-            {mine && <StatusIcon status={status} />}
           </View>
         </View>
       </View>

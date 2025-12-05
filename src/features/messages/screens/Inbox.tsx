@@ -21,13 +21,23 @@ import { Match } from "../../../data/dto/Match";
 import ConversationRow from "../components/ConversationRow";
 
 /**
- * Écran Inbox - Liste des matchs de l'utilisateur
+ * ============================================================================
+ * ÉCRAN INBOX - Liste des conversations (matchs) de l'utilisateur
+ * ============================================================================
+ * 
+ * Cet écran affiche la liste de toutes les conversations (matchs) de l'utilisateur (créés et
+ * participations) sous forme de conversations potentielles.
  * 
  * FONCTIONNEMENT:
  * 1. Récupère tous les matchs de l'utilisateur (créés + participations)
- * 2. Affiche chaque match comme une conversation potentielle
- * 3. Au clic sur un match, crée ou récupère la conversation associée
- * 4. Navigue vers l'écran Messages avec la conversation du match
+ * 2. Fusionne et déduplique les matchs (un match peut être à la fois créé et participé)
+ * 3. Trie les matchs par date décroissante (plus récents en premier)
+ * 4. Affiche chaque match comme une ligne de conversation
+ * 5. Au clic sur un match, crée ou récupère la conversation associée
+ * 6. Navigue vers l'écran Messages avec l'ID de conversation
+ * 
+ * NAVIGATION:
+ * - Vers: Messages (avec conversationId en paramètre)
  */
 export default function Inbox() {
   // ==================== HOOKS ====================
@@ -44,7 +54,13 @@ export default function Inbox() {
   // ==================== CHARGEMENT DES MATCHS ====================
   /**
    * Récupère tous les matchs de l'utilisateur (créés + participations)
-   * et les fusionne en une seule liste dédupliquée triée par date
+   * et les fusionne en une seule liste dédupliquée triée par date.
+   * 
+   * PROCESSUS:
+   * 1. Appels API parallèles pour optimiser les performances
+   * 2. Fusion des deux listes
+   * 3. Déduplication par ID (un match peut être à la fois créé et participé)
+   * 4. Tri par date décroissante (plus récents en premier)
    */
   const fetchMatches = useCallback(async () => {
     if (!currentUser) return;
@@ -78,7 +94,10 @@ export default function Inbox() {
 
   // ==================== ACTIONS ====================
   /**
-   * Rafraîchissement manuel de la liste (pull-to-refresh)
+   * Rafraîchissement manuel de la liste (pull-to-refresh).
+   * 
+   * Appelé lorsque l'utilisateur tire vers le bas pour rafraîchir la liste.
+   * Réinitialise l'état de chargement et recharge tous les matchs.
    */
   const onRefresh = () => {
     setRefreshing(true);
@@ -86,11 +105,15 @@ export default function Inbox() {
   };
 
   /**
-   * Gère le clic sur un match
+   * Gère le clic sur un match pour ouvrir la conversation.
    * 
    * FLUX:
    * 1. Appel API pour créer ou récupérer la conversation du match
+   *    - Si la conversation existe déjà → retourne la conversation existante
+   *    - Sinon → crée une nouvelle conversation avec tous les participants
    * 2. Navigation vers l'écran Messages avec l'ID de conversation
+   * 
+   * @param match Le match sélectionné par l'utilisateur
    */
   const onMatchPress = async (match: Match) => {
     try {
@@ -125,7 +148,6 @@ export default function Inbox() {
             otherAvatarUrl={"https://img.icons8.com/ios/50/football2.png"}
             lastMessageText={`Le ${new Date(item.dateHeure).toLocaleDateString()} à ${new Date(item.dateHeure).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
             timeLabel=""
-            unreadCount={0}
             onPress={() => onMatchPress(item)}
           />
         )}

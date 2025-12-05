@@ -27,13 +27,28 @@ import { Message } from "../../../data/dto/Message";
 type MessagesRouteProp = RouteProp<ChatStackParamList, "Messages">;
 
 /**
- * Écran de conversation en temps réel avec WebSocket
+ * ============================================================================
+ * ÉCRAN MESSAGES - Conversation en temps réel avec WebSocket
+ * ============================================================================
+ * 
+ * Cet écran affiche une conversation de groupe liée à un match et permet
+ * l'envoi/réception de messages en temps réel via WebSocket.
+ * 
+ * ARCHITECTURE:
+ * - Communication REST pour le chargement initial et l'envoi de messages
+ * - WebSocket (STOMP) pour la réception en temps réel des nouveaux messages
+ * - Ajout optimiste pour une UX fluide (affichage immédiat pour l'expéditeur)
+ * - Déduplication par ID pour éviter les doublons
  * 
  * FONCTIONNEMENT:
- * 1. Chargement initial des messages depuis l'API REST
+ * 1. Chargement initial des messages depuis l'API REST (pagination)
  * 2. Connexion WebSocket pour recevoir les nouveaux messages en temps réel
  * 3. Envoi de messages via API REST qui notifie tous les participants via WebSocket
  * 4. Mise à jour instantanée de l'UI pour l'expéditeur et les destinataires
+ * 5. Pagination infinie pour charger les messages plus anciens
+ * 
+ * PARAMÈTRES DE NAVIGATION:
+ * - conversationId: ID de la conversation à afficher (obligatoire)
  */
 export default function Messages() {
   // ==================== HOOKS ====================
@@ -59,7 +74,12 @@ export default function Messages() {
 
   // ==================== CHARGEMENT INITIAL DES MESSAGES ====================
   /**
-   * Charge la première page des messages (les plus récents)
+   * Charge la première page des messages (les plus récents) au montage du composant.
+   * 
+   * Les messages sont chargés depuis l'API REST avec pagination.
+   * Les messages sont triés par date décroissante (plus récents en premier).
+   * 
+   * Dépendances: conversationId, currentUser
    */
   useEffect(() => {
     const init = async () => {
@@ -81,6 +101,18 @@ export default function Messages() {
     init();
   }, [conversationId, currentUser]);
 
+  /**
+   * Charge la page suivante de messages (pagination infinie).
+   * 
+   * Appelé automatiquement lorsque l'utilisateur scroll vers le haut
+   * (car la liste est inversée). Les nouveaux messages sont ajoutés
+   * à la fin de la liste existante.
+   * 
+   * Conditions:
+   * - Il doit y avoir plus de messages à charger (hasMore = true)
+   * - Aucun chargement en cours (loadingMore = false)
+   * - conversationId doit être défini
+   */
   const loadMore = async () => {
     if (!hasMore || loadingMore || !conversationId) return;
 
@@ -211,7 +243,10 @@ export default function Messages() {
 
   // ==================== ANIMATIONS CLAVIER ====================
   /**
-   * Gère l'animation de la zone de saisie lors de l'ouverture/fermeture du clavier
+   * Gère l'animation de la zone de saisie lors de l'ouverture/fermeture du clavier.
+   * 
+   * Utilise react-native-reanimated pour des animations fluides.
+   * La zone de saisie se déplace au-dessus du clavier lorsqu'il s'ouvre.
    */
   const keyboardBottom = useSharedValue(0);
 
@@ -233,6 +268,13 @@ export default function Messages() {
     return () => { show.remove(); hide.remove(); };
   }, []);
 
+  /**
+   * Style animé pour la zone de saisie.
+   * 
+   * Calcule la position de la zone de saisie en fonction de l'état du clavier:
+   * - Clavier ouvert: positionne au-dessus du clavier (keyboardBottom.value + marge)
+   * - Clavier fermé: positionne au-dessus de la TabBar (avec safe area insets)
+   */
   const animatedInputStyle = useAnimatedStyle(() => {
     return {
       bottom: keyboardBottom.value > 0
@@ -242,6 +284,12 @@ export default function Messages() {
   });
 
   // ==================== SCROLL ====================
+  /**
+   * Style animé pour la liste des messages.
+   * 
+   * Ajuste la marge inférieure de la liste pour qu'elle ne soit pas masquée
+   * par la zone de saisie ou le clavier.
+   */
   const animatedListStyle = useAnimatedStyle(() => {
     if (keyboardBottom.value > 0) {
       return {
@@ -305,14 +353,14 @@ export default function Messages() {
 
   return (
     <KeyboardLayout>
-      {/* Liste des messages */}
+      {/* Liste des messages (inversée pour afficher les plus récents en bas) */}
       <Animated.View style={[{ flex: 1 }, animatedListStyle]}>
         <FlatList
           ref={flatListRef}
           data={messages}
-          inverted
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.3}
+          inverted // Liste inversée: les messages récents en bas, anciens en haut
+          onEndReached={loadMore} // Chargement de plus de messages lors du scroll vers le haut
+          onEndReachedThreshold={0.3} // Déclenche loadMore à 30% de la fin
           ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.colors.accent.default} /> : null}
           keyExtractor={(item, index) => item.id ? `msg-${item.id}` : `temp-${index}-${Date.now()}`}
           renderItem={({ item }) => (
@@ -325,12 +373,12 @@ export default function Messages() {
             />
           )}
           contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled" // Permet de cliquer sur les messages même avec le clavier ouvert
+          keyboardDismissMode="on-drag" // Ferme le clavier lors du scroll
         />
       </Animated.View>
 
-      {/* Zone de saisie flottante */}
+      {/* Zone de saisie flottante (position animée selon l'état du clavier) */}
       <Animated.View style={[styles.inputContainer, animatedInputStyle]}>
         <TextInput
           style={styles.input}

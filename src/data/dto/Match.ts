@@ -6,8 +6,13 @@ export interface Match {
   dateHeure: string;
   format: string;
   nbJoueursMax: number;
-  participants?: any[];
-  demandes?: any[];
+  prixParPersonne?: number;
+  hasBallon: boolean;
+  description?: string;
+  autoAccept: boolean;
   terrain: Terrain;
   createur: User;
+  participants?: User[];
+  demandes?: User[];
+  offresBallons?: User[];
 };
