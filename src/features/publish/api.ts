@@ -8,7 +8,7 @@ export type CreateMatchBody = {
   format: "5v5" | "6v6" | "7v7" | "11v11";   // Typage strict
   nbJoueursMax: number;                        // Ex: 10, 12, 14, 22
   prixParPersonne: number;                     // 0 si gratuit, sinon le prix
-  ballon: boolean;                             // true si créateur a ballon
+  hasBallon: boolean;                             // true si créateur a ballon
   description: string;                         // Description ajoutée par l'utilisateur
   terrain: Omit<Terrain, 'id'>;               // ✅ Utilise le type Terrain
 };

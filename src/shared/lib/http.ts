@@ -11,6 +11,7 @@ const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
   process.env.EXPO_PUBLIC_API_URL ||
   "http://10.0.2.2:8081";
+  //http://192.168.1.134:8081"; // <-- votre IP locale de dev ici si besoin
 
 export const http = axios.create({
   baseURL: DEFAULT_BASE_URL,
