@@ -10,4 +10,7 @@ export type Match = {
   demandes?: any[];
   terrain: Terrain;
   createur: User;
+  prixParPersonne: number;
+  hasBallon: boolean;       // ou aballon: boolean; selon ton DTO exact
+  description?: string;
 };

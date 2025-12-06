@@ -17,6 +17,7 @@ import { participateInMatch } from "../services/participation";
 import MatchCard from "../components/MatchCard";
 import { palette } from "../../../shared/styles/theme";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { proposeBall } from "../services/proposeball";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "SearchResults">;
 
@@ -42,6 +43,7 @@ export default function SearchResults({ route, navigation }: Props) {
         setError(null);
         const data = await fetchMatchesList({ ville, dateIso, chosenFormat });
         setMatches(data);
+        console.log("Matches récupérés:", data);
         } catch (e: any) {
         const msg =
             e?.response?.data?.message ??
@@ -67,47 +69,96 @@ export default function SearchResults({ route, navigation }: Props) {
         [matches]
     );
 
-    const handleParticipate = useCallback(async (matchId: number) => {
-        try {
-            if (!userId) return;
+    const handleParticipate = useCallback(
+        async (matchId: number, hasBallon: boolean) => {
+          try {
+            if (!userId) {
+              Alert.alert("Connexion requise", "Vous devez être connecté pour participer.");
+              return;
+            }
+      
             const status = await participateInMatch(matchId, userId);
-            if (status === "pending") {
-                Alert.alert("Demande en attente", "Votre demande de participation est en attente de validation par le créateur du match.");
-            } else {
-                Alert.alert("Participation enregistrée", "Vous avez été ajouté au match.");
+      
+            const participationMsg =
+              status === "pending"
+                ? "Votre demande de participation est en attente de validation par le créateur du match."
+                : "Vous avez été ajouté au match.";
+      
+            // Cas où le créateur a déjà un ballon → une seule alerte classique
+            if (hasBallon) {
+              Alert.alert(
+                status === "pending" ? "Demande en attente" : "Participation enregistrée",
+                participationMsg
+              );
+              await fetchMatches();
+              return;
             }
-            
-            await fetchMatches();
+      
+            // Cas où il n'y a pas de ballon → une alerte avec 2 boutons
+            Alert.alert(
+              status === "pending" ? "Demande en attente" : "Participation enregistrée",
+              participationMsg + "\n\nLe créateur n'a pas indiqué de ballon pour ce match. Peux-tu en apporter un ?",
+              [
+                { text: "Non", style: "cancel" },
+                {
+                  text: "Oui, je propose",
+                  onPress: async () => {
+                    try {
+                      await proposeBall(matchId, userId);
+                      Alert.alert("Merci !", "Ta proposition de ballon a été enregistrée.");
+                      await fetchMatches();
+                    } catch (err: any) {
+                      const msg =
+                        err?.response?.data?.message ??
+                        (typeof err?.response?.data === "string" ? err.response.data : null) ??
+                        err?.message ??
+                        "Action échouée.";
+                      Alert.alert("Erreur", String(msg));
+                    }
+                  },
+                },
+              ]
+            );
+    
+          await fetchMatches();
         } catch (e: any) {
-            const serverMsg =
-                e?.response?.data?.message ??
-                (typeof e?.response?.data === "string" ? e.response.data : null) ??
-                e?.message;
-
-            let title = "Erreur";
-            let message = "Action échouée.";
-            if (serverMsg) {
-                const txt = String(serverMsg).toLowerCase();
-                if (txt.includes("déjà inscrit") || txt.includes("deja inscrit")) {
-                title = "Déjà inscrit"; message = "Une participation est déjà enregistrée pour ce match.";
-                } else if (txt.includes("en attente")) {
-                title = "Demande déjà en attente"; message = "Une demande de participation est déjà en attente pour ce match.";
-                } else if (txt.includes("complet")) {
-                title = "Match complet"; message = "Impossible de participer: le match est déjà complet.";
-                } else {
-                message = String(serverMsg);
-                }
+          const serverMsg =
+            e?.response?.data?.message ??
+            (typeof e?.response?.data === "string" ? e.response.data : null) ??
+            e?.message;
+    
+          let title = "Erreur";
+          let message = "Action échouée.";
+          if (serverMsg) {
+            const txt = String(serverMsg).toLowerCase();
+            if (txt.includes("déjà inscrit") || txt.includes("deja inscrit")) {
+              title = "Déjà inscrit";
+              message = "Une participation est déjà enregistrée pour ce match.";
+            } else if (txt.includes("en attente")) {
+              title = "Demande déjà en attente";
+              message = "Une demande de participation est déjà en attente pour ce match.";
+            } else if (txt.includes("complet")) {
+              title = "Match complet";
+              message = "Impossible de participer: le match est déjà complet.";
+            } else {
+              message = String(serverMsg);
             }
-            Alert.alert(title, message);
+          }
+          Alert.alert(title, message);
         }
-    }, [fetchMatches]);
+      },
+      [userId, fetchMatches]
+    );
+    
 
     const renderItem = useCallback(
         ({ item }: { item: Match }) => (
         <MatchCard
             item={item}
             onDetails={() => navigation.navigate("MatchDetails", { id: item.id })} // on garde { id } pour respecter ta nav
-            onParticipate={handleParticipate}
+            onParticipate={(id: number) => {
+                void handleParticipate(id, item.hasBallon);
+              }}
         />
         ),
         [navigation, handleParticipate]

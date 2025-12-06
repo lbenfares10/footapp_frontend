@@ -113,8 +113,23 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
   };
 
   const submit = useCallback(async () => {
-    if (!ville || !adresse || !format || !nbJoueursMax) {
-      alert("Renseignez ville, adresse, format et nombre de joueurs.");
+    if (!ville || !ville.trim()) {
+      alert("Renseignez la ville !");
+      return;
+    }
+
+    if (!adresse || !adresse.trim()) {
+      alert("Renseignez  adresse !");
+      return;
+    }
+
+    if (!format || !format.trim()) {
+      alert("Renseignez format ! ");
+      return;
+    }
+
+    if (!nbJoueursMax  ) {
+      alert("Renseignez nombre de joueurs max !");
       return;
     }
 
@@ -142,7 +157,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
         format,
         nbJoueursMax: Number(nbJoueursMax),
         prixParPersonne: isPaid ? Number(pricePerPerson) : 0,
-        ballon: hasBall,
+        hasBallon: hasBall,
         description: description.trim(),
         terrain: {
           nom: nomTerrain.trim() || "Terrain ",
@@ -369,7 +384,7 @@ const styles = StyleSheet.create({
     padding: 16 
   },
   formContent: { 
-    paddingBottom: 150,
+    paddingBottom: 180,
     minHeight: "100%",
   },
   input: {
