@@ -1,5 +1,5 @@
 // React
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -21,20 +21,21 @@ import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 // API
 import { acceptPending, getMatchById, rejectPending } from "../api";
 
-// Theme
-import { palette } from "../../../shared/styles/theme";
-
 // Composants
 import PendingRequests from "../components/PendingRequests";
 
 // Provider
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 export default function MatchDetails({ route }: any) {
   const id = route?.params?.id as number;
 
   const { user } = useAuth(); // 👈 utilisateur courant
   const userId = user?.id ?? null;
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +54,7 @@ export default function MatchDetails({ route }: any) {
   }, [id]);
 
   console.log("MatchDetails render", { id, data });
-  
+
   // au montage, on charge les données
   useEffect(() => {
     (async () => {
@@ -109,12 +110,12 @@ export default function MatchDetails({ route }: any) {
       Alert.alert("Erreur", "Impossible d’ouvrir Waze.")
     );
   };
-  
+
   // --- rendu états chargement/erreur ---
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={palette.primary} />
+        <ActivityIndicator size="large" color={theme.colors.accent.default} />
         <Text style={styles.loaderText}>Chargement du match…</Text>
       </View>
     );
@@ -123,7 +124,7 @@ export default function MatchDetails({ route }: any) {
   if (!data) {
     return (
       <View style={styles.center}>
-        <Ionicons name="football-outline" size={64} color={palette.text.secondary} />
+        <Ionicons name="football-outline" size={64} color={theme.colors.text.secondary} />
         <Text style={styles.errorTitle}>Match introuvable</Text>
         <Text style={styles.errorText}>
           Ce match n’existe plus ou a été supprimé.
@@ -190,7 +191,7 @@ export default function MatchDetails({ route }: any) {
         <Text style={styles.cardTitle}>Détails du match</Text>
 
         <View style={styles.row}>
-          <Ionicons name="people-outline" size={20} color={palette.primary} />
+          <Ionicons name="people-outline" size={20} color={theme.colors.accent.default} />
           <View style={styles.rowText}>
             <Text style={styles.label}>Participants</Text>
             <Text style={styles.value}>
@@ -200,7 +201,7 @@ export default function MatchDetails({ route }: any) {
         </View>
 
         <View style={styles.row}>
-          <Ionicons name="map-outline" size={20} color={palette.primary} />
+          <Ionicons name="map-outline" size={20} color={theme.colors.accent.default} />
           <View style={styles.rowText}>
             <Text style={styles.label}>Terrain</Text>
             <Text style={styles.value}>{data.terrain?.nom ?? "-"}</Text>
@@ -208,7 +209,7 @@ export default function MatchDetails({ route }: any) {
         </View>
 
         <View style={styles.row}>
-          <Ionicons name="location-outline" size={20} color={palette.primary} />
+          <Ionicons name="location-outline" size={20} color={theme.colors.accent.default} />
           <View style={styles.rowText}>
             <Text style={styles.label}>Adresse</Text>
             <Text style={styles.value}>{data.terrain?.adresse ?? "-"}</Text>
@@ -216,7 +217,7 @@ export default function MatchDetails({ route }: any) {
         </View>
 
         <View style={styles.row}>
-          <Ionicons name="home-outline" size={20} color={palette.primary} />
+          <Ionicons name="home-outline" size={20} color={theme.colors.accent.default} />
           <View style={styles.rowText}>
             <Text style={styles.label}>Ville</Text>
             <Text style={styles.value}>{data.terrain?.ville ?? "-"}</Text>
@@ -224,7 +225,7 @@ export default function MatchDetails({ route }: any) {
         </View>
 
         <View style={styles.row}>
-          <Ionicons name="person-outline" size={20} color={palette.primary} />
+          <Ionicons name="person-outline" size={20} color={theme.colors.accent.default} />
           <View style={styles.rowText}>
             <Text style={styles.label}>Organisateur</Text>
             <Text style={styles.value}>
@@ -241,7 +242,7 @@ export default function MatchDetails({ route }: any) {
 
         {data.description ? (
           <View style={styles.row}>
-            <Ionicons name="chatbubble-outline" size={20} color={palette.primary} />
+            <Ionicons name="chatbubble-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
               <Text style={styles.label}>Description</Text>
               <Text style={styles.value}>{data.description}</Text>
@@ -253,14 +254,14 @@ export default function MatchDetails({ route }: any) {
           <Ionicons
             name="pricetag-outline"
             size={20}
-            color={data.prixParPersonne === 0 ? palette.success : palette.primary}
+            color={data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default}
           />
           <View style={styles.rowText}>
             <Text style={styles.label}>Tarif</Text>
             <Text
               style={[
                 styles.value,
-                { color: data.prixParPersonne === 0 ? palette.success : palette.primary },
+                { color: data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default },
               ]}
             >
               {data.prixParPersonne === 0
@@ -274,14 +275,14 @@ export default function MatchDetails({ route }: any) {
           <Ionicons
             name={data.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
             size={20}
-            color={data.hasBallon ? palette.success : palette.warning}
+            color={data.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
           />
           <View style={styles.rowText}>
             <Text style={styles.label}>Ballon</Text>
             <Text
               style={[
                 styles.value,
-                { color: data.hasBallon ? palette.success : palette.warning },
+                { color: data.hasBallon ? theme.colors.status.success : theme.colors.status.warning },
               ]}
             >
               {data.hasBallon
@@ -293,10 +294,10 @@ export default function MatchDetails({ route }: any) {
 
         {demandes.length > 0 && (
           <View style={styles.row}>
-            <Ionicons name="time-outline" size={20} color={palette.warning} />
+            <Ionicons name="time-outline" size={20} color={theme.colors.status.warning} />
             <View style={styles.rowText}>
               <Text style={styles.label}>Demandes</Text>
-              <Text style={[styles.value, { color: palette.warning }]}>
+              <Text style={[styles.value, { color: theme.colors.status.warning }]}>
                 {demandes.length} joueur(s) en attente
               </Text>
             </View>
@@ -306,49 +307,49 @@ export default function MatchDetails({ route }: any) {
 
       {/* === PARTICIPANTS === */}
       {participantsEnrichis.length > 0 && (
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>
-          Participants ({participantsEnrichis.length})
-        </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingVertical: 8 }}
-        >
-          {participantsEnrichis.map((p: any) => (
-            <View key={p.id} style={styles.participant}>
-              <View style={styles.avatarWrapper}>
-                {p.photoUrl ? (
-                  <Image source={{ uri: p.photoUrl }} style={styles.avatar} />
-                ) : (
-                  <View style={[styles.avatar, styles.avatarFallback]}>
-                    <MaterialIcons
-                      name="person"
-                      size={24}
-                      color={palette.background}
-                    />
-                  </View>
-                )}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+            Participants ({participantsEnrichis.length})
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingVertical: 8 }}
+          >
+            {participantsEnrichis.map((p: any) => (
+              <View key={p.id} style={styles.participant}>
+                <View style={styles.avatarWrapper}>
+                  {p.photoUrl ? (
+                    <Image source={{ uri: p.photoUrl }} style={styles.avatar} />
+                  ) : (
+                    <View style={[styles.avatar, styles.avatarFallback]}>
+                      <MaterialIcons
+                        name="person"
+                        size={24}
+                        color={theme.colors.bg.surface}
+                      />
+                    </View>
+                  )}
 
-                {p.hasOfferedBall && (
-                  <View style={styles.ballBadge}>
-                    <Ionicons
-                      name="football-outline"
-                      size={14}
-                      color={palette.background}
-                    />
-                  </View>
-                )}
+                  {p.hasOfferedBall && (
+                    <View style={styles.ballBadge}>
+                      <Ionicons
+                        name="football-outline"
+                        size={14}
+                        color={theme.colors.bg.surface}
+                      />
+                    </View>
+                  )}
+                </View>
+
+                <Text style={styles.participantName} numberOfLines={1}>
+                  {p.prenom} {p.nom}
+                </Text>
               </View>
-
-              <Text style={styles.participantName} numberOfLines={1}>
-                {p.prenom} {p.nom}
-              </Text>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    )}
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
 
       {/* === DEMANDES EN ATTENTE (créateur) === */}
@@ -357,112 +358,113 @@ export default function MatchDetails({ route }: any) {
           <Text style={styles.cardTitle}>
             Demandes en attente ({demandes.length})
           </Text>
-          { demandes.length === 0 ? (
-        <Text style={styles.sub}>Aucune demande.</Text>
-      ) : (
-          <PendingRequests
-            demandes={demandesEnrichies}
-            actingId={acting}
-            onAccept={accept}
-            onReject={reject}
-          />)}
+          {demandes.length === 0 ? (
+            <Text style={styles.sub}>Aucune demande.</Text>
+          ) : (
+            <PendingRequests
+              demandes={demandesEnrichies}
+              actingId={acting}
+              onAccept={accept}
+              onReject={reject}
+            />)}
         </View>
       )}
 
       {/* === MINI CARTE === */}
-        {hasCoords && (
+      {hasCoords && (
         <View style={styles.card}>
-            {/* Lien google map */}
-            <TouchableOpacity
+          {/* Lien google map */}
+          <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => openInMaps(latitude, longitude, data.terrain?.nom)}
             style={styles.navRow}
-            >
-            <Ionicons name="navigate-outline" size={20} color={palette.primary} />
+          >
+            <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
-                <Text style={styles.label}>Navigation</Text>
-                <Text style={styles.value}>Ouvrir dans Google Maps</Text>
+              <Text style={styles.label}>Navigation</Text>
+              <Text style={styles.value}>Ouvrir dans Google Maps</Text>
             </View>
             <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={palette.text.secondary}
+              name="chevron-forward"
+              size={20}
+              color={theme.colors.text.secondary}
             />
-            </TouchableOpacity>
+          </TouchableOpacity>
 
-            {/* Lien Waze */}
-            <TouchableOpacity
+          {/* Lien Waze */}
+          <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => openInWaze(latitude, longitude)}
             style={[styles.navRow, { marginTop: 8 }]}
-            >
-            <Ionicons name="navigate-outline" size={20} color={palette.primary} />
+          >
+            <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
-                <Text style={styles.label}>Navigation</Text>
-                <Text style={styles.value}>Ouvrir dans Waze</Text>
+              <Text style={styles.label}>Navigation</Text>
+              <Text style={styles.value}>Ouvrir dans Waze</Text>
             </View>
             <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={palette.text.secondary}
+              name="chevron-forward"
+              size={20}
+              color={theme.colors.text.secondary}
             />
-            </TouchableOpacity>
+          </TouchableOpacity>
 
-            {/* La map fait juste office d’aperçu, non interactive */}
-            <View style={styles.mapContainer}>
+          {/* La map fait juste office d’aperçu, non interactive */}
+          <View style={styles.mapContainer}>
             <MapView
-                style={{ flex: 1 }}
-                initialRegion={{
+              style={{ flex: 1 }}
+              initialRegion={{
                 latitude,
                 longitude,
                 latitudeDelta: 0.008,
                 longitudeDelta: 0.008,
-                }}
-                scrollEnabled={false}
-                zoomEnabled={false}
-                rotateEnabled={false}
-                pitchEnabled={false}
-                pointerEvents="none"  // ← empêche tout clic/touch sur la map
+              }}
+              scrollEnabled={false}
+              zoomEnabled={false}
+              rotateEnabled={false}
+              pitchEnabled={false}
+              pointerEvents="none"  // ← empêche tout clic/touch sur la map
             >
-                <Marker
+              <Marker
                 coordinate={{ latitude, longitude }}
                 title={data.terrain?.nom}
                 description={data.terrain?.adresse}
-                />
+              />
             </MapView>
-            </View>
+          </View>
         </View>
-        )}
+      )}
     </ScrollView>
   );
 }
 
 // --- styles ---
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   screen: {
     padding: 16,
-    backgroundColor: palette.background,
+    paddingBottom: 120,
+    backgroundColor: theme.colors.bg.surface,
     flexGrow: 1,
   },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: palette.background,
+    backgroundColor: theme.colors.bg.surface,
   },
   loaderText: {
     marginTop: 12,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
   errorTitle: {
     marginTop: 16,
     fontSize: 18,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
   },
   errorText: {
     marginTop: 8,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
     textAlign: "center",
     paddingHorizontal: 24,
   },
@@ -471,7 +473,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -496,17 +498,17 @@ const styles = StyleSheet.create({
 
   // cards
   card: {
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
   cardTitle: {
     fontSize: 18,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     marginBottom: 12,
   },
 
@@ -521,11 +523,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
   value: {
     fontSize: 15,
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     fontWeight: "500",
   },
 
@@ -535,24 +537,24 @@ const styles = StyleSheet.create({
     marginRight: 12,
     alignItems: "center",
   },
-  
+
   avatarWrapper: {
     position: "relative",
   },
-  
+
   avatar: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
   },
-  
+
   avatarFallback: {
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
   },
-  
+
   ballBadge: {
     position: "absolute",
     bottom: -2,
@@ -560,26 +562,26 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: palette.success,
+    backgroundColor: theme.colors.status.success,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: palette.surface,
-  },  
+    borderColor: theme.colors.bg.surface,
+  },
   participantName: {
     marginTop: 6,
     fontSize: 13,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     textAlign: "center",
   },
   participantLevel: {
     fontSize: 11,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
     textAlign: "center",
   },
   sub: {
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
     fontSize: 13,
   },
   // map

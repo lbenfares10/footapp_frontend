@@ -1,6 +1,6 @@
 import { Match } from "../../data/dto/Match";
 import { http } from "../../shared/lib/http";
-import { toLocalIsoString } from "../../shared/utils/date";
+import { toLocalDateTimeString } from "../../shared/utils/date";
 
 export async function fetchMatchesList(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
   const url = buildMatchesUrl(params);
@@ -35,8 +35,6 @@ export async function rejectPending(matchId: number, pendingUserId: number, crea
   return data;
 }
 
-
-
 function buildMatchesUrl(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
   const { ville, dateIso, chosenFormat } = params;
 
@@ -66,16 +64,4 @@ function buildMatchesUrl(params: { ville?: string; dateIso?: string; chosenForma
   }
 
   return "/api/matches";
-}
-
-
-function toLocalDateTimeString(dateIso: string): string {
-  const d = new Date(dateIso);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  const hours = String(d.getHours()).padStart(2, "0");
-  const minutes = String(d.getMinutes()).padStart(2, "0");
-  const seconds = String(d.getSeconds()).padStart(2, "0");
-  return `${year}-${month}-${day}T00:${minutes}:${seconds}`; // ← format attendu par Spring
 }

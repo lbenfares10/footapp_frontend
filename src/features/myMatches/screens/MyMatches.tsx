@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, Alert } from "react-native";
 import { Match } from "../../../data/dto/Match";
 import { fetchMyMatches, FilterKind } from "../api";
-import { palette } from "../../../shared/styles/theme";
 import MyMatchCard from "../components/MyMatchCard";
 import FilterTabs from "../components/FilterTabs";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 export default function MyMatchesHome({ navigation }: any) {
   const [items, setItems] = useState<Match[]>([]);
@@ -13,7 +14,10 @@ export default function MyMatchesHome({ navigation }: any) {
   const [filter, setFilter] = useState<FilterKind>("created");
 
   const { user } = useAuth();
-  const userId = user!.id; 
+  const userId = user!.id;
+
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   // charge la liste selon filtre
   const fetchByFilter = useCallback(async () => {
@@ -39,7 +43,7 @@ export default function MyMatchesHome({ navigation }: any) {
   ), [navigation]);
 
   if (loading) {
-    return <View style={styles.center}><ActivityIndicator color={palette.primary} /></View>;
+    return <View style={styles.center}><ActivityIndicator color={theme.colors.accent.default} /></View>;
   }
 
   return (
@@ -52,6 +56,7 @@ export default function MyMatchesHome({ navigation }: any) {
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={styles.itemSep} />}
         ListEmptyComponent={<Text style={styles.empty}>Aucun match pour ce filtre.</Text>}
+        ListFooterComponent={<Text style={{ height: 100 }}>.</Text>}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}
@@ -61,10 +66,10 @@ export default function MyMatchesHome({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.background },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: palette.background },
+const createStyles = (theme: Theme) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: theme.colors.bg.surface },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: theme.colors.bg.surface },
   listContent: { padding: 12, paddingBottom: 24 },
   itemSep: { height: 10 },
-  empty: { color: palette.text.secondary, textAlign: "center", marginTop: 30 },
+  empty: { color: theme.colors.text.secondary, textAlign: "center", marginTop: 30 },
 });

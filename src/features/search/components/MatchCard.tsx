@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Match } from "../../../data/dto/Match";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 const CARD_WIDTH = Dimensions.get("window").width - 32;
 
@@ -23,6 +24,9 @@ export default function MatchCard({
   onDetails,
   onParticipate,
 }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const d = new Date(item.dateHeure);
   const participants = item.participants?.length ?? 0;
   const full = participants >= item.nbJoueursMax;
@@ -41,13 +45,13 @@ export default function MatchCard({
   const remaining = item.nbJoueursMax - participants;
 
   const statusColor =
-    full ? palette.warning : ratio >= 0.7 ? palette.success : palette.primary;
+    full ? theme.colors.status.warning : ratio >= 0.7 ? theme.colors.status.success : theme.colors.accent.default;
 
   const statusLabel = full
     ? "Complet"
     : remaining === 1
-    ? "1 place restante"
-    : `${remaining} places dispo`;
+      ? "1 place restante"
+      : `${remaining} places dispo`;
 
   return (
     <View style={styles.card}>
@@ -68,7 +72,7 @@ export default function MatchCard({
             {statusLabel}
           </Text>
           <View style={styles.countRow}>
-            <Ionicons name="people-outline" size={14} color={palette.text.secondary} />
+            <Ionicons name="people-outline" size={14} color={theme.colors.text.secondary} />
             <Text style={styles.countText}>
               {participants}/{item.nbJoueursMax}
             </Text>
@@ -93,7 +97,7 @@ export default function MatchCard({
         <Ionicons
           name="location-outline"
           size={16}
-          color={palette.primary}
+          color={theme.colors.accent.default}
           style={styles.rowIcon}
         />
         <View style={{ flex: 1 }}>
@@ -111,13 +115,13 @@ export default function MatchCard({
         <Ionicons
           name={item.hasBallon ? "checkmark-circle" : "alert-circle-outline"}
           size={18}
-          color={item.hasBallon ? palette.success : palette.warning}
+          color={item.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
           style={styles.rowIcon}
         />
         <Text
           style={[
             styles.ballText,
-            { color: item.hasBallon ? palette.success : palette.warning },
+            { color: item.hasBallon ? theme.colors.status.success : theme.colors.status.warning },
           ]}
         >
           {item.hasBallon
@@ -149,12 +153,12 @@ export default function MatchCard({
           <Ionicons
             name={full ? "close-circle-outline" : "checkmark-outline"}
             size={18}
-            color={full ? palette.warning : palette.primary}
+            color={full ? theme.colors.status.warning : theme.colors.accent.default}
           />
           <Text
             style={[
               styles.secondaryBtnText,
-              full && { color: palette.warning },
+              full && { color: theme.colors.status.warning },
             ]}
           >
             {full ? "Complet" : "Participer"}
@@ -165,15 +169,15 @@ export default function MatchCard({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 18,
     padding: 14,
     marginVertical: 8,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
     shadowColor: "#000",
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -193,7 +197,7 @@ const styles = StyleSheet.create({
   formatBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -208,7 +212,7 @@ const styles = StyleSheet.create({
   dateText: {
     marginTop: 6,
     fontSize: 12,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
 
   headerRight: {
@@ -227,7 +231,7 @@ const styles = StyleSheet.create({
   countText: {
     marginLeft: 4,
     fontSize: 12,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
   progressContainer: {
     marginTop: 6,
@@ -239,7 +243,7 @@ const styles = StyleSheet.create({
   },
   progressBackground: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: palette.border,
+    backgroundColor: theme.colors.border.default,
   },
   progressFill: {
     height: "100%",
@@ -248,7 +252,7 @@ const styles = StyleSheet.create({
 
   separator: {
     height: 1,
-    backgroundColor: palette.border,
+    backgroundColor: theme.colors.border.default,
     marginVertical: 10,
   },
 
@@ -264,11 +268,11 @@ const styles = StyleSheet.create({
   terrainName: {
     fontSize: 14,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
   },
   terrainSub: {
     fontSize: 12,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
     marginTop: 2,
   },
 
@@ -283,14 +287,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: palette.primary + "55",
+    borderColor: theme.colors.accent.default + "55",
     marginLeft: 8,
   },
   proposeText: {
     marginLeft: 4,
     fontSize: 12,
     fontWeight: "600",
-    color: palette.primary,
+    color: theme.colors.accent.default,
   },
 
   // actions
@@ -301,7 +305,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     flex: 1,
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     borderRadius: 999,
     paddingVertical: 10,
     flexDirection: "row",
@@ -316,14 +320,14 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 999,
     paddingVertical: 10,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
   secondaryBtnDisabled: {
     opacity: 0.6,
@@ -331,7 +335,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     marginLeft: 6,
     fontWeight: "700",
-    color: palette.primary,
+    color: theme.colors.accent.default,
     fontSize: 14,
   },
 });

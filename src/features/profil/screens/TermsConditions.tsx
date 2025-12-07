@@ -2,12 +2,12 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { ProfileDrawerNavigationProp, ProfileDrawerParamList } from "../../../app/navigation/types";
+import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 export default function TermsConditions() {
-  const navigation = useNavigation<ProfileDrawerNavigationProp<ProfileDrawerParamList>>();
+  const navigation = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 

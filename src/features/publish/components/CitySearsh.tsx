@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { View, TextInput, FlatList, TouchableOpacity, Text, StyleSheet } from "react-native";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
   countryCode: string;
@@ -15,6 +16,9 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
   const [filteredCities, setFilteredCities] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);  // ✅ Nouveau état
   const username = "footapp";
+
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
     if (!countryCode) {
@@ -75,7 +79,7 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
         }}
         onBlur={onBlur}
         placeholder="Ville"
-        placeholderTextColor={palette.secondary}
+        placeholderTextColor={theme.colors.text.secondary}
         editable={countryCode.length > 0}
       />
       {showSuggestions && filteredCities.length > 0 && (  // ✅ Condition avec showSuggestions
@@ -98,14 +102,14 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   input: {
     backgroundColor: "#fff",
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: palette.border,
-    color: palette.text.primary,
+    borderColor: theme.colors.border.default,
+    color: theme.colors.text.primary,
   },
   suggestionsList: {
     maxHeight: 200,

@@ -1,15 +1,17 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState, useMemo } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Alert, Platform, Keyboard, ActivityIndicator, Dimensions } from "react-native";
 import MapView, { Marker } from "react-native-maps";
-import Tooltip from 'react-native-walkthrough-tooltip';
-import Animated, { useAnimatedStyle, SharedValue } from "react-native-reanimated";
-import { palette } from "../../../shared/styles/theme";
+import Animated, { useAnimatedStyle, SharedValue, withTiming, withSpring, FadeInUp, FadeOutUp } from "react-native-reanimated";
+import Icon from "react-native-vector-icons/Feather";
+
 import { parseFullAddress, getTerrainLabel } from "../services/address";
-import { createBoundingBox, reverseGeocode , searchSoccerPitches } from "../services/osm";
+import { createBoundingBox, reverseGeocode, searchSoccerPitches } from "../services/osm";
 import { filterCloseTerrains } from "../services/terrainUtils";
 import CountrySearch from "../components/CountrySearsh";
 import CitySearch from "../components/CitySearsh";
 import { getTerrainsByVille } from "../api";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -32,66 +34,78 @@ export type Props = {
   translateY?: SharedValue<number>;
 };
 
-export default function TerrainMap({ 
-  userLocation, 
-  onSelectTerrain, 
-  addMode, 
+export default function TerrainMap({
+  userLocation,
+  onSelectTerrain,
+  addMode,
   onToggleAddMode,
   translateY,
 }: Props) {
+  // --- ÉTATS ---
   const [terrains, setTerrains] = useState<Terrain[]>([]);
   const [loading, setLoading] = useState(false);
   const [countryCode, setCountryCode] = useState("");
   const [searchCountry, setSearchCountry] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState<{ code: string; name: string } | null>(null);
+  const [, setSelectedCountry] = useState<{ code: string; name: string } | null>(null);
   const [searchCity, setSearchCity] = useState("");
-  const [ville, setVille] = useState("");
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [, setVille] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [customPin, setCustomPin] = useState<Coord | null>(null);
   const [mapCenter, setMapCenter] = useState<Coord | null>(userLocation);
 
   const mapRef = useRef<MapView>(null);
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  // --- LOGIQUE METIER ---
 
   const loadTerrainsAroundLocation = async (location: { latitude: number; longitude: number }, villeName?: string) => {
     setLoading(true);
     let allTerrains = [];
-    const bbox = createBoundingBox(location, 0.05);
-    const osmList = await searchSoccerPitches(bbox);
-    allTerrains.push(...osmList);
+    try {
+      const bbox = createBoundingBox(location, 0.05);
+      const osmList = await searchSoccerPitches(bbox);
+      allTerrains.push(...osmList);
 
-    //console.log("firsst terrains:", list.slice(0, 5));
-    if (villeName) {
-      try {
-        const dbTerrains = await getTerrainsByVille(villeName);
-        const validTerrains = dbTerrains.filter(t => 
-          t.latitude != null && t.longitude != null
-        );
-        allTerrains.push(...validTerrains);
-      } catch (error) {
-        console.warn("Pas de terrains trouvés dans la DB pour cette ville");
+      if (villeName) {
+        try {
+          const dbTerrains = await getTerrainsByVille(villeName);
+          const validTerrains = dbTerrains.filter(t => t.latitude != null && t.longitude != null);
+          allTerrains.push(...validTerrains);
+        } catch (error) {
+          console.warn("Pas de terrains DB");
+        }
       }
+      setTerrains(filterCloseTerrains(allTerrains, 500));
+    } catch (e) {
+      console.warn(e);
+    } finally {
+      setLoading(false);
     }
-    setTerrains(filterCloseTerrains(allTerrains, 500));
-    setLoading(false);
   };
 
   const searchHere = async () => {
-    if (!mapCenter) {
-      Alert.alert("Erreur", "Position invalide");
-      return;
-    }
+    if (!mapCenter) return;
     Keyboard.dismiss();
     await loadTerrainsAroundLocation(mapCenter);
   };
 
-  const searchByCityAndCountry = async () => {
-    if (!searchCity.trim()) {
-      Alert.alert("Erreur", "Tapez une ville");
+  const centerOnUser = () => {
+    if (!userLocation) {
+      Alert.alert("Info", "Position introuvable");
       return;
     }
-    if (!countryCode) {
-      Alert.alert("Erreur", "Choisissez un pays");
+    mapRef.current?.animateToRegion({
+      latitude: userLocation.latitude,
+      longitude: userLocation.longitude,
+      latitudeDelta: 0.05,
+      longitudeDelta: 0.05,
+    }, 600);
+  };
+
+  const searchByCityAndCountry = async () => {
+    if (!searchCity.trim() || !countryCode) {
+      Alert.alert("Erreur", "Pays et ville requis");
       return;
     }
     Keyboard.dismiss();
@@ -106,28 +120,14 @@ export default function TerrainMap({
         return;
       }
       const result = data[0];
+      const newLocation = { latitude: parseFloat(result.lat), longitude: parseFloat(result.lon) };
 
-      // ✅ Vérifications de sécurité
-      if (!result || !result.lat || !result.lon || !result.display_name) {
-        console.error("Données invalides de Nominatim:", result);
-        throw new Error("Données de localisation invalides");
-      }
-      
-      const newLocation = { 
-        latitude: parseFloat(result.lat), 
-        longitude: parseFloat(result.lon) 
-      };
-      
-      // ✅ Vérification que les nombres sont valides
-      if (isNaN(newLocation.latitude) || isNaN(newLocation.longitude)) {
-        throw new Error("Coordonnées invalides");
-      }
       mapRef.current?.animateToRegion({ ...newLocation, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000);
       setMapCenter(newLocation);
       await loadTerrainsAroundLocation(newLocation, searchCity);
       setVille(result.display_name.split(",")[0]);
     } catch {
-      Alert.alert("Erreur", "Impossible de rechercher cette ville");
+      Alert.alert("Erreur", "Recherche échouée");
     }
     setLoading(false);
   };
@@ -141,54 +141,41 @@ export default function TerrainMap({
     const coords = { latitude: center.lat, longitude: center.lon };
     const fullAddress = await reverseGeocode(coords);
     const details = parseFullAddress(fullAddress);
-    if (searchCity.trim()) {
-      details.ville = searchCity;
-    }
+    if (searchCity.trim()) details.ville = searchCity;
     const nom = getTerrainLabel(terrain.tags || {});
     onSelectTerrain(terrain, { ...details, nom }, coords);
     onToggleAddMode(false);
-  }, [onSelectTerrain, onToggleAddMode]);
+  }, [onSelectTerrain, onToggleAddMode, searchCity]);
 
   const onMapPress = useCallback(async (e: any) => {
     if (!addMode) return;
     const coords: Coord = e.nativeEvent.coordinate;
     setCustomPin(coords);
-
     const fullAddress = await reverseGeocode(coords);
     const details = parseFullAddress(fullAddress);
-    console.log("New terrain details:", details);
-    console.log("New terrain coords:", coords);
-    console.log("Full address:", fullAddress);
     onSelectTerrain(null, details, coords);
   }, [addMode, onSelectTerrain]);
 
   const onMapRegionChange = useCallback((region: any) => {
-    setMapCenter({
-      latitude: region.latitude,
-      longitude: region.longitude,
-    });
+    setMapCenter({ latitude: region.latitude, longitude: region.longitude });
   }, []);
 
-  // ✅ Animation pour disparaître quand formulaire au MAX
+  // --- ANIMATIONS ---
   const searchZoneAnimatedStyle = useAnimatedStyle(() => {
     if (!translateY) return {};
-    
     const isNearMax = translateY.value < (SCREEN_HEIGHT - SCREEN_HEIGHT * 0.9);
-    
     return {
-      opacity: isNearMax ? 0 : 1,
+      opacity: withTiming(isNearMax ? 0 : 1),
       pointerEvents: isNearMax ? 'none' : 'auto',
     } as any;
   });
 
-  // ✅ Animation similaire pour le bouton "Ajouter"
-  const addButtonAnimatedStyle = useAnimatedStyle(() => {
+  const fabStackAnimatedStyle = useAnimatedStyle(() => {
     if (!translateY) return {};
-    
     const isNearMax = translateY.value < (SCREEN_HEIGHT - SCREEN_HEIGHT * 0.9);
-    
     return {
-      opacity: isNearMax ? 0 : 1,
+      opacity: withTiming(isNearMax ? 0 : 1),
+      transform: [{ scale: withSpring(isNearMax ? 0.8 : 1) }],
       pointerEvents: isNearMax ? 'none' : 'auto',
     } as any;
   });
@@ -205,135 +192,124 @@ export default function TerrainMap({
           longitudeDelta: 0.1,
         }}
         showsUserLocation
-        showsMyLocationButton
+        showsMyLocationButton={false} // Désactivé pour utiliser notre bouton custom
         onPress={onMapPress}
         onRegionChange={onMapRegionChange}
       >
         {terrains.map((terrain, idx) => {
           const center = terrain?.center ?? { lat: terrain?.lat, lon: terrain?.lon };
           if (!center) return null;
-          const title = terrain.nom || getTerrainLabel(terrain.tags) || "Terrain sans nom";
           return (
             <Marker
               key={terrain.id || idx}
               coordinate={{ latitude: center.lat, longitude: center.lon }}
               pinColor="red"
               onPress={() => onSelectMarker(terrain)}
-              title={title}
-              description={terrain.adresse||terrain?.tags?.addr_street || "" }
             />
           );
         })}
         {customPin && (
-          <Marker
-            coordinate={customPin}
-            pinColor="green"
-            title="Nouveau terrain"
-            draggable
-            onDragEnd={onMapPress}
-          />
+          <Marker coordinate={customPin} pinColor="green" draggable onDragEnd={onMapPress} />
         )}
       </MapView>
 
       <View style={styles.overlayZone} pointerEvents="box-none">
-        {/* ✅ SearchZone avec animation */}
+
+        {/* Banner d'instruction */}
+        {addMode && (
+          <Animated.View
+            entering={FadeInUp.springify()}
+            exiting={FadeOutUp}
+            style={[styles.instructionBanner, searchZoneAnimatedStyle]}
+          >
+            <Text style={styles.instructionText}>Touchez la carte pour placer le terrain</Text>
+          </Animated.View>
+        )}
+
+        {/* Top Search Bar */}
         <Animated.View style={[styles.searchZone, searchZoneAnimatedStyle]}>
-          <View style={{ flexDirection: 'row', marginBottom: 8 }}>
-            <View style={{ flex: 1, marginRight: 8 }}>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ flex: 1, marginRight: 2 }}>
               <CountrySearch
                 defaultCountryCode={countryCode}
-                onSelectCountry={(country: { code: string; name: string }) => {
-                  setSelectedCountry(country);
-                  setCountryCode(country.code);
-                  setSearchCountry(country.name);
-                  setSearchCity("");
+                onSelectCountry={(c: any) => {
+                  setSelectedCountry(c);
+                  setCountryCode(c.code);
+                  setSearchCountry(c.name);
                 }}
                 onFocus={() => setIsTyping(true)}
                 onBlur={() => setIsTyping(false)}
               />
             </View>
-            <View style={{ flex: 1 }}>
-              <CitySearch
-                countryCode={countryCode}
-                onSelectCity={setSearchCity}
-                onFocus={() => setIsTyping(true)}
-                onBlur={() => setIsTyping(false)}
-              />
+            <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <CitySearch
+                  countryCode={countryCode}
+                  onSelectCity={setSearchCity}
+                  onFocus={() => setIsTyping(true)}
+                  onBlur={() => setIsTyping(false)}
+                />
+              </View>
+              <TouchableOpacity
+                style={[styles.iconButton, loading && styles.disabled]}
+                onPress={searchByCityAndCountry}
+                disabled={loading}
+              >
+                {
+                  loading ?
+                    <ActivityIndicator color={theme.colors.accent.onAccent} size="small" /> :
+                    <Icon name="search" size={20} color={theme.colors.accent.onAccent} />
+                }
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.searchHereButton} onPress={searchByCityAndCountry}>
-              {loading ? (
-                <ActivityIndicator />
-              ) : (
-                <Text style={styles.searchHereText}>🔍</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* ✅ Ligne avec "Rechercher ici" */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <TouchableOpacity 
-              style={[styles.searchHereMapButton, loading && styles.searchHereMapButtonDisabled]} 
-              onPress={searchHere}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#fff" size="small" />
-              ) : (
-                <Text style={styles.searchHereMapButtonText}>🔄 Rechercher ici</Text>
-              )}
-            </TouchableOpacity>
-            
-            <View style={{ width: 0 }} />
           </View>
         </Animated.View>
 
-        {!isTyping && (
-          <Animated.View style={[styles.addButtonContainer, addButtonAnimatedStyle]}>
-            <TouchableOpacity
-              style={[styles.addButtonBar, addMode && styles.addButtonActive]}
-              onPress={() => {
-                onToggleAddMode(!addMode);
-                if (!addMode) {
-                  Alert.alert("Mode ajout", "Clique sur la carte pour placer un nouveau terrain");
-                }
-              }}
-            >
-              <Text style={styles.addButtonText}>
-                {addMode ? "✓ Mode ajout" : "+ Ajouter"}
-              </Text>
-            </TouchableOpacity>
+        {/* --- BOUTONS FLOTTANTS (DROITE) --- */}
 
-            {!addMode && (
-              <Tooltip
-                isVisible={showTooltip}
-                content={
-                  <View style={styles.tooltipContent}>
-                    <Text style={styles.tooltipText}>
-                      Clique sur "Ajouter" pour activer le mode ajout de terrain.{'\n\n'}
-                      Tu pourras ensuite placer un point directement sur la carte.
-                    </Text>
-                  </View>
-                }
-                placement="left"
-                onClose={() => setShowTooltip(false)}
-                tooltipStyle={styles.tooltipStyle}
-              >
-                <TouchableOpacity 
-                  style={styles.infoButton}
-                  onPress={() => setShowTooltip(!showTooltip)}
-                >
-                  <Text style={styles.infoButtonText}>ⓘ</Text>
-                </TouchableOpacity>
-              </Tooltip>
-            )}
-          </Animated.View>
-        )}
+        <Animated.View style={[styles.fabStack, fabStackAnimatedStyle]}>
+          {/* Bouton "Rechercher ici" */}
+          <TouchableOpacity
+            style={styles.fabButton}
+            onPress={searchHere}
+            disabled={loading}
+          >
+            {
+              loading ?
+                <ActivityIndicator color={theme.colors.accent.onAccent} size="small" /> :
+                <Icon name="crosshair" size={20} color={theme.colors.accent.onAccent} />
+            }
+          </TouchableOpacity>
+
+          {/* Bouton "MA POSITION" */}
+          <TouchableOpacity
+            style={styles.fabButton}
+            onPress={centerOnUser}
+          >
+            <Icon name="navigation" size={20} color={theme.colors.accent.onAccent} />
+          </TouchableOpacity>
+
+          {/* Bouton "Ajouter" */}
+          <TouchableOpacity
+            style={[
+              styles.fabButton,
+              addMode && styles.fabButtonActive
+            ]}
+            onPress={() => onToggleAddMode(!addMode)}
+          >
+            <Icon
+              name={addMode ? "check" : "plus"}
+              size={28}
+              color={addMode ? theme.colors.accent.default : theme.colors.accent.onAccent}
+            />
+          </TouchableOpacity>
+        </Animated.View>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: "transparent" },
   map: { ...StyleSheet.absoluteFillObject },
   overlayZone: {
@@ -341,106 +317,73 @@ const styles = StyleSheet.create({
     zIndex: 100,
     pointerEvents: 'box-none',
   },
+
+  // Search
   searchZone: {
     position: "absolute",
-    top: Platform.OS === "ios" ? 44 : 24,
+    top: Platform.OS === "ios" ? 70 : 50,
     left: 10,
     right: 10,
     zIndex: 101,
-    backgroundColor: "transparent",
-    borderRadius: 12,
-    padding: 10,
-    elevation: 0,
-    shadowOpacity: 0,
   },
-  searchHereButton: { 
-    backgroundColor: palette.primary, 
-    padding: 10, 
-    borderRadius: 8, 
+  iconButton: {
+    backgroundColor: theme.colors.accent.default,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     width: 44,
+    height: 44,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
   },
-  searchHereText: { 
-    color: "#fff", 
-    fontWeight: "600",
-    fontSize: 16,
-  },
-  searchHereMapButton: {
-    backgroundColor: palette.primary,
-    borderRadius: 20,
-    paddingVertical: 9,
-    paddingHorizontal: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: 'row',
-  },
-  searchHereMapButtonDisabled: {
-    opacity: 0.6,
-  },
-  searchHereMapButtonText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  addButtonContainer: {
+
+  // Banner
+  instructionBanner: {
     position: 'absolute',
-    alignSelf: 'flex-end',
-    marginRight: 10,
-    marginTop: Platform.OS === "ios" ? 100 : 88,
-    flexDirection: 'row',
+    top: Platform.OS === 'ios' ? 130 : 110,
+    left: 10,
+    alignSelf: 'center',
+    backgroundColor: theme.colors.accent.default,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    zIndex: 105,
+  },
+  instructionText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  // FABs Right
+  fabStack: {
+    position: 'absolute',
+    right: 10,
+    top: Platform.OS === "ios" ? 120 : 100,
     alignItems: 'center',
+    gap: 8, // Espace entre les boutons
     zIndex: 102,
   },
-  addButtonBar: {
-    borderRadius: 20,
-    backgroundColor: palette.primary,
-    paddingVertical: 9,
-    paddingHorizontal: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    elevation: 0,
-  },
-  addButtonActive: {
-    backgroundColor: '#10b981',
-  },
-  addButtonText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 15,
-  },
-  infoButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  fabButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    color: theme.colors.accent.onAccent,
+    backgroundColor: theme.colors.accent.default,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 8,
-    elevation: 3,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
-  infoButtonText: {
-    color: palette.primary,
-    fontSize: 18,
-    fontWeight: 'bold',
+  fabButtonActive: {
+    backgroundColor: theme.colors.bg.surface,
   },
-  tooltipStyle: {
-    backgroundColor: '#000',
-    padding: 12,
-    borderRadius: 8,
-    maxWidth: 220,
-  },
-  tooltipContent: {
-    padding: 4,
-  },
-  tooltipText: {
-    color: '#000',
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '500',
+  disabled: {
+    opacity: 0.6,
   },
 });

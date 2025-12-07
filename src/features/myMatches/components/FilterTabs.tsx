@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import type { FilterKind } from "../api";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
   value: FilterKind;
@@ -9,6 +10,9 @@ type Props = {
 };
 
 export default function FilterTabs({ value, onChange }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const Tab = ({ id, label }: { id: FilterKind; label: string }) => (
     <TouchableOpacity onPress={() => onChange(id)} style={[styles.tab, value === id && styles.tabActive]}>
       <Text style={[styles.tabText, value === id && styles.tabTextActive]}>{label}</Text>
@@ -23,18 +27,18 @@ export default function FilterTabs({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   tabs: { flexDirection: "row", gap: 8, paddingHorizontal: 12, paddingTop: 12 },
   tab: {
     flex: 1,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
     paddingVertical: 10,
     borderRadius: 999,
     alignItems: "center",
   },
-  tabActive: { backgroundColor: palette.primary, borderColor: palette.primary },
-  tabText: { color: palette.text.primary, fontWeight: "700" },
-  tabTextActive: { color: palette.background },
+  tabActive: { backgroundColor: theme.colors.accent.default, borderColor: theme.colors.accent.default },
+  tabText: { color: theme.colors.text.primary, fontWeight: "700" },
+  tabTextActive: { color: theme.colors.accent.onAccent },
 });

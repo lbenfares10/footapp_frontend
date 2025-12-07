@@ -44,7 +44,7 @@ export default function ProfileScreen() {
     };
 
     const handleAbout = () => {
-        Alert.alert('À Propos', 'FootApp v1.0.0\n\nTrouvez des matchs de foot près de chez vous !');
+        navigation.navigate('About');
     };
 
     const handlePrivacy = () => {

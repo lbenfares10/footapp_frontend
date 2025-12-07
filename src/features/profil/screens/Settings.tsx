@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, Switch, StyleSheet, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { ProfileDrawerNavigationProp, ProfileDrawerParamList } from "../../../app/navigation/types";
+import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { getBool, getString, Language, setSetting, SETTINGS_KEYS } from "../services/settings";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 export default function Settings() {
-  const nav = useNavigation<ProfileDrawerNavigationProp<ProfileDrawerParamList>>();
+  const nav = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 

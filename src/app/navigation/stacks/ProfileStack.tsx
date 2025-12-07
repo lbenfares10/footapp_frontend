@@ -7,6 +7,7 @@ import Settings from "../../../features/profil/screens/Settings";
 import HelpSupport from "../../../features/profil/screens/HelpSupport";
 import PrivacyPolicy from "../../../features/profil/screens/PrivacyPolicy";
 import TermsConditions from "../../../features/profil/screens/TermsConditions";
+import About from "../../../features/profil/screens/About";
 
 const Stack = createNativeStackNavigator();
 
@@ -40,6 +41,11 @@ export default function ProfileStack() {
         name="HelpSupport"
         component={HelpSupport}
         options={{ title: "Aide & Support" }}
+      />
+      <Stack.Screen
+        name="About"
+        component={About}
+        options={{ title: "À Propos" }}
       />
       <Stack.Screen
         name="PrivacyPolicy"

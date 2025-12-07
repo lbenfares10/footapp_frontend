@@ -1,17 +1,18 @@
 // SearchHome.tsx
 // ✅ Layout full-screen fiable, aucune logique modifiée.
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet, ImageBackground, Dimensions, Button } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 
 import KeyboardContainer from "../../../shared/ui/KeyboardContainer";
-import { palette } from "../../../shared/styles/theme";
 import { SearchStackParamList } from "../../../app/navigation/types";
 import { MatchFormat } from "../../../shared/constants";
 import SearchCard from "../components/SearchCard";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type SearchNav = NativeStackNavigationProp<SearchStackParamList>;
 
@@ -21,8 +22,8 @@ export default function SearchHome() {
   const [ville, setVille] = useState("");
   const [date, setDate] = useState(new Date());
   const [format, setFormat] = useState<MatchFormat>("");
-
-  const { user, token, isAuthenticated, signOut } = useAuth();
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   const onSearch = () => {
     if (!(ville && format)) return;
@@ -39,7 +40,7 @@ export default function SearchHome() {
   return (
     // ⚠️ Même si KeyboardContainer est un ScrollView, on force une hauteur mini
     <KeyboardContainer
-      backgroundColor={palette.background}
+      backgroundColor={theme.colors.bg.surface}
       style={{ flex: 1 }}
     >
       {/* Root qui DONNE la hauteur (clé du fix) */}
@@ -73,31 +74,19 @@ export default function SearchHome() {
               disabled={!(ville && format)}
             />
           </View>
-          {/* // Affichage de l'utilisateur connecté (si besoin)
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor:'white' }}>
-            <>
-                <Text>Bienvenue {user?.nom}</Text>
-                <Text>Email : {user?.email}</Text>
-                <Text>Token : {token?.slice(0, 20)}...</Text>
-                <Text>isAuthenticated : {String(isAuthenticated)}</Text>
-
-                <Button title="Se déconnecter" onPress={signOut} />
-            </>
-          
-          </View>*/}
         </View>
 
-        
+
       </View>
     </KeyboardContainer>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   // Donne de la hauteur au background absolu
   root: {
     flexGrow: 1,
-    backgroundColor: palette.background,
+    backgroundColor: theme.colors.bg.surface,
     justifyContent: "flex-start",
   },
 

@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { palette } from "../../../shared/styles/theme";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type UserLite = {
   id: number;
@@ -22,8 +23,11 @@ export default function PendingRequests({
   onAccept,
   onReject,
 }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
-    <View style={styles.section}>      
+    <View style={styles.section}>
       {(
         demandes.map((u) => {
           const displayName =
@@ -76,23 +80,23 @@ export default function PendingRequests({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   section: {
     marginTop: 16,
     padding: 12,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
   sectionTitle: {
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     fontSize: 16,
     fontWeight: "700",
     marginBottom: 6,
   },
   sub: {
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
     fontSize: 13,
   },
 
@@ -113,7 +117,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: palette.primary + "22",
+    backgroundColor: theme.colors.accent.default + "22",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 8,
@@ -121,14 +125,14 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 13,
     fontWeight: "700",
-    color: palette.primary,
+    color: theme.colors.accent.default,
   },
 
   userInfo: {
     flex: 1,
   },
   userName: {
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -136,7 +140,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: 11,
     fontWeight: "600",
-    color: palette.success,
+    color: theme.colors.status.success,
   },
 
   actions: {
@@ -149,13 +153,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   approve: {
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.status.success,
   },
   reject: {
-    backgroundColor: palette.danger,
+    backgroundColor: theme.colors.status.danger,
   },
   chipText: {
-    color: palette.background,
+    color: theme.colors.bg.surface,
     fontWeight: "700",
     fontSize: 12,
   },

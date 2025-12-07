@@ -1,12 +1,11 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Alert,
-  Platform,
   Dimensions,
+  StatusBar,
 } from "react-native";
 import * as Location from "expo-location";
 import { GestureHandlerRootView, GestureDetector, Gesture } from "react-native-gesture-handler";
@@ -15,10 +14,11 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { palette } from "../../../shared/styles/theme";
 import { Terrain } from "../../../data/dto/Terrain";  // ✅ Import du type
 import TerrainMap from "../components/TerrainMap";
 import MatchForm from "../components/MatchForm";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -37,6 +37,9 @@ export default function Publish() {
 
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
   const startY = useSharedValue(0);
+
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
     (async () => {
@@ -139,7 +142,8 @@ export default function Publish() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <View style={s.root}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.root}>
         {/* Faut ajouter dans le fichier android/app/src/main/AndroidManifest.xml et rebuild : 
             <meta-data
               android:name="com.google.android.geo.API_KEY"
@@ -154,17 +158,15 @@ export default function Publish() {
           translateY={translateY}
         />
 
-
-
-        <Animated.View style={[s.bottomSheet, animatedStyle]}>
+        <Animated.View style={[styles.bottomSheet, animatedStyle]}>
           <GestureDetector gesture={panGesture}>
             <Animated.View>
-              <View style={s.dragHandle}>
-                <View style={s.dragIndicator} />
+              <View style={styles.dragHandle}>
+                <View style={styles.dragIndicator} />
               </View>
 
-              <View style={s.titleArea}>
-                <Text style={s.title}>Publier un match</Text>
+              <View style={styles.titleArea}>
+                <Text style={styles.title}>Publier un match</Text>
               </View>
             </Animated.View>
           </GestureDetector>
@@ -181,10 +183,10 @@ export default function Publish() {
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: palette.background
+    backgroundColor: theme.colors.bg.surface
   },
   bottomSheet: {
     position: 'absolute',
@@ -192,7 +194,7 @@ const s = StyleSheet.create({
     right: 0,
     top: 0,
     height: SCREEN_HEIGHT,
-    backgroundColor: palette.background,
+    backgroundColor: theme.colors.bg.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     shadowColor: '#000',
@@ -213,7 +215,7 @@ const s = StyleSheet.create({
   dragIndicator: {
     width: 40,
     height: 5,
-    backgroundColor: palette.border,
+    backgroundColor: theme.colors.border.default,
     borderRadius: 3,
   },
   titleArea: {
@@ -224,6 +226,6 @@ const s = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
   },
 });

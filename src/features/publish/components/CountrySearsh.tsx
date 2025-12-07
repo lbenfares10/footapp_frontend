@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { View, TextInput, FlatList, TouchableOpacity, Text, StyleSheet } from "react-native";
-import { palette } from "../../../shared/styles/theme";
 import { countriesList } from "../../../shared/utils/pays";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Country = { code: string; name: string };
 
@@ -15,6 +16,9 @@ type Props = {
 export default function CountrySearch({ defaultCountryCode, onSelectCountry, onFocus, onBlur }: Props) {
   const [searchCountry, setSearchCountry] = useState("");
   const [suggestedCountries, setSuggestedCountries] = useState<Country[]>([]);
+
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
     if (defaultCountryCode) {
@@ -30,7 +34,7 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
     }
     const filtered = countriesList.filter(c =>
       c.name.toLowerCase().startsWith(query.toLowerCase())
-    ) ;// augmenter limite si 
+    );// augmenter limite si 
     console.log("filtered countries:", filtered);
     setSuggestedCountries(filtered);
   };
@@ -55,36 +59,36 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
         onFocus={onFocus}           // Appel callback
         onBlur={onBlur}             // Appel callback
         placeholder="Pays"
-        placeholderTextColor={palette.secondary}
+        placeholderTextColor={theme.colors.text.secondary}
         autoCapitalize="characters"
       />
       {suggestedCountries.length > 0 && (
         <FlatList
-        keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled={true}
-        showsVerticalScrollIndicator={true}
-        data={suggestedCountries}
-        keyExtractor={(item) => item.code}
-        renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => onSelect(item)}>
-            <Text style={styles.suggestion}>{item.name}</Text>
-          </TouchableOpacity>
-        )}
-        style={[styles.suggestionsList, { maxHeight: 200 }]}
-      />      
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          showsVerticalScrollIndicator={true}
+          data={suggestedCountries}
+          keyExtractor={(item) => item.code}
+          renderItem={({ item }) => (
+            <TouchableOpacity onPress={() => onSelect(item)}>
+              <Text style={styles.suggestion}>{item.name}</Text>
+            </TouchableOpacity>
+          )}
+          style={[styles.suggestionsList, { maxHeight: 200 }]}
+        />
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   input: {
     backgroundColor: "#fff",
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: palette.border,
-    color: palette.text.primary,
+    borderColor: theme.colors.border.default,
+    color: theme.colors.text.primary,
   },
   suggestionsList: {
     maxHeight: 200,

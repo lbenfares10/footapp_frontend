@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   View,
   TextInput,
@@ -12,15 +12,14 @@ import {
   KeyboardAvoidingView,
 } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { palette } from "../../../shared/styles/theme";
 import { createMatch, CreateMatchBody } from "../api";
 import { Terrain } from "../../../data/dto/Terrain";  // ✅ Import du type Terrain
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { http } from "../../../shared/lib/http";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
-  terrainData: Omit<Terrain, 'id'>; 
+  terrainData: Omit<Terrain, 'id'>;
   onSuccess: () => void;
   onFormFocus?: () => void;
 };
@@ -55,6 +54,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
 
   const { user } = useAuth();
   const createurId = user?.id;
+
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   React.useEffect(() => {
     setVille(terrainData.ville);
@@ -119,17 +121,17 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
     }
 
     if (!adresse || !adresse.trim()) {
-      alert("Renseignez  adresse !");
+      alert("Renseignez l'adresse !");
       return;
     }
 
     if (!format || !format.trim()) {
-      alert("Renseignez format ! ");
+      alert("Renseignez le format ! ");
       return;
     }
 
-    if (!nbJoueursMax  ) {
-      alert("Renseignez nombre de joueurs max !");
+    if (!nbJoueursMax) {
+      alert("Renseignez le nombre de joueurs max !");
       return;
     }
 
@@ -180,7 +182,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
   }, [ville, adresse, format, nbJoueursMax, isPaid, pricePerPerson, hasBall, needsBallFromPlayers, description, date, nomTerrain, autoAccept, participe, terrainData, onSuccess]);
 
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1 }}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
@@ -195,7 +197,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
           placeholder="Ville"
           value={ville}
           onChangeText={setVille}
-          placeholderTextColor={palette.secondary}
+          placeholderTextColor={theme.colors.text.secondary}
           onFocus={onFormFocus}
         />
         <TextInput
@@ -203,7 +205,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
           placeholder="Nom du terrain"
           value={nomTerrain}
           onChangeText={setNomTerrain}
-          placeholderTextColor={palette.secondary}
+          placeholderTextColor={theme.colors.text.secondary}
           onFocus={onFormFocus}
         />
         <TextInput
@@ -211,22 +213,22 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
           placeholder="Adresse"
           value={adresse}
           onChangeText={setAdresse}
-          placeholderTextColor={palette.secondary}
+          placeholderTextColor={theme.colors.text.secondary}
           onFocus={onFormFocus}
         />
         <TouchableOpacity onPress={openDate} style={styles.input}>
           <Text style={styles.value}>{date.toLocaleString()}</Text>
         </TouchableOpacity>
-        
+
         {showDate && Platform.OS === "ios" && (
-          <DateTimePicker 
-            value={date} 
-            mode="datetime" 
-            onChange={onPickIOS} 
-            minimumDate={new Date()} 
+          <DateTimePicker
+            value={date}
+            mode="datetime"
+            onChange={onPickIOS}
+            minimumDate={new Date()}
           />
         )}
-        
+
         <View style={styles.grid}>
           {FORMATS.map((f) => (
             <TouchableOpacity
@@ -244,7 +246,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
             Nombre de joueurs {format ? `(minimum: ${FORMAT_CONFIG[format]})` : ""}
           </Text>
           <View style={styles.counterRow}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.counterButton}
               onPress={() => {
                 const num = parseInt(nbJoueursMax) || 0;
@@ -269,11 +271,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
                   setNbJoueursMax(text);
                 }
               }}
-              placeholderTextColor={palette.secondary}
+              placeholderTextColor={theme.colors.text.secondary}
               onFocus={onFormFocus}
             />
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.counterButton}
               onPress={() => {
                 const num = parseInt(nbJoueursMax) || 0;
@@ -286,7 +288,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💰 Prix du terrain</Text>
+          <Text style={styles.sectionTitle}>Prix du terrain</Text>
           <View style={styles.row}>
             <Text style={styles.label}>Gratuit</Text>
             <Switch value={!isPaid} onValueChange={(val) => setIsPaid(!val)} />
@@ -298,18 +300,18 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
               placeholder="Prix par personne (€)"
               value={pricePerPerson}
               onChangeText={setPricePerPerson}
-              placeholderTextColor={palette.secondary}
+              placeholderTextColor={theme.colors.text.secondary}
               onFocus={onFormFocus}
             />
           )}
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>⚽ Ballon</Text>
+          <Text style={styles.sectionTitle}>Ballon</Text>
           <View style={styles.row}>
             <Text style={styles.label}>J'ai un ballon</Text>
-            <Switch 
-              value={hasBall} 
+            <Switch
+              value={hasBall}
               onValueChange={(value) => {
                 setHasBall(value);
                 if (value) {
@@ -317,20 +319,20 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
                 } else {
                   setNeedsBallFromPlayers(true);
                 }
-              }} 
+              }}
             />
           </View>
-          
+
           {!hasBall && (
             <View style={styles.row}>
               <Text style={styles.label}>Demander aux participants</Text>
-              <Text style={styles.checkmark}>✅</Text>
+              <Switch value={true} disabled={true} />
             </View>
           )}
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📝 Description & Infos</Text>
+          <Text style={styles.sectionTitle}>Description & Infos</Text>
           <Text style={styles.sectionSubtitle}>
             Ajoute d'autres infos utiles pour les participants (points de repère, parking, vestiaires, etc.)
           </Text>
@@ -339,7 +341,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
             placeholder="Par exemple: Parking à 200m, vestiaires disponibles, terrain éclairé le soir..."
             value={description}
             onChangeText={setDescription}
-            placeholderTextColor={palette.secondary}
+            placeholderTextColor={theme.colors.text.secondary}
             onFocus={onFormFocus}
             multiline
             maxLength={500}
@@ -358,13 +360,13 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
           <Text style={styles.label}>Je participe</Text>
           <Switch value={participe} onValueChange={setParticipe} />
         </View>
-        <TouchableOpacity 
-          style={[styles.cta, loading && styles.ctaDisabled]} 
-          onPress={submit} 
+        <TouchableOpacity
+          style={[styles.cta, loading && styles.ctaDisabled]}
+          onPress={submit}
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color={palette.background} />
+            <ActivityIndicator color={theme.colors.bg.surface} />
           ) : (
             <Text style={styles.ctaText}>Publier</Text>
           )}
@@ -375,58 +377,58 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus }: Props
 }
 
 // ✅ Les styles restent identiques
-const styles = StyleSheet.create({
-  form: { 
-    flex: 1, 
-    backgroundColor: palette.background, 
-    borderTopLeftRadius: 20, 
-    borderTopRightRadius: 20, 
-    padding: 16 
+const createStyles = (theme: Theme) => StyleSheet.create({
+  form: {
+    flex: 1,
+    backgroundColor: theme.colors.bg.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 16
   },
-  formContent: { 
-    paddingBottom: 180,
+  formContent: {
+    paddingBottom: 200,
     minHeight: "100%",
   },
   input: {
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
     marginBottom: 8,
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
   },
-  value: { color: palette.text.primary },
-  grid: { 
-    flexDirection: "row", 
-    flexWrap: "wrap", 
-    gap: 10, 
-    marginVertical: 8 
+  value: { color: theme.colors.text.primary },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginVertical: 8
   },
   chip: {
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
-  chipActive: { 
-    backgroundColor: palette.primary, 
-    borderColor: palette.primary 
+  chipActive: {
+    backgroundColor: theme.colors.accent.default,
+    borderColor: theme.colors.accent.default
   },
-  chipText: { 
-    fontWeight: "700", 
-    color: palette.text.primary 
+  chipText: {
+    fontWeight: "700",
+    color: theme.colors.text.primary
   },
-  chipTextActive: { color: palette.background },
+  chipTextActive: { color: theme.colors.bg.surface },
   playerCountContainer: {
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
   counterRow: {
     flexDirection: 'row',
@@ -438,7 +440,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 8,
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -449,33 +451,33 @@ const styles = StyleSheet.create({
   },
   playerInput: {
     flex: 1,
-    backgroundColor: palette.background,
+    backgroundColor: theme.colors.bg.surface,
     padding: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: palette.border,
-    color: palette.text.primary,
+    borderColor: theme.colors.border.default,
+    color: theme.colors.text.primary,
     textAlign: 'center',
     fontSize: 16,
     fontWeight: '700',
   },
   section: {
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
   sectionTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     marginBottom: 8,
   },
   sectionSubtitle: {
     fontSize: 12,
-    color: palette.secondary,
+    color: theme.colors.text.secondary,
     marginBottom: 10,
     fontStyle: "italic",
   },
@@ -485,32 +487,28 @@ const styles = StyleSheet.create({
   },
   charCounter: {
     fontSize: 12,
-    color: palette.secondary,
+    color: theme.colors.text.secondary,
     textAlign: "right",
     marginTop: 4,
   },
-  row: { 
-    flexDirection: "row", 
-    justifyContent: "space-between", 
-    alignItems: "center", 
-    marginVertical: 8 
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginVertical: 8
   },
-  label: { color: palette.text.primary },
+  label: { color: theme.colors.text.primary },
   cta: {
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     padding: 14,
     borderRadius: 12,
     alignItems: "center",
     marginTop: 16,
   },
   ctaDisabled: { opacity: 0.6 },
-  ctaText: { 
-    color: palette.background, 
-    fontWeight: "700", 
-    fontSize: 16 
-  },
-  checkmark: {
-    fontSize: 20,
-    color: palette.primary,
+  ctaText: {
+    color: theme.colors.bg.surface,
+    fontWeight: "700",
+    fontSize: 16
   },
 });

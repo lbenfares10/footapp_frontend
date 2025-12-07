@@ -27,7 +27,7 @@ export type MainTabParamList = {
   Publish: undefined;
   MyMatches: NavigatorScreenParams<MyMatchesStackParamList>;
   Chat: NavigatorScreenParams<ChatStackParamList>;
-  Profile: NavigatorScreenParams<ProfileDrawerParamList>;
+  Profile: NavigatorScreenParams<ProfileStackParamList>;
 };
 
 /** ----- Stacks/Tabs imbriqués ----- */
@@ -50,8 +50,8 @@ export type ChatStackParamList = {
   Messages: { otherUserId?: number; conversationId?: string } | undefined;
 };
 
-// Types pour ProfileDrawer (nested dans MainTabs.Profile)
-export type ProfileDrawerParamList = {
+// Types pour ProfileStack (nested dans MainTabs.Profile)
+export type ProfileStackParamList = {
   ProfileTab: undefined;  // Pointe vers ProfileStack
   EditProfileDirect: undefined;
   Settings: undefined;
@@ -60,19 +60,8 @@ export type ProfileDrawerParamList = {
   HelpSupport: undefined;
   About: undefined;
 };
-export type ProfileDrawerScreenProps<ScreenName extends keyof ProfileDrawerParamList = keyof ProfileDrawerParamList> = DrawerScreenProps<ProfileDrawerParamList, ScreenName>;
-export type ProfileDrawerNavigationProp<ParamList extends ProfileDrawerParamList = ProfileDrawerParamList> = DrawerNavigationProp<ParamList>;
-
-
-// Types pour ProfileStack (nested dans ProfileDrawer.ProfileTab)
-export type ProfileStackParamList = {
-  ProfileOverview: undefined;
-  EditProfile: undefined;
-};
-export type ProfileStackScreenProps<ScreenName extends keyof ProfileStackParamList = keyof ProfileStackParamList> = NativeStackScreenProps<ProfileStackParamList, ScreenName>;
-export type ProfileStackNavigationProp<ParamList extends ProfileStackParamList = ProfileStackParamList> = NativeStackNavigationProp<ParamList>;
-
-
+export type ProfileStackScreenProps<ScreenName extends keyof ProfileStackParamList = keyof ProfileStackParamList> = DrawerScreenProps<ProfileStackParamList, ScreenName>;
+export type ProfileStackNavigationProp<ParamList extends ProfileStackParamList = ProfileStackParamList> = DrawerNavigationProp<ParamList>;
 
 
 

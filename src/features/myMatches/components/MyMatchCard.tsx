@@ -1,15 +1,15 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
   Dimensions,
 } from "react-native";
 import { Match } from "../../../data/dto/Match";
-import { palette } from "../../../shared/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 32; // 16px de marge de chaque côté
@@ -20,6 +20,9 @@ type Props = {
 };
 
 export default function MyMatchCard({ item, onDetails }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const d = new Date(item.dateHeure);
   const participants = item.participants?.length ?? 0;
   const remainingPlaces = item.nbJoueursMax - participants;
@@ -38,9 +41,9 @@ export default function MyMatchCard({ item, onDetails }: Props) {
 
   // Couleur du statut selon le nombre de places
   const getStatusColor = () => {
-    if (isFull) return palette.danger;
-    if (remainingPlaces <= 2) return palette.warning;
-    return palette.success;
+    if (isFull) return theme.colors.status.danger;
+    if (remainingPlaces <= 2) return theme.colors.status.warning;
+    return theme.colors.status.success;
   };
 
   const getStatusText = () => {
@@ -67,7 +70,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
             />
             <Text style={styles.formatText}>{item.format}</Text>
           </View>
-          
+
           <Text style={styles.dateText}>
             {formattedDate} • {formattedTime}
           </Text>
@@ -85,9 +88,9 @@ export default function MyMatchCard({ item, onDetails }: Props) {
         {/* Terrain info */}
         <View style={styles.terrainInfo}>
           <View style={styles.terrainIcon}>
-            <Ionicons name="map-outline" size={16} color={palette.primary} />
+            <Ionicons name="map-outline" size={16} color={theme.colors.accent.onAccent} />
           </View>
-          
+
           <View style={styles.terrainText}>
             <Text style={styles.terrainName} numberOfLines={1}>
               {item.terrain?.nom ?? "Terrain"}
@@ -108,7 +111,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
                   <Ionicons
                     name="person-outline"
                     size={20}
-                    color={palette.background}
+                    color={theme.colors.bg.surface}
                   />
                 </View>
                 {participants > 1 && (
@@ -116,7 +119,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
                     <Ionicons
                       name="person-outline"
                       size={16}
-                      color={palette.background}
+                      color={theme.colors.bg.surface}
                     />
                   </View>
                 )}
@@ -125,7 +128,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
                 )}
               </View>
             </View>
-            
+
             <View style={styles.participantsText}>
               <Text style={styles.participantsCount}>
                 {participants}/{item.nbJoueursMax}
@@ -157,7 +160,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
             <Ionicons
               name="pricetag-outline"
               size={16}
-              color={palette.primary}
+              color={theme.colors.accent.onAccent}
             />
             <Text style={styles.detailText}>
               {item.prixParPersonne === 0
@@ -171,11 +174,11 @@ export default function MyMatchCard({ item, onDetails }: Props) {
             <Ionicons
               name={item.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
               size={16}
-              color={item.hasBallon ? palette.success : palette.warning}
+              color={item.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
             />
             <Text style={[
               styles.detailText,
-              { color: item.hasBallon ? palette.success : palette.warning }
+              { color: item.hasBallon ? theme.colors.status.success : theme.colors.status.warning }
             ]}>
               {item.hasBallon ? "Ballon" : "Sans ballon"}
             </Text>
@@ -187,7 +190,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
               <Ionicons
                 name="chatbubble-outline"
                 size={16}
-                color={palette.text.secondary}
+                color={theme.colors.text.secondary}
               />
               <Text style={styles.detailText} numberOfLines={1}>
                 {item.description}
@@ -206,7 +209,7 @@ export default function MyMatchCard({ item, onDetails }: Props) {
           <Ionicons
             name="chevron-forward"
             size={20}
-            color={palette.primary}
+            color={theme.colors.accent.onAccent}
           />
           <Text style={styles.actionText}>Voir les détails</Text>
         </TouchableOpacity>
@@ -215,11 +218,11 @@ export default function MyMatchCard({ item, onDetails }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   // === CARD PRINCIPALE ===
   card: {
     width: CARD_WIDTH,
-    backgroundColor: palette.surface,
+    backgroundColor: theme.colors.bg.surface,
     borderRadius: 20,
     padding: 0,
     marginVertical: 8,
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: theme.colors.border.default,
   },
 
   // === HEADER ===
@@ -242,7 +245,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     padding: 16,
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
   },
   headerLeft: {
     flex: 1,
@@ -303,7 +306,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   terrainIcon: {
-    backgroundColor: palette.primary + "20",
+    backgroundColor: theme.colors.accent.default + "20",
     borderRadius: 12,
     padding: 8,
     marginRight: 12,
@@ -314,12 +317,12 @@ const styles = StyleSheet.create({
   terrainName: {
     fontSize: 16,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     marginBottom: 2,
   },
   terrainLocation: {
     fontSize: 14,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
 
   // === PARTICIPANTS ===
@@ -345,7 +348,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
@@ -358,13 +361,13 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: palette.secondary,
+    backgroundColor: theme.colors.accent.secondary,
   },
   avatarCount: {
     position: "absolute",
     right: -8,
     top: -2,
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     color: "white",
     fontSize: 10,
     fontWeight: "700",
@@ -373,7 +376,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   avatarFallback: {
-    backgroundColor: palette.primary,       // fond coloré
+    backgroundColor: theme.colors.accent.default,       // fond coloré
     borderWidth: 2,
     borderColor: "white",                   // petit contour blanc
   },
@@ -384,12 +387,12 @@ const styles = StyleSheet.create({
   participantsCount: {
     fontSize: 16,
     fontWeight: "600",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     marginBottom: 2,
   },
   participantsLabel: {
     fontSize: 12,
-    color: palette.text.secondary,
+    color: theme.colors.text.secondary,
   },
 
   // === PROGRESS BAR ===
@@ -397,7 +400,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 8,
     borderRadius: 4,
-    backgroundColor: palette.border, // fond gris clair visible
+    backgroundColor: "#E0E0E0", // fond gris clair visible
     overflow: "hidden",
   },
   progressBar: {
@@ -407,14 +410,14 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 4,
   },
-  
+
   // === DÉTAILS ===
   detailsRow: {
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: palette.border,
+    borderTopColor: theme.colors.border.default,
   },
   detailItem: {
     alignItems: "center",
@@ -424,16 +427,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 12,
     fontWeight: "500",
-    color: palette.text.primary,
+    color: theme.colors.text.primary,
     textAlign: "center",
   },
 
   // === FOOTER ===
   footer: {
     padding: 16,
-    backgroundColor: palette.background,
+    backgroundColor: theme.colors.bg.surface,
     borderTopWidth: 1,
-    borderTopColor: palette.border,
+    borderTopColor: theme.colors.border.default,
   },
   actionButton: {
     flexDirection: "row",
@@ -441,12 +444,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: palette.primary + "10",
+    backgroundColor: theme.colors.accent.default + "10",
   },
   actionText: {
     marginLeft: 8,
     fontSize: 14,
     fontWeight: "600",
-    color: palette.primary,
+    color: theme.colors.accent.default,
   },
 });

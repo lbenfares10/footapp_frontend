@@ -2,7 +2,7 @@
 // ⚠️ On conserve 100% les props, la logique et DateTimePicker.
 // ✅ On ne change que l'affichage (verre dépoli, inputs plus lisibles sur image), + commentaires.
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -14,8 +14,9 @@ import {
 import DateTimePicker from "@react-native-community/datetimepicker";
 
 // Thème & constantes
-import { palette } from "../../../shared/styles/theme";
 import { MATCH_FORMATS, MatchFormat } from "../../../shared/constants";
+import { useTheme } from "../../../shared/theme/provider";
+import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
   ville: string;
@@ -41,6 +42,8 @@ export default function SearchCard({
   onSubmit,
   disabled,
 }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [showPicker, setShowPicker] = useState(false);
 
   const onPickDate = (_: any, selected?: Date) => {
@@ -134,7 +137,7 @@ export default function SearchCard({
 }
 
 // === Styles : “verre dépoli” simple (sans lib), lisible sur image ===
-const styles = StyleSheet.create({
+const createStyles = (theme: Theme) => StyleSheet.create({
   card: {
     // Fond translucide pour l’effet glass sur l’image
     backgroundColor: "rgba(255,255,255,0.12)",
@@ -185,19 +188,19 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.35)",
   },
   chipActive: {
-    backgroundColor: palette.primary, // on garde votre primaire
-    borderColor: palette.primary,
+    backgroundColor: theme.colors.accent.default, // on garde votre primaire
+    borderColor: theme.colors.accent.default,
   },
   chipText: { color: "#fff", fontWeight: "800" },
-  chipTextActive: { color: palette.background },
+  chipTextActive: { color: theme.colors.bg.surface },
 
   cta: {
-    backgroundColor: palette.primary,
+    backgroundColor: theme.colors.accent.default,
     borderRadius: 14,
     alignItems: "center",
     paddingVertical: 16,
     marginTop: 6,
   },
   ctaDisabled: { opacity: 0.6 },
-  ctaText: { color: palette.background, fontWeight: "800", fontSize: 16 },
+  ctaText: { color: theme.colors.bg.surface, fontWeight: "800", fontSize: 16 },
 });

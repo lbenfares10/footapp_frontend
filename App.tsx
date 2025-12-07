@@ -1,8 +1,7 @@
 // React
-import React, { useMemo, useEffect } from "react";
-import * as NavigationBar from "expo-navigation-bar";
+import React, { useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
@@ -13,28 +12,6 @@ import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
-
-const SystemNavigationBarColor = () => {
-  const insets = useSafeAreaInsets();
-  const { theme } = useTheme();
-
-  if (insets.bottom === 0) return null;
-
-  return (
-    <View
-      style={{
-        position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: insets.bottom,
-        backgroundColor: theme.colors.accent.default,
-        zIndex: 1000,
-      }}
-      pointerEvents="none"
-    />
-  );
-};
 
 const AppContent = () => {
   const { theme, mode } = useTheme();
@@ -58,7 +35,6 @@ const AppContent = () => {
         <StatusBar translucent barStyle={mode === "dark" ? "dark-content" : "light-content"} />
         <RootNavigator />
       </NavigationContainer>
-      <SystemNavigationBarColor />
     </View>
   );
 };

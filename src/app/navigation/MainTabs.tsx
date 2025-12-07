@@ -13,7 +13,7 @@ import SearchStack from "./stacks/SearchStack";
 import Publish from "../../features/publish/screens/Publish";
 import MyMatchesStack from "./stacks/MyMatchesStack";
 import ChatStack from "./stacks/ChatStack";
-import ProfileDrawer from "./stacks/ProfileDrawer";
+import ProfileStack from "./stacks/ProfileStack";
 
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -49,7 +49,7 @@ export default function MainTabs() {
       />
       <Tab.Screen
         name="Profile"
-        component={ProfileDrawer}
+        component={ProfileStack}
         options={{ title: "Profil" }}
       />
     </Tab.Navigator>
