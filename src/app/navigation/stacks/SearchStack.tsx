@@ -6,6 +6,7 @@ import { useTheme } from "../../../shared/theme/provider";
 import SearchHome from "../../../features/search/screens/SearchHome";
 import SearchResults from "../../../features/search/screens/SearchResults";
 import MatchDetails from "../../../features/search/screens/MatchDetails";
+import UserProfileScreen from "../../../features/profil/screens/UserProfileScreen";
 
 
 const Stack = createNativeStackNavigator<SearchStackParamList>();
@@ -37,6 +38,12 @@ export default function SearchStack() {
         name="MatchDetails"
         component={MatchDetails}
         options={{ title: "Détails du match" }}
+      />
+
+      <Stack.Screen
+        name="UserProfile"
+        component={UserProfileScreen}
+        options={{ title: "Profil" }}
       />
     </Stack.Navigator>
   );

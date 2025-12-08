@@ -9,6 +9,7 @@ import {
   TextInput,
   LayoutAnimation,
   Easing,
+  StatusBar,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
@@ -202,6 +203,7 @@ export default function Login() {
 
   return (
     <KeyboardLayout withScroll contentContainerStyle={styles.container}>
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View style={styles.headerWrapper}>

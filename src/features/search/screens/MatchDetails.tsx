@@ -12,6 +12,11 @@ import {
   Linking,
 } from "react-native";
 
+// Navigation
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { SearchStackParamList } from "../../../app/navigation/types";
+
 // Carte
 import MapView, { Marker } from "react-native-maps";
 
@@ -36,6 +41,12 @@ export default function MatchDetails({ route }: any) {
   const userId = user?.id ?? null;
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
+
+  // --- Navigation vers le profil d'un utilisateur ---
+  const handleUserPress = useCallback((participant: any) => {
+    navigation.navigate("UserProfile", { user: participant });
+  }, [navigation]);
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -317,7 +328,12 @@ export default function MatchDetails({ route }: any) {
             contentContainerStyle={{ paddingVertical: 8 }}
           >
             {participantsEnrichis.map((p: any) => (
-              <View key={p.id} style={styles.participant}>
+              <TouchableOpacity
+                key={p.id}
+                style={styles.participant}
+                onPress={() => handleUserPress(p)}
+                activeOpacity={0.7}
+              >
                 <View style={styles.avatarWrapper}>
                   {p.photoUrl ? (
                     <Image source={{ uri: p.photoUrl }} style={styles.avatar} />
@@ -345,7 +361,7 @@ export default function MatchDetails({ route }: any) {
                 <Text style={styles.participantName} numberOfLines={1}>
                   {p.prenom} {p.nom}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </ScrollView>
         </View>
