@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     View,
     Text,
@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../../shared/theme/provider';
 import { useAuth } from '../../auth/provider/AuthProvider';
 import type { Theme } from '../../../shared/theme/types';
+import ReviewsList from '../../reviews/components/ReviewsList';
 
 const defaultAvatar =
     'https://ui-avatars.com/api/?name=User&background=4CB881&color=fff&size=256';
@@ -30,6 +31,7 @@ export default function ProfileScreen() {
     const { user, signOut } = useAuth();
     const navigation = useNavigation<any>();
     const styles = createStyles(theme);
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const handleEditProfile = () => {
         navigation.navigate('EditProfile');
@@ -174,6 +176,18 @@ export default function ProfileScreen() {
                     </View>
                 </View>
             </View>
+
+            {/* Reviews Section */}
+            {user?.id && (
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Mes avis</Text>
+                    <ReviewsList
+                        key={refreshKey}
+                        userId={user.id}
+                        onReviewDeleted={() => setRefreshKey(prev => prev + 1)}
+                    />
+                </View>
+            )}
 
             {/* Account Section */}
             <View style={styles.section}>

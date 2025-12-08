@@ -1,38 +1,54 @@
 import { Match } from "../../data/dto/Match";
-import { http } from "../../shared/lib/http";
+import { http, getHttpErrorMessage } from "../../shared/lib/http";
 import { toLocalDateTimeString } from "../../shared/utils/date";
 
 export async function fetchMatchesList(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
-  const url = buildMatchesUrl(params);
-  console.log("Fetching matches from URL:", url);
-  const { data } = await http.get<Match[]>(url);
-  return data ?? [];
+  try {
+    const url = buildMatchesUrl(params);
+    console.log("Fetching matches from URL:", url);
+    const { data } = await http.get<Match[]>(url);
+    return data ?? [];
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible de charger les matchs"));
+  }
 }
 
 /** GET /api/matches/:id */
 export async function getMatchById(id: number) {
-  const { data } = await http.get(`/api/matches/${id}`);
-  return data;
+  try {
+    const { data } = await http.get(`/api/matches/${id}`);
+    return data;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible de charger le match"));
+  }
 }
 
 /** POST /api/matches/:matchId/accepter/:pendingUserId?createurId=:userId */
 export async function acceptPending(matchId: number, pendingUserId: number, createurId: number) {
-  const { data } = await http.post(
-    `/api/matches/${matchId}/accepter/${pendingUserId}`,
-    null,
-    { params: { createurId } }
-  );
-  return data;
+  try {
+    const { data } = await http.post(
+      `/api/matches/${matchId}/accepter/${pendingUserId}`,
+      null,
+      { params: { createurId } }
+    );
+    return data;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible d'accepter le joueur"));
+  }
 }
 
 /** POST /api/matches/:matchId/refuser/:pendingUserId?createurId=:userId */
 export async function rejectPending(matchId: number, pendingUserId: number, createurId: number) {
-  const { data } = await http.post(
-    `/api/matches/${matchId}/refuser/${pendingUserId}`,
-    null,
-    { params: { createurId } }
-  );
-  return data;
+  try {
+    const { data } = await http.post(
+      `/api/matches/${matchId}/refuser/${pendingUserId}`,
+      null,
+      { params: { createurId } }
+    );
+    return data;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible de refuser le joueur"));
+  }
 }
 
 function buildMatchesUrl(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
