@@ -85,11 +85,14 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
                         <Text style={styles.statLabel}>Niveau</Text>
                     </View>
                     <View style={styles.statDivider} />
-                    <View style={styles.statItem}>
-                        <Ionicons name="football" size={20} color={theme.colors.accent.default} />
-                        <Text style={styles.statValue}>{profileUser?.positionPreferee || '-'}</Text>
-                        <Text style={styles.statLabel}>Position</Text>
-                    </View>
+                    <Text style={styles.statValue}>{profileUser?.positionPreferee || '-'}</Text>
+                    <Text style={styles.statLabel}>Position</Text>
+                </View>
+                <View style={styles.statDivider} />
+                <View style={styles.statItem}>
+                    <Ionicons name="trophy" size={20} color={theme.colors.accent.default} />
+                    <Text style={styles.statValue}>{profileUser?.mvpCount || 0}</Text>
+                    <Text style={styles.statLabel}>MVP</Text>
                 </View>
             </View>
 
@@ -122,7 +125,7 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
                 onClose={() => setShowAddReviewModal(false)}
                 onSuccess={handleReviewSuccess}
             />
-        </ScrollView>
+        </ScrollView >
     );
 }
 

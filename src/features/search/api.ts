@@ -51,6 +51,20 @@ export async function rejectPending(matchId: number, pendingUserId: number, crea
   }
 }
 
+/** POST /api/matches/:matchId/vote?voterId=:voterId&targetUserId=:targetUserId */
+export async function voteForMvp(matchId: number, voterId: number, targetUserId: number) {
+  try {
+    const { data } = await http.post(
+      `/api/matches/${matchId}/vote`,
+      null,
+      { params: { voterId, targetUserId } }
+    );
+    return data;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible d'enregistrer le vote"));
+  }
+}
+
 function buildMatchesUrl(params: { ville?: string; dateIso?: string; chosenFormat?: string }) {
   const { ville, dateIso, chosenFormat } = params;
 

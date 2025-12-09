@@ -174,6 +174,12 @@ export default function ProfileScreen() {
                         <Text style={styles.statValue}>{user?.positionPreferee || '-'}</Text>
                         <Text style={styles.statLabel}>Position</Text>
                     </View>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statItem}>
+                        <Ionicons name="trophy" size={20} color={theme.colors.accent.default} />
+                        <Text style={styles.statValue}>{user?.mvpCount || 0}</Text>
+                        <Text style={styles.statLabel}>MVP</Text>
+                    </View>
                 </View>
             </View>
 

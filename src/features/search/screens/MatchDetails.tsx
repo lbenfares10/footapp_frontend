@@ -24,7 +24,7 @@ import MapView, { Marker } from "react-native-maps";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 
 // API
-import { acceptPending, getMatchById, rejectPending } from "../api";
+import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
 
 // Composants
 import PendingRequests from "../components/PendingRequests";
@@ -51,6 +51,8 @@ export default function MatchDetails({ route }: any) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
+  const [showVoteModal, setShowVoteModal] = useState(false);
+  const [voting, setVoting] = useState(false);
 
   // --- charge les données du match ---
   const loadMatch = useCallback(async () => {
@@ -106,6 +108,25 @@ export default function MatchDetails({ route }: any) {
     [id, userId, loadMatch]
   );
 
+  // --- vote MVP ---
+  const handleVote = useCallback(
+    async (targetId: number) => {
+      try {
+        if (userId == null) throw new Error("Session requise");
+        setVoting(true);
+        await voteForMvp(id, userId, targetId);
+        Alert.alert("Succès", "Vote enregistré !");
+        setShowVoteModal(false);
+        await loadMatch();
+      } catch (e: any) {
+        Alert.alert("Erreur", e?.message || "Vote échoué");
+      } finally {
+        setVoting(false);
+      }
+    },
+    [id, userId, loadMatch]
+  );
+
   // --- ouvre Google Maps avec lat/lon ---
   const openInMaps = (lat: number, lon: number, label?: string) => {
     const placeLabel = encodeURIComponent(label || "Terrain");
@@ -151,6 +172,11 @@ export default function MatchDetails({ route }: any) {
   const demandes: any[] = data.demandes ?? [];
   const participants: any[] = data.participants ?? [];
   const offresBallons: any[] = data.offresBallons ?? [];
+
+  const isFinished = d.getTime() < Date.now();
+  const isParticipant = participants.some((p: any) => p.id === userId);
+  const canVote = isFinished && isParticipant;
+  const voteCandidates = participants.filter((p: any) => p.id !== userId);
 
   const participantsEnrichis = participants.map((p: any) => ({
     ...p,
@@ -367,6 +393,63 @@ export default function MatchDetails({ route }: any) {
         </View>
       )}
 
+
+      {/* === VOTE MVP === */}
+      {canVote && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Élire le MVP</Text>
+          <Text style={styles.sub}>
+            Le match est terminé. Qui a été le meilleur joueur ?
+          </Text>
+          <TouchableOpacity
+            style={styles.voteButton}
+            onPress={() => setShowVoteModal(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="trophy-outline" size={20} color="white" />
+            <Text style={styles.voteButtonText}>Voter pour le MVP</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Modal de vote (simple overlay pour l'instant) */}
+      {showVoteModal && (
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Voter pour le MVP</Text>
+            <ScrollView style={{ maxHeight: 300 }}>
+              {voteCandidates.map((p: any) => (
+                <TouchableOpacity
+                  key={p.id}
+                  style={styles.candidateRow}
+                  onPress={() => handleVote(p.id)}
+                  disabled={voting}
+                >
+                  <View style={styles.avatarWrapper}>
+                    {p.photoUrl ? (
+                      <Image source={{ uri: p.photoUrl }} style={styles.avatarSmall} />
+                    ) : (
+                      <View style={[styles.avatarSmall, styles.avatarFallback]}>
+                        <MaterialIcons name="person" size={20} color="white" />
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.candidateName}>
+                    {p.prenom} {p.nom}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color={theme.colors.text.muted} />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowVoteModal(false)}
+            >
+              <Text style={styles.closeButtonText}>Annuler</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {/* === DEMANDES EN ATTENTE (créateur) === */}
       {needsApproval && demandes.length >= 0 && (
@@ -610,5 +693,74 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   navRow: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  voteButton: {
+    marginTop: 12,
+    backgroundColor: theme.colors.accent.default,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  voteButtonText: {
+    color: "white",
+    fontWeight: "600",
+    marginLeft: 8,
+  },
+  modalOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    zIndex: 999,
+  },
+  modalContent: {
+    backgroundColor: theme.colors.bg.surface,
+    borderRadius: 16,
+    padding: 16,
+    width: "100%",
+    maxHeight: "80%",
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: theme.colors.text.primary,
+    marginBottom: 16,
+    textAlign: "center",
+  },
+  candidateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.muted,
+  },
+  avatarSmall: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: theme.colors.bg.surface,
+  },
+  candidateName: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: 16,
+    color: theme.colors.text.primary,
+    fontWeight: "500",
+  },
+  closeButton: {
+    marginTop: 16,
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+  closeButtonText: {
+    color: theme.colors.text.secondary,
+    fontWeight: "600",
   },
 });

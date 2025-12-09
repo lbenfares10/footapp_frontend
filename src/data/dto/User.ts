@@ -8,4 +8,5 @@ export interface User {
     niveauJeu?: string;
     positionPreferee?: string;
     photoUrl?: string;
-};
+    mvpCount?: number;
+}
