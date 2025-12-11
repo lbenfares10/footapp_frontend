@@ -59,7 +59,7 @@ export default function MatchCard({
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.formatBadge}>
-            <Ionicons name="football-outline" size={16} color="white" />
+            <Ionicons name="football-outline" size={16} color={theme.colors.accent.onAccent} />
             <Text style={styles.formatText}>{item.format}</Text>
           </View>
           <Text style={styles.dateText}>
@@ -137,7 +137,7 @@ export default function MatchCard({
           onPress={() => onDetails(item.id)}
           activeOpacity={0.85}
         >
-          <Ionicons name="eye-outline" size={18} color="white" />
+          <Ionicons name="eye-outline" size={18} color={theme.colors.accent.onAccent} />
           <Text style={styles.primaryBtnText}>Détails</Text>
         </TouchableOpacity>
 
@@ -178,7 +178,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     marginVertical: 8,
     borderWidth: 1,
     borderColor: theme.colors.border.default,
-    shadowColor: "#000",
+    shadowColor: theme.colors.shadow.default,
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
@@ -204,7 +204,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     alignSelf: "flex-start",
   },
   formatText: {
-    color: "white",
+    color: theme.colors.accent.onAccent,
     fontWeight: "700",
     fontSize: 13,
     marginLeft: 6,
@@ -313,7 +313,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     alignItems: "center",
   },
   primaryBtnText: {
-    color: "white",
+    color: theme.colors.accent.onAccent,
     fontWeight: "700",
     marginLeft: 6,
     fontSize: 14,

@@ -49,7 +49,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                     {
                         backgroundColor: theme.colors.bg.elevated,
                         borderColor: theme.colors.border.default,
-                        shadowColor: theme.isDark ? '#000' : theme.colors.text.primary,
+                        shadowColor: theme.colors.shadow.default,
                     },
                 ]}
             >

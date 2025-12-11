@@ -424,7 +424,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border.default,
     backgroundColor: theme.colors.bg.elevated,
-    shadowColor: theme.isDark ? '#000' : theme.colors.text.primary,
+    shadowColor: theme.colors.shadow.default,
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,

@@ -226,7 +226,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderRadius: 20,
     padding: 0,
     marginVertical: 8,
-    shadowColor: "#000",
+    shadowColor: theme.colors.shadow.default,
     shadowOffset: {
       width: 0,
       height: 4,
@@ -282,7 +282,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: theme.colors.shadow.default,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,

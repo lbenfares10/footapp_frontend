@@ -177,7 +177,7 @@ const createStyles = (theme: Theme) =>
         },
         backdrop: {
             ...StyleSheet.absoluteFillObject,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            backgroundColor: theme.colors.bg.overlayScrim,
         },
         modal: {
             backgroundColor: theme.colors.bg.surface,
@@ -186,7 +186,7 @@ const createStyles = (theme: Theme) =>
             width: '90%',
             maxWidth: 400,
             elevation: 5,
-            shadowColor: '#000',
+            shadowColor: theme.colors.shadow.default,
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.25,
             shadowRadius: 4,

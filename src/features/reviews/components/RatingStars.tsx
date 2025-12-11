@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../../shared/theme/provider';
 
 interface RatingStarsProps {
     rating: number;
@@ -15,9 +16,13 @@ interface RatingStarsProps {
 export default function RatingStars({
     rating,
     size = 16,
-    color = '#FFD700',
-    emptyColor = '#D3D3D3'
+    color,
+    emptyColor
 }: RatingStarsProps) {
+    const { theme } = useTheme();
+    const defaultColor = color || theme.colors.status.warning;
+    const defaultEmptyColor = emptyColor || theme.colors.state.disabled;
+
     const stars = [];
 
     for (let i = 1; i <= 5; i++) {
@@ -26,7 +31,7 @@ export default function RatingStars({
                 key={i}
                 name={i <= rating ? 'star' : 'star-outline'}
                 size={size}
-                color={i <= rating ? color : emptyColor}
+                color={i <= rating ? defaultColor : defaultEmptyColor}
                 style={styles.star}
             />
         );

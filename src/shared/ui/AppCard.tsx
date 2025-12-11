@@ -91,7 +91,7 @@ const getStyles = (theme: Theme, elevation: number) => StyleSheet.create({
         // --- Gestion de l'ombre (Shadow) ---
 
         // iOS : Ombre portée
-        shadowColor: "#000",
+        shadowColor: theme.colors.shadow.default,
         shadowOpacity: 0.04 * elevation, // Opacité proportionnelle à l'élévation
         shadowRadius: 4 * elevation,
         shadowOffset: { width: 0, height: 2 * elevation },

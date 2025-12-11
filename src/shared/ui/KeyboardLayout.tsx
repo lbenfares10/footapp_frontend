@@ -6,6 +6,8 @@ import {
   KeyboardStickyView,
   useReanimatedKeyboardAnimation,
 } from 'react-native-keyboard-controller';
+import { useTheme } from '../theme/provider';
+import type { Theme } from '../theme/types';
 
 /**
  * KeyboardLayout
@@ -85,6 +87,9 @@ export function KeyboardLayout({
     opened: 0, // ajustez (ex: 8/12) si vous voulez un petit gap visuel
   }), []);
 
+  const { theme } = useTheme();
+  const styles = useMemo(() => getStyles(theme), [theme]);
+
   return (
     <View style={styles.flex}>
       <Animated.View style={[styles.flex, animatedBottomPadding]}>
@@ -118,13 +123,16 @@ export function KeyboardLayout({
   );
 }
 
-const styles = StyleSheet.create({
+/**
+ * Génère les styles pour le KeyboardLayout
+ */
+const getStyles = (theme: Theme) => StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 12 },
   accessoryInner: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E1E1E6',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: theme.colors.border.muted,
+    backgroundColor: theme.colors.bg.elevated,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },

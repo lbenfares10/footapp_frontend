@@ -93,7 +93,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   // Couche sombre par-dessus l’image pour contraste
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#000",
+    backgroundColor: theme.colors.shadow.default,
     opacity: 0.35,
   },
 
@@ -104,7 +104,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
 
   heroTitle: {
-    color: "#fff",
+    color: theme.colors.text.primary,
     fontSize: 26,
     fontWeight: "800",
     paddingHorizontal: 20,

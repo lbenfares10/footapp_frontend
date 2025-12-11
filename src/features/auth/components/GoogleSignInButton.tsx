@@ -15,7 +15,7 @@ GoogleSignin.configure({
     "972670640741-1ma9lqlmid96a86m4jbvctagl81r62gl.apps.googleusercontent.com",
   iosClientId:
     "972670640741-gkcinijjgrqs0jl14l3vtphjvk8pqmp7.apps.googleusercontent.com",
-  
+
 });
 
 // ✅ TON composant final simple
@@ -64,7 +64,7 @@ export default function GoogleSignInButton() {
       setLoading(false);
     }
   };
-  
+
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 10
   },
-  
+
   googleBtn: {
     flexDirection: "row",
     alignItems: "center",

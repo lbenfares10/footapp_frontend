@@ -250,7 +250,7 @@ export default function Login() {
 
           {error && (
             <View style={styles.bannerError}>
-              <Ionicons name="alert-circle" size={18} color="#fff" />
+              <Ionicons name="alert-circle" size={18} color={theme.colors.text.inverse} />
               <Text style={styles.bannerErrorText}>{error}</Text>
             </View>
           )}
@@ -331,7 +331,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     marginBottom: 14,
   },
   bannerErrorText: {
-    color: "#fff",
+    color: theme.colors.text.inverse,
     flex: 1,
     fontSize: 13,
     fontWeight: "500",

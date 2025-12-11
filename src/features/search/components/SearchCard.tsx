@@ -139,7 +139,7 @@ export default function SearchCard({
 // === Styles : “verre dépoli” simple (sans lib), lisible sur image ===
 const createStyles = (theme: Theme) => StyleSheet.create({
   card: {
-    // Fond translucide pour l’effet glass sur l’image
+    // Fond translucide pour l'effet glass sur l'image
     backgroundColor: "rgba(255,255,255,0.12)",
     borderColor: "rgba(255,255,255,0.35)",
     borderWidth: 1,
@@ -147,7 +147,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     padding: 16,
 
     // Ombre douce (iOS) / elevation (Android)
-    shadowColor: "#000",
+    shadowColor: theme.colors.shadow.default,
     shadowOpacity: 0.25,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 8 },
@@ -158,14 +158,14 @@ const createStyles = (theme: Theme) => StyleSheet.create({
 
   // Textes clairs (lisibles sur fond sombre de l'image)
   label: {
-    color: "#fff",
+    color: theme.colors.text.primary,
     opacity: 0.9,
     marginBottom: 6,
     fontWeight: "700",
   },
 
   input: {
-    backgroundColor: "rgba(255,255,255,0.14)", // input translucide
+    backgroundColor: "rgba(255,255,255,0.14)",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 14,
@@ -173,7 +173,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderColor: "rgba(255,255,255,0.35)",
   },
   inputText: {
-    color: "#fff",
+    color: theme.colors.text.primary,
     fontWeight: "600",
   },
 
@@ -188,10 +188,10 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderColor: "rgba(255,255,255,0.35)",
   },
   chipActive: {
-    backgroundColor: theme.colors.accent.default, // on garde votre primaire
+    backgroundColor: theme.colors.accent.default,
     borderColor: theme.colors.accent.default,
   },
-  chipText: { color: "#fff", fontWeight: "800" },
+  chipText: { color: theme.colors.text.primary, fontWeight: "800" },
   chipTextActive: { color: theme.colors.bg.surface },
 
   cta: {

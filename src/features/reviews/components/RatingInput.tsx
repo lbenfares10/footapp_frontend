@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../../shared/theme/provider';
 
 interface RatingInputProps {
     value: number;
@@ -17,10 +18,14 @@ export default function RatingInput({
     value,
     onChange,
     size = 32,
-    color = '#FFD700',
-    emptyColor = '#D3D3D3'
+    color,
+    emptyColor
 }: RatingInputProps) {
+    const { theme } = useTheme();
     const [hoverRating, setHoverRating] = useState(0);
+
+    const defaultColor = color || theme.colors.status.warning;
+    const defaultEmptyColor = emptyColor || theme.colors.state.disabled;
 
     const stars = [];
 
@@ -37,7 +42,7 @@ export default function RatingInput({
                 <Ionicons
                     name={filled ? 'star' : 'star-outline'}
                     size={size}
-                    color={filled ? color : emptyColor}
+                    color={filled ? defaultColor : defaultEmptyColor}
                     style={styles.star}
                 />
             </TouchableOpacity>

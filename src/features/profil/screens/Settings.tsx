@@ -8,23 +8,23 @@ import type { Theme } from "../../../shared/theme/types";
 
 export default function Settings() {
   const nav = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
-  const { theme } = useTheme();
+  const { theme, mode, setMode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [notifications, setNotifications] = useState<boolean>(false);
-  const [darkMode, setDarkMode] = useState<boolean>(true);
   const [language, setLanguage] = useState<Language>("Français");
+
+  // Affiche l'état du thème actuel (suit le système par défaut, ou la préférence utilisateur)
+  const isDarkMode = theme.isDark;
 
   useEffect(() => {
     (async () => {
       try {
-        const [notifs, mode, lang] = await Promise.all([
+        const [notifs, lang] = await Promise.all([
           getBool(SETTINGS_KEYS.notifications, false),
-          getBool(SETTINGS_KEYS.darkMode, true),
           getString<Language>(SETTINGS_KEYS.language, "Français"),
         ]);
         setNotifications(notifs);
-        setDarkMode(mode);
         setLanguage(lang);
       } catch (e) {
         console.error(e);
@@ -39,11 +39,9 @@ export default function Settings() {
     catch { Alert.alert("Erreur", "Échec de la sauvegarde"); }
   };
 
-  const toggleDarkMode = async (val: boolean) => {
-    setDarkMode(val);
-    try { await setSetting(SETTINGS_KEYS.darkMode, val); }
-    catch { Alert.alert("Erreur", "Échec de la sauvegarde"); }
-    // NOTE: pour appliquer réellement un thème global, brancher un ThemeContext / react-native-appearance
+  const toggleDarkMode = (val: boolean) => {
+    // Change le mode du thème global via le ThemeProvider
+    setMode(val ? "dark" : "light");
   };
 
   const changeLanguage = async (newLang: Language) => {
@@ -72,7 +70,7 @@ export default function Settings() {
         <View style={styles.settingRow}>
           <Text style={styles.label}>Mode sombre</Text>
           <Switch
-            value={darkMode}
+            value={isDarkMode}
             onValueChange={toggleDarkMode}
             trackColor={{ false: theme.colors.border.default, true: theme.colors.accent.default }}
             thumbColor={theme.colors.text.inverse}

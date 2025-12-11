@@ -221,7 +221,7 @@ export default function MatchDetails({ route }: any) {
             <Text style={styles.headerSubtitle}>{formattedTime}</Text>
           </View>
           <View style={styles.headerIcon}>
-            <Ionicons name="football-outline" size={32} color="white" />
+            <Ionicons name="football-outline" size={32} color={theme.colors.text.inverse} />
           </View>
         </View>
 
@@ -408,7 +408,7 @@ export default function MatchDetails({ route }: any) {
               onPress={() => setShowVoteModal(true)}
               activeOpacity={0.8}
             >
-              <Ionicons name="trophy-outline" size={20} color="white" />
+              <Ionicons name="trophy-outline" size={20} color={theme.colors.accent.onAccent} />
               <Text style={styles.voteButtonText}>Voter pour le MVP</Text>
             </TouchableOpacity>
           </View>
@@ -521,7 +521,7 @@ export default function MatchDetails({ route }: any) {
                       <Image source={{ uri: p.photoUrl }} style={styles.avatarSmall} />
                     ) : (
                       <View style={[styles.avatarSmall, styles.avatarFallback]}>
-                        <MaterialIcons name="person" size={20} color="white" />
+                        <MaterialIcons name="person" size={20} color={theme.colors.text.inverse} />
                       </View>
                     )}
                   </View>
@@ -589,12 +589,13 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    color: "white",
+    color: theme.colors.text.inverse,
     fontSize: 22,
     fontWeight: "700",
   },
   headerSubtitle: {
-    color: "rgba(255,255,255,0.9)",
+    color: theme.colors.text.inverse,
+    opacity: 0.9,
     marginTop: 4,
   },
   headerIcon: {
@@ -712,7 +713,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderRadius: 12,
   },
   voteButtonText: {
-    color: "white",
+    color: theme.colors.accent.onAccent,
     fontWeight: "600",
     marginLeft: 8,
   },

@@ -392,7 +392,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 13,
   },
   segmentTextActive: {
-    color: "#fff",
+    color: theme.colors.text.primary,
   },
   // Chips
   grid: {
@@ -418,7 +418,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 13,
   },
   chipTextActive: {
-    color: "#fff",
+    color: theme.colors.text.primary,
   },
   submitButton: {
     marginTop: 24,
