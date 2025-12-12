@@ -5,6 +5,7 @@ import { Review } from '../../../data/dto/Review';
 import RatingStars from './RatingStars';
 import { useTheme } from '../../../shared/theme/provider';
 import type { Theme } from '../../../shared/theme/types';
+import { useTranslation } from '../../../shared/locales/provider';
 import { formatDate } from '../../../shared/utils/date';
 
 const defaultAvatar = 'https://ui-avatars.com/api/?name=User&background=4CB881&color=fff&size=256';
@@ -17,16 +18,17 @@ interface ReviewCardProps {
 
 export default function ReviewCard({ review, canDelete = false, onDelete }: ReviewCardProps) {
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
     const handleDelete = () => {
         Alert.alert(
-            'Supprimer l\'avis',
-            'Êtes-vous sûr de vouloir supprimer cet avis ?',
+            t.reviews.reviewCard.delete.title,
+            t.reviews.reviewCard.delete.message,
             [
-                { text: 'Annuler', style: 'cancel' },
+                { text: t.reviews.reviewCard.delete.cancel, style: 'cancel' },
                 {
-                    text: 'Supprimer',
+                    text: t.reviews.reviewCard.delete.confirm,
                     style: 'destructive',
                     onPress: () => onDelete?.(review.id),
                 },
@@ -46,7 +48,7 @@ export default function ReviewCard({ review, canDelete = false, onDelete }: Revi
                         <Text style={styles.name}>
                             {review.reviewer.prenom} {review.reviewer.nom}
                         </Text>
-                        <Text style={styles.date}>{formatDate(review.createdAt)}</Text>
+                        <Text style={styles.date}>{formatDate(review.createdAt, t.date)}</Text>
                     </View>
                 </View>
                 {canDelete && onDelete && (

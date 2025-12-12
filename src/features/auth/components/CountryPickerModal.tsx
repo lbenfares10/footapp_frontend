@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Modal, View, Text, TextInput, TouchableOpacity, FlatList, Pressable } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useTranslation } from "../../../shared/locales/provider";
 
 // Expect COLORS + countries passed from parent
 export default function CountryPickerModal({
@@ -18,6 +19,7 @@ export default function CountryPickerModal({
   onSelect: (code: string) => void;
   COLORS: any;
 }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
 
   const suggestions = ["FR", "MA", "BE", "ES"].filter((c) => countries.some((p) => p.code === c));
@@ -40,7 +42,7 @@ export default function CountryPickerModal({
           }}
         >
           <Text style={{ color: COLORS.textPrimary, fontSize: 18, fontWeight: "700", marginBottom: 10 }}>
-            Choisir un pays
+            {t.auth.countryPicker.title}
           </Text>
 
           <TextInput
@@ -54,7 +56,7 @@ export default function CountryPickerModal({
               color: COLORS.textPrimary,
               marginBottom: 10,
             }}
-            placeholder="Rechercher un pays"
+            placeholder={t.auth.countryPicker.searchPlaceholder}
             placeholderTextColor={COLORS.textMuted}
             value={query}
             onChangeText={setQuery}
@@ -129,7 +131,7 @@ export default function CountryPickerModal({
             }}
             ListEmptyComponent={
               <Text style={{ color: COLORS.textSecondary, textAlign: "center", marginVertical: 12 }}>
-                Aucun pays trouvé.
+                {t.auth.countryPicker.noResults}
               </Text>
             }
           />
@@ -147,7 +149,7 @@ export default function CountryPickerModal({
               borderColor: COLORS.border,
             }}
           >
-            <Text style={{ color: COLORS.textPrimary, fontWeight: "700" }}>Fermer</Text>
+            <Text style={{ color: COLORS.textPrimary, fontWeight: "700" }}>{t.auth.countryPicker.close}</Text>
           </TouchableOpacity>
         </View>
       </View>

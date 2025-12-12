@@ -10,13 +10,14 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import * as yup from "yup";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { AuthStackParamList } from "../../../app/navigation/types";
 
 // API
 import { register as registerApi } from "../api";
 
 // Constantes
-import { NIVEAUX, POSITIONS } from "../../../shared/constants";
 import { PAYS } from "../../geo/countries";
+import { getAllNiveaux, getAllPositions } from "../../../shared/utils/userLabels";
 
 // Composants UI partagés
 import { AppInput } from "../../../shared/ui/AppInput";
@@ -24,10 +25,10 @@ import { AppButton } from "../../../shared/ui/AppButton";
 import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import CountryPickerModal from "../components/CountryPickerModal";
 
-// Thème
+// Providers
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
-import type { AuthStackParamList } from "../../../app/navigation/types";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -45,6 +46,7 @@ export default function Register() {
   // --- Hooks & Contextes ---
   const navigation = useNavigation<AuthNav>();
   const { theme, mode } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- États ---
@@ -54,12 +56,16 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [ville, setVille] = useState("");
   const [pays, setPays] = useState<string>("FR");
-  const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | "">("");
-  const [positionPreferee, setPositionPreferee] = useState<(typeof POSITIONS)[number] | "">("");
+  const [niveauJeu, setNiveauJeu] = useState<number | null>(null);
+  const [positionPreferee, setPositionPreferee] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RegisterFormValues, string>>>({});
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+
+  // Obtenir les options traduites
+  const niveauxOptions = useMemo(() => getAllNiveaux(t), [t]);
+  const positionsOptions = useMemo(() => getAllPositions(t), [t]);
 
   // --- Handlers ---
 
@@ -86,7 +92,7 @@ export default function Register() {
         positionPreferee: values.positionPreferee as any,
       });
 
-      Alert.alert("Succès", "Compte créé avec succès. Vous pouvez vous connecter.", [
+      Alert.alert(t.auth.register.successTitle, t.auth.register.successMessage, [
         { text: "OK", onPress: () => navigation.replace("Login") },
       ]);
 
@@ -98,9 +104,9 @@ export default function Register() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert("Erreur", "Veuillez corriger les erreurs du formulaire.");
+        Alert.alert(t.common.error, t.auth.register.errors.fixForm);
       } else {
-        Alert.alert("Inscription échouée", err?.message ?? "Erreur inconnue");
+        Alert.alert(t.auth.register.errors.registrationFailed, err?.message ?? t.auth.register.errors.unknownError);
       }
     } finally {
       setLoading(false);
@@ -122,19 +128,19 @@ export default function Register() {
   };
 
   return (
-    <KeyboardLayout withScroll contentContainerStyle={styles.container}>
+    <KeyboardLayout withScroll contentContainerStyle={styles.container} >
 
-      {/* Localisation */}
+      {/* Profil */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Profil</Text>
+        <Text style={styles.sectionTitle}>{t.auth.register.sectionProfile}</Text>
       </View>
 
       {/* Identité */}
       <View style={styles.row}>
         <View style={styles.col}>
           <AppInput
-            label="Nom"
-            placeholder="Nom"
+            label={t.auth.register.lastName}
+            placeholder={t.auth.register.lastNamePlaceholder}
             value={nom}
             onChangeText={setNom}
             error={fieldErrors.nom}
@@ -143,8 +149,8 @@ export default function Register() {
         </View>
         <View style={styles.col}>
           <AppInput
-            label="Prénom"
-            placeholder="Prénom"
+            label={t.auth.register.firstName}
+            placeholder={t.auth.register.firstNamePlaceholder}
             value={prenom}
             onChangeText={setPrenom}
             error={fieldErrors.prenom}
@@ -154,8 +160,8 @@ export default function Register() {
       </View>
 
       <AppInput
-        label="Email"
-        placeholder="user@mail.com"
+        label={t.auth.register.email}
+        placeholder={t.auth.register.emailPlaceholder}
         value={email}
         onChangeText={setEmail}
         error={fieldErrors.email}
@@ -165,30 +171,30 @@ export default function Register() {
       />
 
       <AppInput
-        label="Mot de passe"
-        placeholder="••••••••"
+        label={t.auth.register.password}
+        placeholder={t.auth.register.passwordPlaceholder}
         value={password}
         onChangeText={setPassword}
         error={fieldErrors.password}
         leftIcon="lock-closed-outline"
         secureTextEntry
       />
-      <Text style={styles.hint}>8+ caractères, 1 majuscule, 1 chiffre.</Text>
+      <Text style={styles.hint}>{t.auth.register.passwordHint}</Text>
 
       {/* Localisation */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Localisation</Text>
+        <Text style={styles.sectionTitle}>{t.auth.register.sectionLocation}</Text>
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Pays</Text>
+        <Text style={styles.label}>{t.auth.register.country}</Text>
         <TouchableOpacity
           onPress={() => setCountryPickerOpen(true)}
           style={[styles.countryField, !!fieldErrors.pays && styles.countryFieldError]}
         >
           <Ionicons name="earth" size={18} color={theme.colors.text.secondary} style={{ marginRight: 8 }} />
           <Text style={styles.countryFieldText}>
-            {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
+            {PAYS.find((x) => x.code === pays)?.label ?? t.auth.register.selectCountry}
           </Text>
           <Ionicons name="chevron-down" size={18} color={theme.colors.text.secondary} style={{ marginLeft: "auto" }} />
         </TouchableOpacity>
@@ -196,8 +202,8 @@ export default function Register() {
       </View>
 
       <AppInput
-        label="Ville"
-        placeholder="Votre ville"
+        label={t.auth.register.city}
+        placeholder={t.auth.register.cityPlaceholder}
         value={ville}
         onChangeText={setVille}
         error={fieldErrors.ville}
@@ -207,21 +213,21 @@ export default function Register() {
 
       {/* Profil Foot */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Profil Joueur</Text>
+        <Text style={styles.sectionTitle}>{t.auth.register.sectionPlayer}</Text>
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Niveau de jeu</Text>
+        <Text style={styles.label}>{t.auth.register.skillLevel}</Text>
         <View style={styles.segmentRow}>
-          {NIVEAUX.map((n) => {
-            const isActive = niveauJeu === n;
+          {niveauxOptions.map((niveau) => {
+            const isActive = niveauJeu === niveau.id;
             return (
               <TouchableOpacity
-                key={n}
+                key={niveau.id}
                 style={[styles.segment, isActive && styles.segmentActive]}
-                onPress={() => setNiveauJeu(n)}
+                onPress={() => setNiveauJeu(niveau.id)}
               >
-                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{n}</Text>
+                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{niveau.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -230,17 +236,17 @@ export default function Register() {
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Position préférée</Text>
+        <Text style={styles.label}>{t.auth.register.preferredPosition}</Text>
         <View style={styles.grid}>
-          {POSITIONS.map((p) => {
-            const isActive = positionPreferee === p;
+          {positionsOptions.map((position) => {
+            const isActive = positionPreferee === position.id;
             return (
               <TouchableOpacity
-                key={p}
+                key={position.id}
                 style={[styles.chip, isActive && styles.chipActive]}
-                onPress={() => setPositionPreferee(p)}
+                onPress={() => setPositionPreferee(position.id)}
               >
-                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{p}</Text>
+                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{position.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -250,15 +256,11 @@ export default function Register() {
 
       {/* Actions */}
       <AppButton
-        title="Créer le compte"
+        title={t.auth.register.createAccountButton}
         onPress={handleRegister}
         loading={loading}
         style={styles.submitButton}
       />
-
-      <TouchableOpacity onPress={() => navigation.replace("Login")}>
-        <Text style={styles.link}>Déjà inscrit ? Se connecter</Text>
-      </TouchableOpacity>
 
       <CountryPickerModal
         visible={countryPickerOpen}
@@ -283,6 +285,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 24,
+    paddingBottom: 100,
     backgroundColor: theme.colors.bg.surface,
   },
   header: {

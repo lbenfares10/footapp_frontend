@@ -16,8 +16,8 @@ import { useAuth } from "../provider/AuthProvider";
 import { updateUserAPI } from "../../profil/api";
 
 // Constantes
-import { NIVEAUX, POSITIONS } from "../../../shared/constants";
 import { PAYS } from "../../geo/countries";
+import { getAllNiveaux, getAllPositions } from "../../../shared/utils/userLabels";
 
 // Composants UI partagés
 import { AppInput } from "../../../shared/ui/AppInput";
@@ -25,8 +25,9 @@ import { AppButton } from "../../../shared/ui/AppButton";
 import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import CountryPickerModal from "../components/CountryPickerModal";
 
-// Thème
+// Thème & Locale
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 /* -------------------------------------------------------------------------- */
@@ -47,6 +48,7 @@ export default function CompleteProfile() {
   // --- Hooks & Contextes ---
   const { user, updateUser } = useAuth();
   const { theme, mode } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- États ---
@@ -56,12 +58,8 @@ export default function CompleteProfile() {
   const [password, setPassword] = useState("");
   const [ville, setVille] = useState(user?.ville ?? "");
   const [pays, setPays] = useState<string>(user?.pays ?? "FR");
-  const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | "">(
-    (user as any)?.niveauJeu ?? ""
-  );
-  const [positionPreferee, setPositionPreferee] = useState<(typeof POSITIONS)[number] | "">(
-    (user as any)?.positionPreferee ?? ""
-  );
+  const [niveauJeu, setNiveauJeu] = useState<number | null>(user?.niveauJeu ?? null);
+  const [positionPreferee, setPositionPreferee] = useState<number | null>(user?.positionPreferee ?? null);
 
   // Email en read-only
   const email = user?.email ?? "";
@@ -69,6 +67,10 @@ export default function CompleteProfile() {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof ProfileFormValues, string>>>({});
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+
+  // Obtenir les options traduites
+  const niveauxOptions = useMemo(() => getAllNiveaux(t), [t]);
+  const positionsOptions = useMemo(() => getAllPositions(t), [t]);
 
   // --- Handlers ---
 
@@ -100,7 +102,7 @@ export default function CompleteProfile() {
       // 3. Mise à jour du contexte
       updateUser(updatedUser, true); // true = profil complété
 
-      Alert.alert("Profil mis à jour", "Ton profil a été complété avec succès.", [
+      Alert.alert(t.auth.completeProfile.successTitle, t.auth.completeProfile.successMessage, [
         { text: "OK" },
       ]);
 
@@ -112,9 +114,9 @@ export default function CompleteProfile() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert("Erreur", "Veuillez corriger les erreurs du formulaire.");
+        Alert.alert(t.common.error, t.auth.completeProfile.errors.fixForm);
       } else {
-        Alert.alert("Erreur", err?.message ?? "Impossible de mettre à jour le profil.");
+        Alert.alert(t.common.error, err?.message ?? t.auth.completeProfile.errors.updateFailed);
       }
     } finally {
       setLoading(false);
@@ -140,7 +142,7 @@ export default function CompleteProfile() {
 
       {/* Email (Read-only) */}
       <AppInput
-        label="Email"
+        label={t.auth.completeProfile.email}
         value={email}
         editable={false}
         leftIcon="mail-outline"
@@ -149,26 +151,26 @@ export default function CompleteProfile() {
 
       {/* Mot de passe */}
       <AppInput
-        label="Mot de passe"
-        placeholder="••••••••"
+        label={t.auth.completeProfile.password}
+        placeholder={t.auth.completeProfile.passwordPlaceholder}
         value={password}
         onChangeText={setPassword}
         error={fieldErrors.password}
         leftIcon="lock-closed-outline"
         secureTextEntry
       />
-      <Text style={styles.hint}>8+ caractères, 1 majuscule, 1 chiffre.</Text>
+      <Text style={styles.hint}>{t.auth.completeProfile.passwordHint}</Text>
 
       {/* Identité */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Identité</Text>
+        <Text style={styles.sectionTitle}>{t.auth.completeProfile.sectionIdentity}</Text>
       </View>
 
       <View style={styles.row}>
         <View style={styles.col}>
           <AppInput
-            label="Nom"
-            placeholder="Nom"
+            label={t.auth.completeProfile.lastName}
+            placeholder={t.auth.completeProfile.lastNamePlaceholder}
             value={nom}
             onChangeText={setNom}
             error={fieldErrors.nom}
@@ -177,8 +179,8 @@ export default function CompleteProfile() {
         </View>
         <View style={styles.col}>
           <AppInput
-            label="Prénom"
-            placeholder="Prénom"
+            label={t.auth.completeProfile.firstName}
+            placeholder={t.auth.completeProfile.firstNamePlaceholder}
             value={prenom}
             onChangeText={setPrenom}
             error={fieldErrors.prenom}
@@ -189,18 +191,18 @@ export default function CompleteProfile() {
 
       {/* Localisation */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Localisation</Text>
+        <Text style={styles.sectionTitle}>{t.auth.completeProfile.sectionLocation}</Text>
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Pays</Text>
+        <Text style={styles.label}>{t.auth.completeProfile.country}</Text>
         <TouchableOpacity
           onPress={() => setCountryPickerOpen(true)}
           style={[styles.countryField, !!fieldErrors.pays && styles.countryFieldError]}
         >
           <Ionicons name="earth" size={18} color={theme.colors.text.secondary} style={{ marginRight: 8 }} />
           <Text style={styles.countryFieldText}>
-            {PAYS.find((x) => x.code === pays)?.label ?? "Sélectionner un pays"}
+            {PAYS.find((x) => x.code === pays)?.label ?? t.auth.completeProfile.selectCountry}
           </Text>
           <Ionicons name="chevron-down" size={18} color={theme.colors.text.secondary} style={{ marginLeft: "auto" }} />
         </TouchableOpacity>
@@ -208,8 +210,8 @@ export default function CompleteProfile() {
       </View>
 
       <AppInput
-        label="Ville"
-        placeholder="Votre ville"
+        label={t.auth.completeProfile.city}
+        placeholder={t.auth.completeProfile.cityPlaceholder}
         value={ville}
         onChangeText={setVille}
         error={fieldErrors.ville}
@@ -219,21 +221,21 @@ export default function CompleteProfile() {
 
       {/* Profil Foot */}
       <View style={styles.sectionTitleWrapper}>
-        <Text style={styles.sectionTitle}>Profil Joueur</Text>
+        <Text style={styles.sectionTitle}>{t.auth.completeProfile.sectionPlayer}</Text>
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Niveau de jeu</Text>
+        <Text style={styles.label}>{t.auth.completeProfile.skillLevel}</Text>
         <View style={styles.segmentRow}>
-          {NIVEAUX.map((n) => {
-            const isActive = niveauJeu === n;
+          {niveauxOptions.map((niveau) => {
+            const isActive = niveauJeu === niveau.id;
             return (
               <TouchableOpacity
-                key={n}
+                key={niveau.id}
                 style={[styles.segment, isActive && styles.segmentActive]}
-                onPress={() => setNiveauJeu(n)}
+                onPress={() => setNiveauJeu(niveau.id)}
               >
-                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{n}</Text>
+                <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{niveau.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -242,17 +244,17 @@ export default function CompleteProfile() {
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.label}>Position préférée</Text>
+        <Text style={styles.label}>{t.auth.completeProfile.preferredPosition}</Text>
         <View style={styles.grid}>
-          {POSITIONS.map((p) => {
-            const isActive = positionPreferee === p;
+          {positionsOptions.map((position) => {
+            const isActive = positionPreferee === position.id;
             return (
               <TouchableOpacity
-                key={p}
+                key={position.id}
                 style={[styles.chip, isActive && styles.chipActive]}
-                onPress={() => setPositionPreferee(p)}
+                onPress={() => setPositionPreferee(position.id)}
               >
-                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{p}</Text>
+                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{position.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -262,7 +264,7 @@ export default function CompleteProfile() {
 
       {/* Actions */}
       <AppButton
-        title="Enregistrer le profil"
+        title={t.auth.completeProfile.saveProfile}
         onPress={handleSubmit}
         loading={loading}
         style={styles.submitButton}

@@ -6,8 +6,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
 
-// Theme
+// Providers
 import { ThemeProvider, useTheme } from "./src/shared/theme/provider";
+import { LocaleProvider } from "./src/shared/locales/provider";
 import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -42,13 +43,15 @@ const AppContent = () => {
 export default function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <KeyboardProvider>
-          <SafeAreaProvider>
-            <AppContent />
-          </SafeAreaProvider>
-        </KeyboardProvider>
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <KeyboardProvider>
+            <SafeAreaProvider>
+              <AppContent />
+            </SafeAreaProvider>
+          </KeyboardProvider>
+        </AuthProvider>
+      </LocaleProvider>
     </ThemeProvider>
   );
 }

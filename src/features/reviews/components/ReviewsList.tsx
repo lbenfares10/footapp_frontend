@@ -7,6 +7,7 @@ import ReviewCard from './ReviewCard';
 import RatingStars from './RatingStars';
 import { useTheme } from '../../../shared/theme/provider';
 import type { Theme } from '../../../shared/theme/types';
+import { useTranslation } from '../../../shared/locales/provider';
 import { useAuth } from '../../auth/provider/AuthProvider';
 
 interface ReviewsListProps {
@@ -16,6 +17,7 @@ interface ReviewsListProps {
 
 export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProps) {
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const { user } = useAuth();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -81,7 +83,7 @@ export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProp
                                 size={16}
                             />
                             <Text style={styles.totalReviews}>
-                                {rating.totalReviews} avis
+                                {rating.totalReviews} {t.reviews.reviewsList.reviews}
                             </Text>
                         </View>
                         <Ionicons
@@ -98,7 +100,7 @@ export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProp
                 reviews.length === 0 ? (
                     <View style={styles.emptyContainer}>
                         <Ionicons name="chatbox-outline" size={28} color={theme.colors.text.muted} />
-                        <Text style={styles.emptyText}>Aucun avis pour le moment</Text>
+                        <Text style={styles.emptyText}>{t.reviews.reviewsList.noReviews}</Text>
                     </View>
                 ) : (
                     <FlatList

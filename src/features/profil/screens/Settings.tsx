@@ -2,17 +2,18 @@ import React, { useState, useEffect, useMemo } from "react";
 import { View, Text, Switch, StyleSheet, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
-import { getBool, getString, Language, setSetting, SETTINGS_KEYS } from "../services/settings";
+import { getBool, setSetting, SETTINGS_KEYS } from "../services/settings";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 export default function Settings() {
   const nav = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme, mode, setMode } = useTheme();
+  const { t, language, setLanguage } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [notifications, setNotifications] = useState<boolean>(false);
-  const [language, setLanguage] = useState<Language>("Français");
 
   // Affiche l'état du thème actuel (suit le système par défaut, ou la préférence utilisateur)
   const isDarkMode = theme.isDark;
@@ -20,23 +21,22 @@ export default function Settings() {
   useEffect(() => {
     (async () => {
       try {
-        const [notifs, lang] = await Promise.all([
-          getBool(SETTINGS_KEYS.notifications, false),
-          getString<Language>(SETTINGS_KEYS.language, "Français"),
-        ]);
+        const notifs = await getBool(SETTINGS_KEYS.notifications, false);
         setNotifications(notifs);
-        setLanguage(lang);
       } catch (e) {
         console.error(e);
-        Alert.alert("Erreur", "Impossible de charger les paramètres");
+        Alert.alert(t.common.error, t.profil.settings.errors.loadFailed);
       }
     })();
-  }, []);
+  }, [t]);
 
   const toggleNotifications = async (val: boolean) => {
     setNotifications(val);
-    try { await setSetting(SETTINGS_KEYS.notifications, val); }
-    catch { Alert.alert("Erreur", "Échec de la sauvegarde"); }
+    try {
+      await setSetting(SETTINGS_KEYS.notifications, val);
+    } catch {
+      Alert.alert(t.common.error, t.profil.settings.errors.saveFailed);
+    }
   };
 
   const toggleDarkMode = (val: boolean) => {
@@ -44,21 +44,22 @@ export default function Settings() {
     setMode(val ? "dark" : "light");
   };
 
-  const changeLanguage = async (newLang: Language) => {
-    setLanguage(newLang);
-    try { await setSetting(SETTINGS_KEYS.language, newLang); }
-    catch { Alert.alert("Erreur", "Échec de la sauvegarde"); }
-    // NOTE: brancher i18n (ex: i18next) pour appliquer en live
+  const changeLanguage = async (newLangCode: "fr" | "en" | "ar") => {
+    try {
+      await setLanguage(newLangCode);
+    } catch {
+      Alert.alert(t.common.error, t.profil.settings.errors.saveFailed);
+    }
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Préférences</Text>
+        <Text style={styles.sectionTitle}>{t.profil.settings.preferences}</Text>
 
         <View style={styles.settingRow}>
-          <Text style={styles.label}>Notifications pour matchs</Text>
+          <Text style={styles.label}>{t.profil.settings.notificationsForMatches}</Text>
           <Switch
             value={notifications}
             onValueChange={toggleNotifications}
@@ -68,7 +69,7 @@ export default function Settings() {
         </View>
 
         <View style={styles.settingRow}>
-          <Text style={styles.label}>Mode sombre</Text>
+          <Text style={styles.label}>{t.profil.settings.darkMode}</Text>
           <Switch
             value={isDarkMode}
             onValueChange={toggleDarkMode}
@@ -79,19 +80,31 @@ export default function Settings() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Langue</Text>
+        <Text style={styles.sectionTitle}>{t.profil.settings.language}</Text>
         <View style={styles.languageOptions}>
           <TouchableOpacity
-            style={[styles.langBtn, language === "Français" && styles.langBtnActive]}
-            onPress={() => changeLanguage("Français")}
+            style={[styles.langBtn, language === "fr" && styles.langBtnActive]}
+            onPress={() => changeLanguage("fr")}
           >
-            <Text style={[styles.langText, language === "Français" && styles.langTextActive]}>Français</Text>
+            <Text style={[styles.langText, language === "fr" && styles.langTextActive]}>
+              {t.profil.settings.french}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.langBtn, language === "English" && styles.langBtnActive]}
-            onPress={() => changeLanguage("English")}
+            style={[styles.langBtn, language === "en" && styles.langBtnActive]}
+            onPress={() => changeLanguage("en")}
           >
-            <Text style={[styles.langText, language === "English" && styles.langTextActive]}>English</Text>
+            <Text style={[styles.langText, language === "en" && styles.langTextActive]}>
+              {t.profil.settings.english}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.langBtn, language === "ar" && styles.langBtnActive]}
+            onPress={() => changeLanguage("ar")}
+          >
+            <Text style={[styles.langText, language === "ar" && styles.langTextActive]}>
+              {t.profil.settings.arabic}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

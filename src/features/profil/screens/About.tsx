@@ -3,10 +3,12 @@ import React, { useMemo } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, Alert } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 export default function About() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const openExternal = async (url: string) => {
@@ -15,40 +17,38 @@ export default function About() {
       if (!ok) throw new Error("URL non supportée");
       await Linking.openURL(url);
     } catch (e: any) {
-      Alert.alert("Erreur", e?.message ?? "Impossible d'ouvrir le lien");
+      Alert.alert(t.profil.about.errorTitle, e?.message ?? t.profil.about.errorMessage);
     }
   };
 
   const openWebsite = () => openExternal("https://footapp.com"); // Remplace par ton site
-  const openGitHub = () => openExternal("https://github.com/tonrepo/footapp"); // Remplace par ton repo
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.containerContent}>
       <View style={styles.body}>
         <View style={styles.infoCard}>
           <Text style={styles.description}>
-            FootApp est une application mobile pour organiser et participer à des matchs de football locaux. Créez,
-            rejoignez et gérez vos matchs facilement avec des amis ou la communauté.
+            {t.profil.about.description}
           </Text>
         </View>
 
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Version</Text>
+          <Text style={styles.label}>{t.profil.about.versionLabel}</Text>
           <Text style={styles.value}>1.0.0</Text>
         </View>
 
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Développé par :</Text>
+          <Text style={styles.label}>{t.profil.about.developedBy}</Text>
           <Text style={styles.value}>Larbi Benfares</Text>
           <Text style={styles.value}>Youssef Chaiboub</Text>
         </View>
 
         <TouchableOpacity style={styles.linkBtn} onPress={openWebsite} activeOpacity={0.9}>
           <Ionicons name="globe-outline" size={20} color={theme.colors.bg.surface} />
-          <Text style={styles.linkText}>Visiter le site</Text>
+          <Text style={styles.linkText}>{t.profil.about.visitWebsite}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.footer}>© 2025 FootApp. Tous droits réservés.</Text>
+        <Text style={styles.footer}>{t.profil.about.footer}</Text>
       </View>
     </ScrollView>
   );

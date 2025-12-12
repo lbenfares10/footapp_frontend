@@ -7,6 +7,7 @@ import { AuthStackParamList } from "../types";
 
 // Theme
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 
 // Screens
 import Login from "../../../features/auth/screens/Login";
@@ -17,6 +18,7 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export default function AuthStack() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack.Navigator
@@ -26,8 +28,8 @@ export default function AuthStack() {
       }}
     >
       <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
-      <Stack.Screen name="Register" component={Register} options={{ title: "Créer un compte" }} />
-      <Stack.Screen name="ResetPassword" component={ResetPassword} options={{ title: "Réinitialiser le mot de passe" }} />
+      <Stack.Screen name="Register" component={Register} options={{ title: t.auth.register.title }} />
+      <Stack.Screen name="ResetPassword" component={ResetPassword} options={{ title: t.auth.resetPassword.title }} />
     </Stack.Navigator>
   );
 }

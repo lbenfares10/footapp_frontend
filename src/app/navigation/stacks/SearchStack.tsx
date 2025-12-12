@@ -3,16 +3,18 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SearchStackParamList } from "../types";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import SearchHome from "../../../features/search/screens/SearchHome";
 import SearchResults from "../../../features/search/screens/SearchResults";
 import MatchDetails from "../../../features/search/screens/MatchDetails";
-import UserProfileScreen from "../../../features/profil/screens/UserProfileScreen";
+import UserProfileOverview from "../../../features/profil/screens/UserProfileOverview";
 
 
 const Stack = createNativeStackNavigator<SearchStackParamList>();
 
 export default function SearchStack() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   return (
     <Stack.Navigator
       initialRouteName="SearchHome"
@@ -42,8 +44,8 @@ export default function SearchStack() {
 
       <Stack.Screen
         name="UserProfile"
-        component={UserProfileScreen}
-        options={{ title: "Profil" }}
+        component={UserProfileOverview}
+        options={{ title: t.profil.userProfile.title }}
       />
     </Stack.Navigator>
   );

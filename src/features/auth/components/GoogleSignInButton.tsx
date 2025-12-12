@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../provider/AuthProvider";
+import { useTranslation } from "../../../shared/locales/provider";
 
 // ✅ Config Google (garde identique, ne pas changer)
 GoogleSignin.configure({
@@ -21,6 +22,7 @@ GoogleSignin.configure({
 // ✅ TON composant final simple
 export default function GoogleSignInButton() {
   const { signInWithGoogle } = useAuth();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
 
   // ✅ seule fonction utile : connexion Google
@@ -76,33 +78,9 @@ export default function GoogleSignInButton() {
         <Image source={require('../../../../assets/Google_logo.svg')} style={styles.googleLogo} />
 
         <Text style={styles.googleText}>
-          {loading ? "Connexion..." : "Continuer avec Google"}
+          {loading ? `${t.common.loading}...` : t.auth.login.loginButtonGoogle}
         </Text>
       </TouchableOpacity>
-
-      {/* ✅ tout ce qui suit est commenté car non utilisé */}
-
-      {/*
-      <TouchableOpacity style={styles.secondaryButton} onPress={getCurrentUser}>
-        <Text style={styles.secondaryButtonText}>Get Current User</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[styles.secondaryButton, { marginTop: 10 }]}
-        onPress={handleLogout}
-      >
-        <Text style={styles.secondaryButtonText}>Logout</Text>
-      </TouchableOpacity>
-
-      {userData && (
-        <View style={styles.jsonBox}>
-          <Text style={styles.jsonTitle}>User Data:</Text>
-          <Text style={styles.jsonText}>
-            {JSON.stringify(userData, null, 2)}
-          </Text>
-        </View>
-      )}
-      */}
     </View>
   );
 }

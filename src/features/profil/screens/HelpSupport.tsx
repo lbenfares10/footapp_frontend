@@ -3,6 +3,7 @@ import React, { useState, memo, useMemo } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 // Sous-composant pour une entrée de FAQ (meilleure lisibilité)
@@ -50,14 +51,15 @@ const AccordionItem = memo(function AccordionItem({
 
 export default function HelpSupport() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [expanded, setExpanded] = useState<number | null>(null);
 
   const faqData = [
-    { id: 1, question: "Comment créer un match ?", answer: "Allez dans l'onglet Publier, remplissez le formulaire (date, lieu, niveau), et publiez." },
-    { id: 2, question: "Comment m'inscrire à un match ?", answer: "Recherchez dans l'onglet Rechercher, cliquez sur un match, puis Demander à rejoindre." },
-    { id: 3, question: "Que faire si j'ai un problème ?", answer: "Contactez le support via ce bouton ou par email support@footapp.com." },
-    { id: 4, question: "Comment changer mon profil ?", answer: "Onglet Profil > Éditer Profil pour modifier nom, ville, etc." },
+    { id: 1, question: t.profil.help.faq.q1, answer: t.profil.help.faq.a1 },
+    { id: 2, question: t.profil.help.faq.q2, answer: t.profil.help.faq.a2 },
+    { id: 3, question: t.profil.help.faq.q3, answer: t.profil.help.faq.a3 },
+    { id: 4, question: t.profil.help.faq.q4, answer: t.profil.help.faq.a4 },
   ];
 
   const toggleFAQ = (id: number) => setExpanded(expanded === id ? null : id);
@@ -65,9 +67,9 @@ export default function HelpSupport() {
   const contactSupport = () => {
     Alert.alert(
       "Support",
-      "Envoyez un email à support@footapp.com ou utilisez le chat in-app (bientôt disponible).",
+      t.profil.help.description,
       [
-        { text: "Ouvrir l’e-mail", onPress: () => Linking.openURL("mailto:support@footapp.com") },
+        { text: t.common.open, onPress: () => Alert.alert("Oups !", "Pas de support pour le moment") },
         { text: "OK" },
       ]
     );
@@ -76,7 +78,7 @@ export default function HelpSupport() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>FAQ</Text>
+        <Text style={styles.sectionTitle}>{t.profil.help.title}</Text>
         <View style={styles.faqList}>
           {faqData.map((item) => (
             <AccordionItem
@@ -92,10 +94,10 @@ export default function HelpSupport() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Besoin d'aide ?</Text>
+        <Text style={styles.sectionTitle}>{t.profil.help.description}</Text>
         <TouchableOpacity style={styles.contactBtn} onPress={contactSupport} activeOpacity={0.9}>
           <Ionicons name="mail-outline" size={20} color={theme.colors.accent.onAccent} />
-          <Text style={styles.contactText}>Contacter le support</Text>
+          <Text style={styles.contactText}>{t.profil.help.contactUs}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

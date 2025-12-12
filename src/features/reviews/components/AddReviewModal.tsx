@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import RatingInput from './RatingInput';
 import { useTheme } from '../../../shared/theme/provider';
 import type { Theme } from '../../../shared/theme/types';
+import { useTranslation } from '../../../shared/locales/provider';
 import { createReview } from '../api';
 import type { CreateReviewRequest } from '../../../data/dto/Review';
 
@@ -37,6 +38,7 @@ export default function AddReviewModal({
     onSuccess,
 }: AddReviewModalProps) {
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
     const [rating, setRating] = useState(0);
@@ -45,12 +47,12 @@ export default function AddReviewModal({
 
     const handleSubmit = async () => {
         if (rating === 0 || !rating) {
-            Alert.alert('Erreur', 'Veuillez sélectionner une note');
+            Alert.alert(t.reviews.addReview.alerts.error, t.reviews.addReview.errors.selectRating);
             return;
         }
 
         if (comment.length > 500) {
-            Alert.alert('Erreur', 'Le commentaire ne peut pas dépasser 500 caractères');
+            Alert.alert(t.reviews.addReview.alerts.error, t.reviews.addReview.errors.commentTooLong);
             return;
         }
 
@@ -65,14 +67,14 @@ export default function AddReviewModal({
             console.log('Sending review request:', request); // Debug
 
             await createReview(request);
-            Alert.alert('Succès', 'Votre avis a été publié');
+            Alert.alert(t.reviews.addReview.success.title, t.reviews.addReview.success.message);
             handleClose();
             onSuccess();
         } catch (error: any) {
             console.error('Error creating review:', error); // Debug
             // Essayer d'extraire le message d'erreur du backend
-            const message = error?.message || 'Erreur lors de la création de l\'avis';
-            Alert.alert('Erreur', message);
+            const message = error?.message || t.reviews.addReview.alerts.genericError;
+            Alert.alert(t.reviews.addReview.alerts.error, message);
         } finally {
             setLoading(false);
         }
@@ -102,18 +104,18 @@ export default function AddReviewModal({
                 />
                 <View style={styles.modal}>
                     <View style={styles.header}>
-                        <Text style={styles.title}>Donner un avis</Text>
+                        <Text style={styles.title}>{t.reviews.addReview.title}</Text>
                         <TouchableOpacity onPress={handleClose}>
                             <Ionicons name="close" size={24} color={theme.colors.text.primary} />
                         </TouchableOpacity>
                     </View>
 
                     <Text style={styles.subtitle}>
-                        Évaluez {reviewedUserName}
+                        {t.reviews.addReview.subtitle.replace('{userName}', reviewedUserName)}
                     </Text>
 
                     <View style={styles.ratingSection}>
-                        <Text style={styles.label}>Note *</Text>
+                        <Text style={styles.label}>{t.reviews.addReview.ratingLabel}</Text>
                         <RatingInput
                             value={rating}
                             onChange={setRating}
@@ -123,11 +125,11 @@ export default function AddReviewModal({
 
                     <View style={styles.commentSection}>
                         <Text style={styles.label}>
-                            Commentaire (optionnel)
+                            {t.reviews.addReview.commentLabel}
                         </Text>
                         <TextInput
                             style={styles.input}
-                            placeholder="Partagez votre expérience..."
+                            placeholder={t.reviews.addReview.commentPlaceholder}
                             placeholderTextColor={theme.colors.text.muted}
                             value={comment}
                             onChangeText={setComment}
@@ -137,7 +139,7 @@ export default function AddReviewModal({
                             textAlignVertical="top"
                         />
                         <Text style={styles.charCount}>
-                            {comment.length}/500
+                            {t.reviews.addReview.charCount.replace('{count}', comment.length.toString())}
                         </Text>
                     </View>
 
@@ -147,7 +149,7 @@ export default function AddReviewModal({
                             onPress={handleClose}
                             disabled={loading}
                         >
-                            <Text style={styles.cancelButtonText}>Annuler</Text>
+                            <Text style={styles.cancelButtonText}>{t.reviews.addReview.cancelButton}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -158,7 +160,7 @@ export default function AddReviewModal({
                             {loading ? (
                                 <ActivityIndicator color={theme.colors.accent.onAccent} />
                             ) : (
-                                <Text style={styles.submitButtonText}>Envoyer</Text>
+                                <Text style={styles.submitButtonText}>{t.reviews.addReview.submitButton}</Text>
                             )}
                         </TouchableOpacity>
                     </View>

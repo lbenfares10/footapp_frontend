@@ -67,21 +67,34 @@ export function formatTime(iso?: string | null): string {
 }
 
 /** Formate une date ISO (string) en une chaîne lisible.
- * 
+ *
  * - Si la date est celle d'aujourd'hui, renvoie seulement l'heure (ex: "14:32:10").
  * - Sinon, renvoie uniquement la date (ex: "19/10/2025").
  * - Si aucune date n’est fournie, renvoie une chaîne vide.
- * 
- * @param iso - Chaîne de date au format ISO (ex: "2025-10-19T12:30:00Z").
+ *
+ * @param dateString - Chaîne de date au format ISO (ex: "2025-10-19T12:30:00Z").
+ * @param dateTranslations - Objet contenant les traductions pour les dates.
  * @returns Une chaîne formatée représentant l’heure ou la date.
  */
-export const formatDate = (dateString: string) => {
+export const formatDate = (dateString: string, dateTranslations?: {
+  now: string;
+  justNow: string;
+  minutesAgo: string;
+  hoursAgo: string;
+  today: string;
+  yesterday: string;
+  daysAgo: string;
+  weeksAgo: string;
+  monthsAgo: string;
+  yearsAgo: string;
+  invalidDate: string;
+}) => {
   try {
     const date = new Date(dateString);
 
     // Vérifier si la date est valide
     if (isNaN(date.getTime())) {
-      return 'Date invalide';
+      return dateTranslations?.invalidDate || 'Date invalide';
     }
 
     const now = new Date();
@@ -92,26 +105,26 @@ export const formatDate = (dateString: string) => {
 
     // Si la date est dans le futur ou très récente (moins d'une minute)
     if (diffMs < 0) {
-      return "À l'instant";
+      return dateTranslations?.justNow || "À l'instant";
     }
-    if (diffMinutes < 1) return "À l'instant";
-    if (diffMinutes < 60) return `Il y a ${diffMinutes} min`;
-    if (diffHours < 24) return `Il y a ${diffHours}h`;
-    if (diffDays === 0) return "Aujourd'hui";
-    if (diffDays === 1) return 'Hier';
-    if (diffDays < 7) return `Il y a ${diffDays} jours`;
+    if (diffMinutes < 1) return dateTranslations?.justNow || "À l'instant";
+    if (diffMinutes < 60) return (dateTranslations?.minutesAgo || "Il y a {count} min").replace('{count}', diffMinutes.toString());
+    if (diffHours < 24) return (dateTranslations?.hoursAgo || "Il y a {count}h").replace('{count}', diffHours.toString());
+    if (diffDays === 0) return dateTranslations?.today || "Aujourd'hui";
+    if (diffDays === 1) return dateTranslations?.yesterday || 'Hier';
+    if (diffDays < 7) return (dateTranslations?.daysAgo || "Il y a {count} jours").replace('{count}', diffDays.toString());
     if (diffDays < 30) {
       const weeks = Math.floor(diffDays / 7);
-      return `Il y a ${weeks} semaine${weeks > 1 ? 's' : ''}`;
+      return (dateTranslations?.weeksAgo || "Il y a {count} semaine{s}").replace('{count}', weeks.toString()).replace('{s}', weeks > 1 ? 's' : '');
     }
     if (diffDays < 365) {
       const months = Math.floor(diffDays / 30);
-      return `Il y a ${months} mois`;
+      return (dateTranslations?.monthsAgo || "Il y a {count} mois").replace('{count}', months.toString());
     }
     const years = Math.floor(diffDays / 365);
-    return `Il y a ${years} an${years > 1 ? 's' : ''}`;
+    return (dateTranslations?.yearsAgo || "Il y a {count} an{s}").replace('{count}', years.toString()).replace('{s}', years > 1 ? 's' : '');
   } catch (error) {
     console.error('Error formatting date:', error);
-    return 'Date invalide';
+    return dateTranslations?.invalidDate || 'Date invalide';
   }
 };
