@@ -9,6 +9,7 @@ import {
 import { Match } from "../../../data/dto/Match";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 const { width } = Dimensions.get("window");
@@ -21,35 +22,34 @@ type Props = {
 
 export default function MyMatchCard({ item, onDetails }: Props) {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const d = new Date(item.dateHeure);
   const participants = item.participants?.length ?? 0;
   const remainingPlaces = item.nbJoueursMax - participants;
   const isFull = remainingPlaces <= 0;
+  const isPast = d < new Date();
 
   // Formatage de la date
-  const formattedDate = d.toLocaleDateString("fr-FR", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+  const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   const formattedTime = d.toLocaleTimeString("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
   });
 
+
   // Couleur du statut selon le nombre de places
   const getStatusColor = () => {
     if (isFull) return theme.colors.status.danger;
     if (remainingPlaces <= 2) return theme.colors.status.warning;
-    return theme.colors.status.success;
+    return theme.colors.accent.default;
   };
 
   const getStatusText = () => {
-    if (isFull) return "Complet";
-    if (remainingPlaces <= 2) return `${remainingPlaces} place(s) restante(s)`;
-    return `${remainingPlaces} places disponibles`;
+    if (isFull) return t.myMatches.matchCard.full;
+    if (remainingPlaces <= 2) return `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`;
+    return `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`;
   };
 
   return (
@@ -58,162 +58,134 @@ export default function MyMatchCard({ item, onDetails }: Props) {
       onPress={() => onDetails(item.id)}
       style={styles.card}
     >
-      {/* === HEADER - INFO FORMAT ET DATE === */}
+      {/* === HEADER - CLEAN DESIGN === */}
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View style={styles.formatContainer}>
-            <Ionicons
-              name="football-outline"
-              size={20}
-              color="white"
-              style={styles.formatIcon}
-            />
-            <Text style={styles.formatText}>{item.format}</Text>
-          </View>
-
-          <Text style={styles.dateText}>
-            {formattedDate} • {formattedTime}
-          </Text>
-        </View>
-
-        <View style={styles.headerRight}>
-          <View style={[styles.statusBadge, { backgroundColor: getStatusColor() }]}>
-            <Text style={styles.statusText}>{getStatusText()}</Text>
+        <View style={styles.headerBackground}>
+          <View style={styles.headerTop}>
+            <View style={styles.formatCapsule}>
+              <Text style={styles.formatCapsuleText}>{item.format}</Text>
+            </View>
+            <View style={styles.dateTimeBlock}>
+              {isPast && (
+                <View style={styles.pastBadge}>
+                  <Ionicons name="checkmark-circle" size={12} color={theme.colors.text.secondary} />
+                  <Text style={styles.pastBadgeText}>{t.myMatches.matchCard.past}</Text>
+                </View>
+              )}
+              <Ionicons name="calendar" size={14} color={theme.colors.accent.default} />
+              <Text style={[styles.dateTimeText, isPast && styles.dateTimeTextPast]}>
+                {formattedDate} - {formattedTime}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
 
       {/* === CONTENU PRINCIPAL === */}
       <View style={styles.content}>
-        {/* Terrain info */}
-        <View style={styles.terrainInfo}>
-          <View style={styles.terrainIcon}>
-            <Ionicons name="map-outline" size={16} color={theme.colors.accent.onAccent} />
+        {/* Section 1: Terrain, Prix, Ballon - GROUPED DESIGN */}
+        <View style={styles.section1}>
+          {/* Terrain - Solo Group */}
+          <View style={styles.terrainGroup}>
+            <View style={styles.terrainItem}>
+              <Ionicons name="location" size={18} color={theme.colors.accent.default} />
+              <View style={styles.terrainTextBlock}>
+                <Text style={styles.terrainLabel}>{t.myMatches.matchCard.terrain}</Text>
+                <Text style={styles.terrainValue} numberOfLines={1}>
+                  {item.terrain?.nom ?? t.myMatches.matchCard.unknownTerrain}
+                </Text>
+                <Text style={styles.terrainSubValue}>
+                  {item.terrain?.ville ?? t.myMatches.matchCard.unknownCity}
+                </Text>
+              </View>
+            </View>
           </View>
 
-          <View style={styles.terrainText}>
-            <Text style={styles.terrainName} numberOfLines={1}>
-              {item.terrain?.nom ?? "Terrain"}
-            </Text>
-            <Text style={styles.terrainLocation} numberOfLines={1}>
-              {item.terrain?.ville ?? "-"}
-            </Text>
-          </View>
-        </View>
-
-        {/* Participants */}
-        <View style={styles.participantsRow}>
-          <View style={styles.participantsInfo}>
-            <View style={styles.participantsContainer}>
-              {/* Avatar du créateur (ou premier participant) */}
-              <View style={styles.avatarContainer}>
-                <View style={[styles.avatar, styles.avatarFallback]}>
-                  <Ionicons
-                    name="person-outline"
-                    size={20}
-                    color={theme.colors.bg.surface}
-                  />
-                </View>
-                {participants > 1 && (
-                  <View style={[styles.avatar, styles.avatarSecondary]}>
-                    <Ionicons
-                      name="person-outline"
-                      size={16}
-                      color={theme.colors.bg.surface}
-                    />
-                  </View>
-                )}
-                {participants > 2 && (
-                  <Text style={styles.avatarCount}>+{participants - 2}</Text>
-                )}
+          {/* Prix, Ballon & Organisateur - Enhanced Group */}
+          <View style={styles.detailsGroup}>
+            <View style={styles.detailContainer}>
+              <View style={styles.detailContent}>
+                <Ionicons name="cash" size={14} color={theme.colors.accent.default} />
+                <Text style={styles.detailTitle}>{t.myMatches.matchCard.price}</Text>
+                <Text style={styles.detailInfo}>
+                  {item.prixParPersonne === 0 ? t.myMatches.matchCard.free : `${item.prixParPersonne}€`}
+                </Text>
               </View>
             </View>
 
-            <View style={styles.participantsText}>
-              <Text style={styles.participantsCount}>
-                {participants}/{item.nbJoueursMax}
-              </Text>
-              <Text style={styles.participantsLabel}>Participants</Text>
+            <View style={styles.detailContainer}>
+              <View style={styles.detailContent}>
+                <Ionicons
+                  name={item.hasBallon ? "football" : "football-outline"}
+                  size={14}
+                  color={theme.colors.accent.default}
+                />
+                <Text style={styles.detailTitle}>{t.myMatches.matchCard.ball}</Text>
+                <Text style={styles.detailInfo}>
+                  {item.hasBallon ? t.myMatches.matchCard.provided : t.myMatches.matchCard.required}
+                </Text>
+              </View>
             </View>
-          </View>
 
-          {/* Barre de progression */}
-          <View style={styles.progressContainer}>
-            <View style={styles.progressBar}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${(participants / item.nbJoueursMax) * 100}%`,
-                    backgroundColor: getStatusColor(),
-                  },
-                ]}
-              />
+            <View style={styles.detailContainer}>
+              <View style={styles.detailContent}>
+                <Ionicons name="person" size={14} color={theme.colors.accent.default} />
+                <Text style={styles.detailTitle}>{t.myMatches.matchCard.organizer}</Text>
+                <Text style={styles.detailInfo}>
+                  {item.createur.prenom} {item.createur.nom.charAt(0)}.
+                </Text>
+              </View>
             </View>
           </View>
         </View>
 
-        {/* Prix et Ballon */}
-        <View style={styles.detailsRow}>
-          {/* Prix */}
-          <View style={styles.detailItem}>
-            <Ionicons
-              name="pricetag-outline"
-              size={16}
-              color={theme.colors.accent.onAccent}
-            />
-            <Text style={styles.detailText}>
-              {item.prixParPersonne === 0
-                ? "Gratuit"
-                : `${item.prixParPersonne}€`}
-            </Text>
-          </View>
+        {/* Section 2: Joueurs */}
+        <View style={styles.section2}>
+          <View style={styles.participantsRow}>
+            <View style={styles.participantsInfo}>
+              <View style={styles.participantsContainer}>
+                <View style={styles.avatarsRow}>
+                  {Array.from({ length: Math.min(participants, 3) }).map((_, index) => (
+                    <View key={index} style={[styles.avatar, { marginLeft: index > 0 ? -8 : 0 }]}>
+                      <Ionicons name="person" size={14} color={theme.colors.bg.surface} />
+                    </View>
+                  ))}
+                  {participants > 3 && (
+                    <View style={styles.moreBadge}>
+                      <Text style={styles.moreText}>+{participants - 3}</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
 
-          {/* Ballon */}
-          <View style={styles.detailItem}>
-            <Ionicons
-              name={item.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
-              size={16}
-              color={item.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
-            />
-            <Text style={[
-              styles.detailText,
-              { color: item.hasBallon ? theme.colors.status.success : theme.colors.status.warning }
-            ]}>
-              {item.hasBallon ? "Ballon" : "Sans ballon"}
-            </Text>
-          </View>
-
-          {/* Description (si présente) */}
-          {item.description ? (
-            <View style={styles.detailItem}>
-              <Ionicons
-                name="chatbubble-outline"
-                size={16}
-                color={theme.colors.text.secondary}
-              />
-              <Text style={styles.detailText} numberOfLines={1}>
-                {item.description}
-              </Text>
+              <View style={styles.participantsText}>
+                <Text style={styles.participantsCount}>
+                  {participants}/{item.nbJoueursMax}
+                </Text>
+                <Text style={styles.participantsLabel}>{t.myMatches.matchCard.registeredPlayers}</Text>
+              </View>
             </View>
-          ) : null}
+
+            <View style={[styles.statusCapsule, { backgroundColor: getStatusColor() }]}>
+              <Text style={styles.statusCapsuleText}>{getStatusText()}</Text>
+            </View>
+          </View>
         </View>
       </View>
 
       {/* === FOOTER - ACTIONS === */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => onDetails(item.id)}
-        >
-          <Ionicons
-            name="chevron-forward"
-            size={20}
-            color={theme.colors.accent.onAccent}
-          />
-          <Text style={styles.actionText}>Voir les détails</Text>
-        </TouchableOpacity>
-      </View>
+      <TouchableOpacity
+        style={styles.footer}
+        onPress={() => onDetails(item.id)}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.footerText}>{t.myMatches.matchCard.moreDetails}</Text>
+        <Ionicons
+          name="eye"
+          size={18}
+          color={theme.colors.accent.onAccent}
+        />
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 }
@@ -229,11 +201,11 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     shadowColor: theme.colors.shadow.default,
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: theme.colors.border.default,
@@ -241,88 +213,182 @@ const createStyles = (theme: Theme) => StyleSheet.create({
 
   // === HEADER ===
   header: {
+    padding: 0,
+    backgroundColor: theme.colors.accent.default + "10",
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.muted,
+  },
+  headerBackground: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  headerTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: theme.colors.accent.default,
+    alignItems: "center"
   },
-  headerLeft: {
-    flex: 1,
-  },
-  formatContainer: {
+  formatCapsule: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    backgroundColor: theme.colors.accent.default,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    shadowColor: theme.colors.shadow.default,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  formatIcon: {
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: 12,
-    padding: 4,
-    marginRight: 8,
-  },
-  formatText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "700",
+  formatCapsuleText: {
+    color: theme.colors.accent.onAccent,
+    fontSize: 14,
+    fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: 1,
   },
-  dateText: {
-    color: "rgba(255,255,255,0.9)",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  headerRight: {
-    alignItems: "flex-end",
-  },
-  statusBadge: {
-    minWidth: 100,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  statusCapsule: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 20,
-    alignItems: "center",
     shadowColor: theme.colors.shadow.default,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
-  statusText: {
-    color: "white",
-    fontSize: 12,
+  statusCapsuleText: {
+    color: theme.colors.bg.surface,
+    fontSize: 11,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  dateTimeBlock: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.colors.bg.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: theme.colors.border.muted,
+    shadowColor: theme.colors.shadow.default,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  dateTimeText: {
+    fontSize: 14,
     fontWeight: "600",
+    color: theme.colors.text.primary,
+    marginLeft: 8,
+  },
+  dateTimeTextPast: {
+    color: theme.colors.text.secondary,
+    opacity: 0.7,
+  },
+  pastBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.colors.text.secondary + "15",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: theme.colors.text.secondary + "30",
+  },
+  pastBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: theme.colors.text.secondary,
+    marginLeft: 4,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
 
   // === CONTENU ===
   content: {
-    padding: 16,
+    padding: 12,
   },
-  terrainInfo: {
+  section1: {
+    marginBottom: 12,
+  },
+  section2: {
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border.muted,
+  },
+
+  // === GROUPED DESIGN ===
+  terrainGroup: {
+    marginBottom: 12,
+  },
+  terrainItem: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
-  },
-  terrainIcon: {
-    backgroundColor: theme.colors.accent.default + "20",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: theme.colors.accent.default + "08",
     borderRadius: 12,
-    padding: 8,
-    marginRight: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.accent.default + "20",
   },
-  terrainText: {
+  terrainTextBlock: {
+    marginLeft: 10,
     flex: 1,
   },
-  terrainName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: theme.colors.text.primary,
+  terrainLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: theme.colors.text.secondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
     marginBottom: 2,
   },
-  terrainLocation: {
-    fontSize: 14,
+  terrainValue: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: theme.colors.text.primary,
+    marginBottom: 1,
+  },
+  terrainSubValue: {
+    fontSize: 12,
     color: theme.colors.text.secondary,
+  },
+  detailsGroup: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  detailContainer: {
+    alignItems: "center",
+    flex: 1,
+    marginHorizontal: 2,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    backgroundColor: theme.colors.accent.default + "05",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.accent.default + "15",
+  },
+  detailContent: {
+    alignItems: "center",
+    flex: 1,
+  },
+  detailTitle: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: theme.colors.text.secondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 1,
+  },
+  detailInfo: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: theme.colors.text.primary,
   },
 
   // === PARTICIPANTS ===
@@ -330,59 +396,51 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 8,
   },
   participantsInfo: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
+    justifyContent: "center",
   },
   participantsContainer: {
     marginRight: 12,
   },
-  avatarContainer: {
-    position: "relative",
+  avatarsRow: {
     flexDirection: "row",
+    alignItems: "center",
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: theme.colors.accent.default,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "white",
+    borderColor: theme.colors.bg.surface,
   },
-  avatarSecondary: {
-    position: "absolute",
-    right: -10,
-    top: -2,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  moreBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: theme.colors.accent.secondary,
-  },
-  avatarCount: {
-    position: "absolute",
-    right: -8,
-    top: -2,
-    backgroundColor: theme.colors.accent.default,
-    color: "white",
-    fontSize: 10,
-    fontWeight: "700",
-    borderRadius: 10,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-  },
-  avatarFallback: {
-    backgroundColor: theme.colors.accent.default,       // fond coloré
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: -6,
     borderWidth: 2,
-    borderColor: "white",                   // petit contour blanc
+    borderColor: theme.colors.bg.surface,
+  },
+  moreText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: theme.colors.bg.surface,
   },
 
   participantsText: {
     flex: 1,
+    justifyContent: "center",
   },
   participantsCount: {
     fontSize: 16,
@@ -395,61 +453,61 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colors.text.secondary,
   },
 
-  // === PROGRESS BAR ===
-  progressContainer: {
-    width: 80,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#E0E0E0", // fond gris clair visible
-    overflow: "hidden",
-  },
-  progressBar: {
-    flex: 1,
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 4,
-  },
+
 
   // === DÉTAILS ===
-  detailsRow: {
+  detailsGrid: {
     flexDirection: "row",
     justifyContent: "space-around",
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border.default,
   },
   detailItem: {
     alignItems: "center",
     flex: 1,
+    paddingHorizontal: 8,
   },
-  detailText: {
-    marginTop: 4,
-    fontSize: 12,
-    fontWeight: "500",
+  iconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: theme.colors.accent.default + "15",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  detailLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: theme.colors.text.secondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 3,
+  },
+  detailValue: {
+    fontSize: 13,
+    fontWeight: "600",
     color: theme.colors.text.primary,
+    textAlign: "center",
+    marginBottom: 2,
+  },
+  detailSubValue: {
+    fontSize: 11,
+    color: theme.colors.text.secondary,
     textAlign: "center",
   },
 
   // === FOOTER ===
   footer: {
-    padding: 16,
-    backgroundColor: theme.colors.bg.surface,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border.default,
-  },
-  actionButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: theme.colors.accent.default + "10",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: theme.colors.accent.default,
   },
-  actionText: {
-    marginLeft: 8,
+  footerText: {
     fontSize: 14,
     fontWeight: "600",
-    color: theme.colors.accent.default,
+    color: theme.colors.accent.onAccent,
+    marginRight: 6,
   },
 });

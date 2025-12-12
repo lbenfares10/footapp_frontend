@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import type { FilterKind } from "../api";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
 
 export default function FilterTabs({ value, onChange }: Props) {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const Tab = ({ id, label }: { id: FilterKind; label: string }) => (
@@ -20,9 +22,9 @@ export default function FilterTabs({ value, onChange }: Props) {
   );
   return (
     <View style={styles.tabs}>
-      <Tab id="created" label="Créés" />
-      <Tab id="participating" label="Participant" />
-      <Tab id="requested" label="En attente" />
+      <Tab id="created" label={t.myMatches.filters.created} />
+      <Tab id="participating" label={t.myMatches.filters.participating} />
+      <Tab id="requested" label={t.myMatches.filters.requested} />
     </View>
   );
 }

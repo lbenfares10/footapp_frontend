@@ -19,7 +19,7 @@ export default function MyMatchesStack() {
         headerTintColor: theme.colors.accent.onAccent
       }}
     >
-      <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: "Vos matchs" }} />
+      <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: t.myMatches.title }} />
       <Stack.Screen name="MatchDetails" component={MatchDetails} options={{ title: "Détails du match" }} />
       <Stack.Screen name="UserProfile" component={UserProfileOverview} options={{ title: t.profil.userProfile.title }} />
     </Stack.Navigator>
