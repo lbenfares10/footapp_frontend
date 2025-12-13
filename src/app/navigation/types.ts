@@ -39,6 +39,7 @@ export type SearchStackParamList = {
     format?: string;     // Param pour format (ex: "5v5", optionnel)
   };
   MatchDetails: { id: number };  // Param requis pour ID du match
+  Notifications: undefined;      // Écran des notifications
 };
 
 export type MyMatchesStackParamList = {

@@ -26,7 +26,6 @@ http.interceptors.request.use(async (config) => {
     if (url.startsWith("/api/auth")) {
       return config; // on sort avant d'ajouter le header
     }
-    
     const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
     if (token) {
       config.headers = config.headers ?? {};

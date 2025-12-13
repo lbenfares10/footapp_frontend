@@ -1,4 +1,4 @@
-const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
+const USER_AGENT = "footapp-mobile/1.0";
 
 export function createBoundingBox(
   coords: { latitude: number; longitude: number },

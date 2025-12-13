@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 // Theme
 import { ThemeProvider, useTheme } from "./src/shared/theme/provider";
@@ -12,6 +13,9 @@ import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
+import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
+import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
+
 
 const AppContent = () => {
   const { theme, mode } = useTheme();
@@ -30,12 +34,18 @@ const AppContent = () => {
   }), [theme, mode]);
 
   return (
-    <View style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer theme={navigationTheme}>
-        <StatusBar translucent barStyle={mode === "dark" ? "dark-content" : "light-content"} />
-        <RootNavigator />
+        <StatusBar
+          translucent
+          barStyle={mode === "dark" ? "dark-content" : "light-content"}
+        />
+        <View style={{ flex: 1 }}>
+          <RootNavigator />
+          <InAppNotificationBanner />
+        </View>
       </NavigationContainer>
-    </View>
+    </GestureHandlerRootView>
   );
 };
 
@@ -45,10 +55,13 @@ export default function App() {
       <AuthProvider>
         <KeyboardProvider>
           <SafeAreaProvider>
-            <AppContent />
+            <NotificationProvider>
+              <AppContent />
+            </NotificationProvider>
           </SafeAreaProvider>
         </KeyboardProvider>
       </AuthProvider>
     </ThemeProvider>
   );
 }
+
