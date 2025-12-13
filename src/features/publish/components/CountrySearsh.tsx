@@ -83,7 +83,7 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
 
 const createStyles = (theme: Theme) => StyleSheet.create({
   input: {
-    backgroundColor: "#fff",
+    backgroundColor: theme.colors.bg.elevated,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
@@ -93,18 +93,18 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   suggestionsList: {
     maxHeight: 200,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: theme.colors.border.default,
     position: "absolute",
     top: 44,
     left: 0,
     right: 0,
-    backgroundColor: "#fff",
+    backgroundColor: theme.colors.bg.elevated,
     zIndex: 20,
   },
   suggestion: {
     padding: 8,
     fontSize: 16,
     borderBottomWidth: 1,
-    borderColor: "#eee",
+    borderColor: theme.colors.border.default,
   },
 });

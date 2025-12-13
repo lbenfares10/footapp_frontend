@@ -445,7 +445,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     alignItems: 'center',
   },
   counterButtonText: {
-    color: '#fff',
+    color: theme.colors.accent.onAccent,
     fontSize: 20,
     fontWeight: 'bold',
   },

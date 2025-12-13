@@ -66,3 +66,114 @@ export function formatTime(iso?: string | null): string {
   return same ? d.toLocaleTimeString() : d.toLocaleDateString();
 }
 
+/** Formate une date ISO (string) en une chaîne lisible.
+ *
+ * - Si la date est celle d'aujourd'hui, renvoie seulement l'heure (ex: "14:32:10").
+ * - Sinon, renvoie uniquement la date (ex: "19/10/2025").
+ * - Si aucune date n’est fournie, renvoie une chaîne vide.
+ *
+ * @param dateString - Chaîne de date au format ISO (ex: "2025-10-19T12:30:00Z").
+ * @param dateTranslations - Objet contenant les traductions pour les dates.
+ * @returns Une chaîne formatée représentant l’heure ou la date.
+ */
+export const formatDate = (dateString: string, dateTranslations?: {
+  now: string;
+  justNow: string;
+  minutesAgo: string;
+  hoursAgo: string;
+  today: string;
+  yesterday: string;
+  daysAgo: string;
+  weeksAgo: string;
+  monthsAgo: string;
+  yearsAgo: string;
+  invalidDate: string;
+}) => {
+  try {
+    const date = new Date(dateString);
+
+    // Vérifier si la date est valide
+    if (isNaN(date.getTime())) {
+      return dateTranslations?.invalidDate || 'Date invalide';
+    }
+
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMinutes = Math.floor(diffMs / (1000 * 60));
+
+    // Si la date est dans le futur ou très récente (moins d'une minute)
+    if (diffMs < 0) {
+      return dateTranslations?.justNow || "À l'instant";
+    }
+    if (diffMinutes < 1) return dateTranslations?.justNow || "À l'instant";
+    if (diffMinutes < 60) return (dateTranslations?.minutesAgo || "Il y a {count} min").replace('{count}', diffMinutes.toString());
+    if (diffHours < 24) return (dateTranslations?.hoursAgo || "Il y a {count}h").replace('{count}', diffHours.toString());
+    if (diffDays === 0) return dateTranslations?.today || "Aujourd'hui";
+    if (diffDays === 1) return dateTranslations?.yesterday || 'Hier';
+    if (diffDays < 7) return (dateTranslations?.daysAgo || "Il y a {count} jours").replace('{count}', diffDays.toString());
+    if (diffDays < 30) {
+      const weeks = Math.floor(diffDays / 7);
+      return (dateTranslations?.weeksAgo || "Il y a {count} semaine{s}").replace('{count}', weeks.toString()).replace('{s}', weeks > 1 ? 's' : '');
+    }
+    if (diffDays < 365) {
+      const months = Math.floor(diffDays / 30);
+      return (dateTranslations?.monthsAgo || "Il y a {count} mois").replace('{count}', months.toString());
+    }
+    const years = Math.floor(diffDays / 365);
+    return (dateTranslations?.yearsAgo || "Il y a {count} an{s}").replace('{count}', years.toString()).replace('{s}', years > 1 ? 's' : '');
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return dateTranslations?.invalidDate || 'Date invalide';
+  }
+};
+
+/**
+ * Formate une date pour l'affichage dans les messages (lastMessageText).
+ * Utilise les traductions spécifiques aux messages pour Today/Yesterday.
+ *
+ * @param dateString - Chaîne de date au format ISO
+ * @param dateTranslations - Objet contenant les traductions pour today, yesterday et format
+ * @returns Chaîne formatée avec la date et l'heure localisées
+ */
+export const formatMessageDate = (dateString: string, dateTranslations: {
+  today: string;
+  yesterday: string;
+  format: string;
+}): string => {
+  try {
+    const date = new Date(dateString);
+
+    // Vérifier si la date est valide
+    if (isNaN(date.getTime())) {
+      return 'Date invalide';
+    }
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    let datePart: string;
+    if (messageDate.getTime() === today.getTime()) {
+      datePart = dateTranslations.today;
+    } else if (messageDate.getTime() === yesterday.getTime()) {
+      datePart = dateTranslations.yesterday;
+    } else {
+      // Pour les autres dates, utiliser le format localisé
+      datePart = date.toLocaleDateString();
+    }
+
+    // Formater l'heure en format 24h
+    const timePart = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+    // Utiliser le format spécifié dans les traductions
+    return dateTranslations.format.replace('%s', datePart).replace('%s', timePart);
+  } catch (error) {
+    console.error('Error formatting message date:', error);
+    return 'Date invalide';
+  }
+};

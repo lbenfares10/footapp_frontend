@@ -139,7 +139,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
                 {loading ? (
                     // Spinner de chargement
                     <ActivityIndicator
-                        color={variant === "primary" ? "#FFFFFF" : theme.colors.accent.default}
+                        color={variant === "primary" ? theme.colors.accent.onAccent : theme.colors.accent.default}
                     />
                 ) : (
                     // Texte du bouton
@@ -191,7 +191,7 @@ const getStyles = (theme: Theme) => StyleSheet.create({
 
     // --- Texte Primary ---
     primaryText: {
-        color: "#FFFFFF",
+        color: theme.colors.accent.onAccent,
     },
 
     // --- Texte Text (Lien) ---
@@ -203,6 +203,6 @@ const getStyles = (theme: Theme) => StyleSheet.create({
 
     // --- Texte Désactivé ---
     disabledText: {
-        color: "rgba(255,255,255,0.9)", // Pour primary
+        color: theme.colors.state.disabledOverlay,
     },
 });

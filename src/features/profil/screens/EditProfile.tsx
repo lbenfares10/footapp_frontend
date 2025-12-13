@@ -10,19 +10,21 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../../shared/theme/provider';
+import { useTranslation } from '../../../shared/locales/provider';
 import { useAuth } from '../../auth/provider/AuthProvider';
 import type { Theme } from '../../../shared/theme/types';
 import { AppInput } from '../../../shared/ui/AppInput';
 import { AppButton } from '../../../shared/ui/AppButton';
 import { KeyboardLayout } from '../../../shared/ui/KeyboardLayout';
 import CountryPickerModal from '../../auth/components/CountryPickerModal';
-import { NIVEAUX, POSITIONS } from '../../../shared/constants';
 import { PAYS } from '../../geo/countries';
 import { updateUserAPI } from '../api';
+import { getAllNiveaux, getAllPositions } from '../../../shared/utils/userLabels';
 
 export default function EditProfile() {
   const navigation = useNavigation<any>();
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const { user, updateUser, signOut } = useAuth();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -31,32 +33,32 @@ export default function EditProfile() {
   const [prenom, setPrenom] = useState(user?.prenom || '');
   const [ville, setVille] = useState(user?.ville || '');
   const [pays, setPays] = useState(user?.pays || 'FR');
-  const [niveauJeu, setNiveauJeu] = useState<(typeof NIVEAUX)[number] | ''>(
-    (user?.niveauJeu as any) || ''
-  );
-  const [positionPreferee, setPositionPreferee] = useState<(typeof POSITIONS)[number] | ''>(
-    (user?.positionPreferee as any) || ''
-  );
+  const [niveauJeu, setNiveauJeu] = useState<number | null>(user?.niveauJeu || null);
+  const [positionPreferee, setPositionPreferee] = useState<number | null>(user?.positionPreferee || null);
 
   const [loading, setLoading] = useState(false);
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Obtenir les options traduites
+  const niveauxOptions = useMemo(() => getAllNiveaux(t), [t]);
+  const positionsOptions = useMemo(() => getAllPositions(t), [t]);
 
   const handleSave = async () => {
     setFieldErrors({});
 
     // Validation simple
     const errors: Record<string, string> = {};
-    if (!nom.trim()) errors.nom = 'Le nom est requis';
-    if (!prenom.trim()) errors.prenom = 'Le prénom est requis';
-    if (!ville.trim()) errors.ville = 'La ville est requise';
-    if (!pays.trim()) errors.pays = 'Le pays est requis';
-    if (!niveauJeu) errors.niveauJeu = 'Le niveau est requis';
-    if (!positionPreferee) errors.positionPreferee = 'La position est requise';
+    if (!nom.trim()) errors.nom = t.profil.editProfile.errors.lastNameRequired;
+    if (!prenom.trim()) errors.prenom = t.profil.editProfile.errors.firstNameRequired;
+    if (!ville.trim()) errors.ville = t.profil.editProfile.errors.cityRequired;
+    if (!pays.trim()) errors.pays = t.profil.editProfile.errors.countryRequired;
+    if (!niveauJeu) errors.niveauJeu = t.profil.editProfile.errors.skillLevelRequired;
+    if (!positionPreferee) errors.positionPreferee = t.profil.editProfile.errors.positionRequired;
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs obligatoires');
+      Alert.alert(t.common.error, t.profil.editProfile.errors.fillAllFields);
       return;
     }
 
@@ -75,17 +77,17 @@ export default function EditProfile() {
       const updatedUser = await updateUserAPI(user!.id, patch);
       updateUser(updatedUser);
 
-      Alert.alert('Succès', 'Profil mis à jour avec succès', [
+      Alert.alert(t.profil.editProfile.successTitle, t.profil.editProfile.successMessage, [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       console.error('Update error:', error);
       if (error?.response?.status === 403) {
-        Alert.alert('Session expirée', 'Veuillez vous reconnecter', [
+        Alert.alert(t.profil.editProfile.sessionExpired, t.profil.editProfile.sessionExpiredMessage, [
           { text: 'OK', onPress: signOut },
         ]);
       } else {
-        Alert.alert('Erreur', error?.message || 'Impossible de mettre à jour le profil');
+        Alert.alert(t.common.error, error?.message || t.profil.editProfile.errors.updateFailed);
       }
     } finally {
       setLoading(false);
@@ -106,7 +108,7 @@ export default function EditProfile() {
   if (!user) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loadingText}>Chargement...</Text>
+        <Text style={styles.loadingText}>{t.profil.editProfile.loading}</Text>
       </View>
     );
   }
@@ -115,12 +117,12 @@ export default function EditProfile() {
     <KeyboardLayout withScroll contentContainerStyle={styles.container}>
       {/* Identité */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Identité</Text>
+        <Text style={styles.sectionTitle}>{t.profil.editProfile.sectionIdentity}</Text>
         <View style={styles.row}>
           <View style={styles.col}>
             <AppInput
-              label="Nom"
-              placeholder="Votre nom"
+              label={t.profil.editProfile.lastName}
+              placeholder={t.profil.editProfile.lastNamePlaceholder}
               value={nom}
               onChangeText={setNom}
               error={fieldErrors.nom}
@@ -129,8 +131,8 @@ export default function EditProfile() {
           </View>
           <View style={styles.col}>
             <AppInput
-              label="Prénom"
-              placeholder="Votre prénom"
+              label={t.profil.editProfile.firstName}
+              placeholder={t.profil.editProfile.firstNamePlaceholder}
               value={prenom}
               onChangeText={setPrenom}
               error={fieldErrors.prenom}
@@ -142,17 +144,17 @@ export default function EditProfile() {
 
       {/* Localisation */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Localisation</Text>
+        <Text style={styles.sectionTitle}>{t.profil.editProfile.sectionLocation}</Text>
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Pays</Text>
+          <Text style={styles.label}>{t.profil.editProfile.country}</Text>
           <TouchableOpacity
             onPress={() => setCountryPickerOpen(true)}
             style={[styles.countryField, !!fieldErrors.pays && styles.countryFieldError]}
           >
             <Ionicons name="earth" size={18} color={theme.colors.text.secondary} style={{ marginRight: 8 }} />
             <Text style={styles.countryFieldText}>
-              {PAYS.find((x) => x.code === pays)?.label || 'Sélectionner un pays'}
+              {PAYS.find((x) => x.code === pays)?.label || t.profil.editProfile.selectCountry}
             </Text>
             <Ionicons name="chevron-down" size={18} color={theme.colors.text.secondary} style={{ marginLeft: 'auto' }} />
           </TouchableOpacity>
@@ -160,8 +162,8 @@ export default function EditProfile() {
         </View>
 
         <AppInput
-          label="Ville"
-          placeholder="Votre ville"
+          label={t.profil.editProfile.city}
+          placeholder={t.profil.editProfile.cityPlaceholder}
           value={ville}
           onChangeText={setVille}
           error={fieldErrors.ville}
@@ -172,20 +174,20 @@ export default function EditProfile() {
 
       {/* Profil Joueur */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Profil Joueur</Text>
+        <Text style={styles.sectionTitle}>{t.profil.editProfile.sectionPlayer}</Text>
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Niveau de jeu</Text>
+          <Text style={styles.label}>{t.profil.editProfile.skillLevel}</Text>
           <View style={styles.segmentRow}>
-            {NIVEAUX.map((n) => {
-              const isActive = niveauJeu === n;
+            {niveauxOptions.map((niveau) => {
+              const isActive = niveauJeu === niveau.id;
               return (
                 <TouchableOpacity
-                  key={n}
+                  key={niveau.id}
                   style={[styles.segment, isActive && styles.segmentActive]}
-                  onPress={() => setNiveauJeu(n)}
+                  onPress={() => setNiveauJeu(niveau.id)}
                 >
-                  <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{n}</Text>
+                  <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{niveau.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -194,17 +196,17 @@ export default function EditProfile() {
         </View>
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Position préférée</Text>
+          <Text style={styles.label}>{t.profil.editProfile.preferredPosition}</Text>
           <View style={styles.grid}>
-            {POSITIONS.map((p) => {
-              const isActive = positionPreferee === p;
+            {positionsOptions.map((position) => {
+              const isActive = positionPreferee === position.id;
               return (
                 <TouchableOpacity
-                  key={p}
+                  key={position.id}
                   style={[styles.chip, isActive && styles.chipActive]}
-                  onPress={() => setPositionPreferee(p)}
+                  onPress={() => setPositionPreferee(position.id)}
                 >
-                  <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{p}</Text>
+                  <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{position.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -216,19 +218,19 @@ export default function EditProfile() {
       {/* Email (non éditable) */}
       <View style={styles.section}>
         <AppInput
-          label="Email"
+          label={t.profil.editProfile.email}
           value={user.email}
           editable={false}
           leftIcon="mail-outline"
           containerStyle={{ opacity: 0.6 }}
         />
-        <Text style={styles.hint}>L'email ne peut pas être modifié</Text>
+        <Text style={styles.hint}>{t.profil.editProfile.emailHint}</Text>
       </View>
 
       {/* Actions */}
       <View style={styles.actions}>
         <AppButton
-          title="Sauvegarder les modifications"
+          title={t.profil.editProfile.saveButton}
           onPress={handleSave}
           loading={loading}
           style={styles.saveButton}
@@ -238,7 +240,7 @@ export default function EditProfile() {
           onPress={() => navigation.goBack()}
           disabled={loading}
         >
-          <Text style={styles.cancelText}>Annuler</Text>
+          <Text style={styles.cancelText}>{t.profil.editProfile.cancelButton}</Text>
         </TouchableOpacity>
       </View>
 

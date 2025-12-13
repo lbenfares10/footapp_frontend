@@ -18,8 +18,9 @@ import { AppInput } from "../../../shared/ui/AppInput";
 import { AppButton } from "../../../shared/ui/AppButton";
 import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 
-// Thème
+// Thème & Locale
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 /* -------------------------------------------------------------------------- */
@@ -39,6 +40,7 @@ export default function ResetPasswordScreen() {
   const navigation = useNavigation();
   const route = useRoute<RouteProp<RouteParams, "ResetPassword">>();
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const emailFromParams = useMemo(() => route.params?.email, [route.params]);
@@ -64,14 +66,14 @@ export default function ResetPasswordScreen() {
       );
 
       if (!emailFromParams) {
-        Alert.alert("Erreur", "Adresse e-mail manquante.");
+        Alert.alert(t.common.error, t.auth.resetPassword.errors.emailMissing);
         return;
       }
 
       // 2. Appel API
       await confirmPasswordReset(emailFromParams, values.token, values.password);
 
-      Alert.alert("Succès", "Mot de passe mis à jour avec succès.", [
+      Alert.alert(t.auth.resetPassword.successTitle, t.auth.resetPassword.successMessage, [
         { text: "OK", onPress: () => navigation.goBack() },
       ]);
 
@@ -83,7 +85,7 @@ export default function ResetPasswordScreen() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert("Erreur", "Veuillez corriger les erreurs du formulaire.");
+        Alert.alert(t.common.error, t.auth.resetPassword.errors.fixForm);
       } else {
         Alert.alert("Erreur", getHttpErrorMessage(err));
       }
@@ -98,17 +100,17 @@ export default function ResetPasswordScreen() {
     <KeyboardLayout withScroll contentContainerStyle={styles.container}>
 
       <View style={styles.header}>
-        <Text style={styles.title}>Réinitialisation</Text>
+        <Text style={styles.title}>{t.auth.resetPassword.title}</Text>
         <Text style={styles.subtitle}>
-          Saisis le code reçu par e-mail, puis ton nouveau mot de passe.
+          {t.auth.resetPassword.subtitle}
         </Text>
       </View>
 
       <AppCard style={styles.cardContent}>
 
         <AppInput
-          label="Code de réinitialisation"
-          placeholder="Code reçu"
+          label={t.auth.resetPassword.codeLabel}
+          placeholder={t.auth.resetPassword.codePlaceholder}
           value={token}
           onChangeText={setToken}
           error={fieldErrors.token}
@@ -117,8 +119,8 @@ export default function ResetPasswordScreen() {
         />
 
         <AppInput
-          label="Nouveau mot de passe"
-          placeholder="••••••••"
+          label={t.auth.resetPassword.newPassword}
+          placeholder={t.auth.resetPassword.newPasswordPlaceholder}
           value={password}
           onChangeText={setPassword}
           error={fieldErrors.password}
@@ -127,18 +129,18 @@ export default function ResetPasswordScreen() {
         />
 
         <AppInput
-          label="Confirmer le mot de passe"
-          placeholder="••••••••"
+          label={t.auth.resetPassword.confirmPassword}
+          placeholder={t.auth.resetPassword.confirmPasswordPlaceholder}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           error={fieldErrors.confirmPassword}
           leftIcon="lock-closed-outline"
           secureTextEntry
         />
-        <Text style={styles.hint}>8+ caractères, 1 majuscule, 1 chiffre.</Text>
+        <Text style={styles.hint}>{t.auth.resetPassword.passwordHint}</Text>
 
         <AppButton
-          title="Valider"
+          title={t.auth.resetPassword.validateButton}
           onPress={handleSubmit}
           loading={loading}
           style={styles.submitButton}

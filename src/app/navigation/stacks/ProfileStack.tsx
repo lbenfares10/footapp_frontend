@@ -1,7 +1,8 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useTheme } from "../../../shared/theme/provider";
-import ProfileScreen from "../../../features/profil/screens/ProfileScreen";
+import { useTranslation } from "../../../shared/locales/provider";
+import ProfileOverview from "../../../features/profil/screens/ProfileOverview";
 import EditProfile from "../../../features/profil/screens/EditProfile";
 import Settings from "../../../features/profil/screens/Settings";
 import HelpSupport from "../../../features/profil/screens/HelpSupport";
@@ -13,6 +14,7 @@ const Stack = createNativeStackNavigator();
 
 export default function ProfileStack() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack.Navigator
@@ -24,38 +26,38 @@ export default function ProfileStack() {
     >
       <Stack.Screen
         name="ProfileMain"
-        component={ProfileScreen}
-        options={{ title: "Profil" }}
+        component={ProfileOverview}
+        options={{ title: t.profil.profile.title }}
       />
       <Stack.Screen
         name="EditProfile"
         component={EditProfile}
-        options={{ title: "Éditer Profil" }}
+        options={{ title: t.profil.editProfile.title }}
       />
       <Stack.Screen
         name="Settings"
         component={Settings}
-        options={{ title: "Paramètres" }}
+        options={{ title: t.profil.settings.title }}
       />
       <Stack.Screen
         name="HelpSupport"
         component={HelpSupport}
-        options={{ title: "Aide & Support" }}
+        options={{ title: t.profil.help.title }}
       />
       <Stack.Screen
         name="About"
         component={About}
-        options={{ title: "À Propos" }}
+        options={{ title: t.profil.about.title }}
       />
       <Stack.Screen
         name="PrivacyPolicy"
         component={PrivacyPolicy}
-        options={{ title: "Politique de Confidentialité" }}
+        options={{ title: t.profil.privacy.title }}
       />
       <Stack.Screen
         name="TermsConditions"
         component={TermsConditions}
-        options={{ title: "Conditions Générales" }}
+        options={{ title: t.profil.terms.title }}
       />
     </Stack.Navigator>
   );

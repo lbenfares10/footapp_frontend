@@ -35,6 +35,10 @@ export type ColorRole = {
 
   separator: string;        // séparateurs entre listes / éléments
 
+  shadow: {
+    default: string;        // couleur d'ombre par défaut
+  };
+
   // Couleurs de statut (succès, erreur, info…)
   status: {
     success: string;       // vert : succès
@@ -49,9 +53,10 @@ export type ColorRole = {
 
   // États UI (pressé, focus, désactivé)
   state: {
-    pressed: string;       // overlay quand l’élément est pressé
+    pressed: string;       // overlay quand l'élément est pressé
     focused: string;       // anneau de focus (accessibilité)
     disabled: string;      // couleur des éléments désactivés
+    disabledOverlay: string; // overlay pour éléments désactivés
   };
 };
 

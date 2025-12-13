@@ -1,13 +1,17 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { MyMatchesStackParamList } from "../types";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import MyMatches from "../../../features/myMatches/screens/MyMatches";
 import MatchDetails from "../../../features/search/screens/MatchDetails";
+import UserProfileOverview from "../../../features/profil/screens/UserProfileOverview";
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<MyMatchesStackParamList>();
 
 export default function MyMatchesStack() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   return (
     <Stack.Navigator
       screenOptions={{
@@ -15,8 +19,9 @@ export default function MyMatchesStack() {
         headerTintColor: theme.colors.accent.onAccent
       }}
     >
-      <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: "Vos matchs" }} />
+      <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: t.myMatches.title }} />
       <Stack.Screen name="MatchDetails" component={MatchDetails} options={{ title: "Détails du match" }} />
+      <Stack.Screen name="UserProfile" component={UserProfileOverview} options={{ title: t.profil.userProfile.title }} />
     </Stack.Navigator>
   );
 }

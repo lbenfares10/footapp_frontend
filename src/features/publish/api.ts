@@ -1,4 +1,4 @@
-import { http } from "../../shared/lib/http";
+import { http, getHttpErrorMessage } from "../../shared/lib/http";
 import { Terrain } from "../../data/dto/Terrain";
 
 // ✅ Type mis à jour pour correspondre au body réel
@@ -24,9 +24,7 @@ export async function createMatch(
     return data;
   } catch (error: any) {
     console.error("Erreur lors de la création du match:", error);
-    throw new Error(
-      error?.response?.data?.message || "Impossible de créer le match"
-    );
+    throw new Error(getHttpErrorMessage(error, "Impossible de créer le match"));
   }
 }
 
@@ -37,9 +35,7 @@ export async function getAllTerrains(): Promise<Terrain[]> {
     return data || [];
   } catch (error: any) {
     console.error("Erreur lors du chargement des terrains:", error);
-    throw new Error(
-      error?.response?.data?.message || "Impossible de charger les terrains"
-    );
+    throw new Error(getHttpErrorMessage(error, "Impossible de charger les terrains"));
   }
 }
 
@@ -55,10 +51,7 @@ export async function getTerrainsByVille(ville: string): Promise<Terrain[]> {
     return data || [];
   } catch (error: any) {
     console.error(`Erreur lors du chargement des terrains de ${ville}:`, error);
-    throw new Error(
-      error?.response?.data?.message || 
-      `Impossible de charger les terrains de ${ville}`
-    );
+    throw new Error(getHttpErrorMessage(error, `Impossible de charger les terrains de ${ville}`));
   }
 }
 
@@ -75,9 +68,7 @@ export async function getTerrainById(id: number): Promise<Terrain> {
     return data;
   } catch (error: any) {
     console.error(`Erreur lors du chargement du terrain ${id}:`, error);
-    throw new Error(
-      error?.response?.data?.message || "Impossible de charger ce terrain"
-    );
+    throw new Error(getHttpErrorMessage(error, "Impossible de charger ce terrain"));
   }
 }
 
@@ -93,9 +84,7 @@ export async function createTerrain(
     return data;
   } catch (error: any) {
     console.error("Erreur lors de la création du terrain:", error);
-    throw new Error(
-      error?.response?.data?.message || "Impossible de créer ce terrain"
-    );
+    throw new Error(getHttpErrorMessage(error, "Impossible de créer ce terrain"));
   }
 }
 
@@ -108,8 +97,6 @@ export async function deleteTerrain(id: number): Promise<void> {
     await http.delete(`/api/terrains/${id}`);
   } catch (error: any) {
     console.error(`Erreur lors de la suppression du terrain ${id}:`, error);
-    throw new Error(
-      error?.response?.data?.message || "Impossible de supprimer ce terrain"
-    );
+    throw new Error(getHttpErrorMessage(error, "Impossible de supprimer ce terrain"));
   }
 }

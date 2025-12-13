@@ -1,6 +1,7 @@
 import { DrawerNavigationProp, DrawerScreenProps } from "@react-navigation/drawer";
 import { NavigatorScreenParams } from "@react-navigation/native";
 import { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack";
+import { User } from "../../data/dto/User";
 
 /** ----- Root ----- */
 export type RootStackParamList = {
@@ -39,11 +40,14 @@ export type SearchStackParamList = {
     format?: string;     // Param pour format (ex: "5v5", optionnel)
   };
   MatchDetails: { id: number };  // Param requis pour ID du match
+  UserProfile: { user: User };   // Param requis pour afficher le profil d'un utilisateur
   Notifications: undefined;      // Écran des notifications
 };
 
 export type MyMatchesStackParamList = {
-  MyMatchesHome: undefined
+  MyMatchesHome: undefined;
+  MatchDetails: { id: number };
+  UserProfile: { user: User };
 };
 
 export type ChatStackParamList = {

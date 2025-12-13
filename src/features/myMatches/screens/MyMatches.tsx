@@ -6,6 +6,7 @@ import MyMatchCard from "../components/MyMatchCard";
 import FilterTabs from "../components/FilterTabs";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 export default function MyMatchesHome({ navigation }: any) {
@@ -17,6 +18,7 @@ export default function MyMatchesHome({ navigation }: any) {
   const userId = user!.id;
 
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // charge la liste selon filtre
@@ -26,12 +28,12 @@ export default function MyMatchesHome({ navigation }: any) {
       const data = await fetchMyMatches(userId, filter);
       setItems(data);
     } catch (e: any) {
-      const message = e?.response?.data?.message ?? e?.message ?? "Chargement échoué";
-      Alert.alert("Erreur", message);
+      const message = e?.response?.data?.message ?? e?.message ?? t.myMatches.errors.loadingFailed;
+      Alert.alert(t.common.error, message);
     } finally {
       setLoading(false);
     }
-  }, [userId, filter]);
+  }, [userId, filter, t]);
 
   // refresh quand filter change
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function MyMatchesHome({ navigation }: any) {
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={styles.itemSep} />}
-        ListEmptyComponent={<Text style={styles.empty}>Aucun match pour ce filtre.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{t.myMatches.emptyState.noMatches}</Text>}
         ListFooterComponent={<Text style={{ height: 100 }}>.</Text>}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
@@ -69,7 +71,7 @@ export default function MyMatchesHome({ navigation }: any) {
 const createStyles = (theme: Theme) => StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.colors.bg.surface },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: theme.colors.bg.surface },
-  listContent: { padding: 12, paddingBottom: 24 },
+  listContent: { padding: 12, paddingBottom: 50 },
   itemSep: { height: 10 },
   empty: { color: theme.colors.text.secondary, textAlign: "center", marginTop: 30 },
 });

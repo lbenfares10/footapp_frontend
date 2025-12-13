@@ -11,7 +11,7 @@ const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
   process.env.EXPO_PUBLIC_API_URL ||
   "http://10.0.2.2:8081";
-  //http://192.168.1.134:8081"; // <-- votre IP locale de dev ici si besoin
+//http://192.168.1.134:8081"; // <-- votre IP locale de dev ici si besoin
 
 export const http = axios.create({
   baseURL: DEFAULT_BASE_URL,
@@ -26,6 +26,7 @@ http.interceptors.request.use(async (config) => {
     if (url.startsWith("/api/auth")) {
       return config; // on sort avant d'ajouter le header
     }
+
     const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
     if (token) {
       config.headers = config.headers ?? {};
@@ -53,6 +54,12 @@ http.interceptors.response.use(
 // 🧰 Helper pour normaliser les erreurs axios → message lisible
 export function getHttpErrorMessage(err: unknown, fallback = "Erreur réseau") {
   if (axios.isAxiosError(err)) {
+    // Si le backend renvoie un message d'erreur explicite
+    const backendMessage = (err.response?.data as any)?.message;
+    if (backendMessage && typeof backendMessage === "string") {
+      return backendMessage;
+    }
+
     const status = err.response?.status;
     if (status === 401) return "Identifiants invalides.";
     if (status === 403) return "Accès refusé.";

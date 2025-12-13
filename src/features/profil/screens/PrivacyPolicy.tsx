@@ -1,15 +1,16 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 
 export default function PrivacyPolicy() {
   const navigation = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const goBack = () => navigation.goBack();
@@ -19,64 +20,52 @@ export default function PrivacyPolicy() {
       {/* Contenu */}
       <View style={styles.body}>
         {/* 1 */}
-        <Text style={styles.sectionTitle}>1. Introduction</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section1}</Text>
         <Text style={styles.text}>
-          FootApp respecte votre vie privée. Cette Politique explique comment nous collectons, utilisons et
-          protégeons vos données personnelles lors de l'utilisation de l'application.
+          {t.profil.privacy.section1Content}
         </Text>
 
         {/* 2 */}
-        <Text style={styles.sectionTitle}>2. Données Collectées</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section2}</Text>
         <Text style={styles.text}>
-          Nous collectons :{"\n"}
-          • Données d'inscription (email, nom, ville, niveau de jeu).{"\n"}
-          • Données d'utilisation (recherches de matchs, interactions).{"\n"}
-          • Données techniques (IP, type de device) à des fins de sécurité.{"\n"}
-          Pas de données sensibles, sauf si vous les partagez volontairement.
+          {t.profil.privacy.section2Content}
         </Text>
 
         {/* 3 */}
-        <Text style={styles.sectionTitle}>3. Utilisation des Données</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section3}</Text>
         <Text style={styles.text}>
-          Les données servent à personnaliser votre expérience (matchs locaux), améliorer l'app,
-          vous notifier (nouveaux matchs) et respecter les obligations légales. Nous ne vendons pas vos données à des tiers.
+          {t.profil.privacy.section3Content}
         </Text>
 
         {/* 4 */}
-        <Text style={styles.sectionTitle}>4. Partage des Données</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section4}</Text>
         <Text style={styles.text}>
-          Partage limité avec des prestataires (hébergement, etc.) sous contrats conformes RGPD. En cas d'obligation légale,
-          certaines informations peuvent être divulguées.
+          {t.profil.privacy.section4Content}
         </Text>
 
         {/* 5 */}
-        <Text style={styles.sectionTitle}>5. Vos Droits</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section5}</Text>
         <Text style={styles.text}>
-          Conformément au RGPD : accès, rectification, suppression. Contactez-nous à{" "}
-          <Text style={styles.link} onPress={() => Linking.openURL("mailto:support@footapp.com")}>
-            support@footapp.com
-          </Text>
-          .
+          {t.profil.privacy.section5Content}
         </Text>
-        <TouchableOpacity style={styles.mailBtn} onPress={() => Linking.openURL("mailto:support@footapp.com")}>
-          <Text style={styles.mailBtnText}>Contacter le support</Text>
+        <TouchableOpacity style={styles.mailBtn} onPress={() => Alert.alert("Oups !", "Pas de support pour le moment")}>
+          <Text style={styles.mailBtnText}>{t.profil.privacy.section5Button}</Text>
         </TouchableOpacity>
 
         {/* 6 */}
-        <Text style={styles.sectionTitle}>6. Sécurité</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section6}</Text>
         <Text style={styles.text}>
-          Données transmises via HTTPS, authentification par tokens JWT. Stockage local via AsyncStorage pour des
-          informations non sensibles.
+          {t.profil.privacy.section6Content}
         </Text>
 
         {/* 7 */}
-        <Text style={styles.sectionTitle}>7. Modifications</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.section7}</Text>
         <Text style={styles.text}>
-          Cette Politique peut évoluer. Vous serez notifié dans l'app. Date : 07/10/2025.
+          {t.profil.privacy.section7Content}
         </Text>
 
         {/* Footer */}
-        <Text style={styles.footer}>Contact : support@footapp.com</Text>
+        <Text style={styles.footer}>{t.profil.privacy.footer}</Text>
       </View>
     </ScrollView>
   );
@@ -89,7 +78,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
   contentContainer: {
     padding: 24,
-    paddingBottom: 40,
+    paddingBottom: 200,
   },
   body: {
     width: "100%",

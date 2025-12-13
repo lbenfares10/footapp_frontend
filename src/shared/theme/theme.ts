@@ -43,11 +43,17 @@ export const lightTheme: Theme = {
     // Séparateur (ex: lignes de liste)
     separator: "#E6E6E6",   // gris standard
 
+    // Ombres
+    shadow: {
+      default: "#000000",   // noir pour les ombres
+    },
+
     // États interactifs
     state: {
       pressed: "rgba(0,0,0,0.08)",     // feedback lors d'un appui
       focused: "rgba(76, 184, 129, 0.25)", // halo vert autour de l'élément focus
       disabled: "#9CA3AF",             // texte / bordure désactivée
+      disabledOverlay: "rgba(255,255,255,0.6)", // overlay pour éléments désactivés
     },
 
     // États de statut (succès, info, etc.)
@@ -103,11 +109,17 @@ export const darkTheme: Theme = {
     // Séparateur
     separator: "#252A25",
 
+    // Ombres
+    shadow: {
+      default: "#000000",   // noir pour les ombres
+    },
+
     // États interactifs
     state: {
       pressed: "rgba(255,255,255,0.12)", // léger blanc pour effet press
       focused: "rgba(76, 184, 129, 0.3)",    // halo vert focus
       disabled: "#555B55",               // gris désactivé
+      disabledOverlay: "rgba(0,0,0,0.4)", // overlay pour éléments désactivés
     },
 
     // États de statut

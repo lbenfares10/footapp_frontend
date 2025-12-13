@@ -73,7 +73,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    shadowColor: "#000",
+    shadowColor: theme.colors.shadow.default,
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 1,

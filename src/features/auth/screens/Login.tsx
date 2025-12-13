@@ -9,6 +9,7 @@ import {
   TextInput,
   LayoutAnimation,
   Easing,
+  StatusBar,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
@@ -19,6 +20,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useAuth } from "../provider/AuthProvider";
 import GoogleSignInButton from "../components/GoogleSignInButton";
@@ -59,6 +61,7 @@ export default function Login() {
   const navigation = useNavigation<AuthNav>();
   const { signIn } = useAuth();
   const { theme, mode } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- Refs ---
@@ -106,9 +109,9 @@ export default function Login() {
 
   const mapError = (e: unknown): string => {
     const msg = (typeof e === "object" && e && "message" in (e as any) && (e as any).message) || String(e ?? "");
-    if (/network|timeout|timed out/i.test(msg)) return "Problème réseau. Réessayez.";
-    if (/401|invalid|credentials|password/i.test(msg)) return "Identifiants invalides.";
-    return "Une erreur est survenue. Réessayez.";
+    if (/network|timeout|timed out/i.test(msg)) return t.auth.login.errors.network;
+    if (/401|invalid|credentials|password/i.test(msg)) return t.auth.login.errors.invalidCredentials;
+    return t.auth.login.errors.generic;
   };
 
   // --- Handlers ---
@@ -138,11 +141,11 @@ export default function Login() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => { });
 
       const controller = new AbortController();
-      const t = setTimeout(() => controller.abort(), 10000);
+      const timeout = setTimeout(() => controller.abort(), 10000);
 
       await signIn(values.email.trim(), values.password, { signal: controller.signal } as any);
 
-      clearTimeout(t);
+      clearTimeout(timeout);
 
       // 3. Succès
       await SecureStore.setItemAsync(EMAIL_KEY, values.email.trim());
@@ -160,7 +163,7 @@ export default function Login() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        setError("Veuillez corriger les erreurs.");
+        setError(t.auth.login.errors.fixErrors);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
       } else {
         setError(mapError(err));
@@ -184,7 +187,7 @@ export default function Login() {
       triggerShake();
       if (e instanceof yup.ValidationError) {
         setFieldErrors((prev) => ({ ...prev, email: e.message }));
-        setError("Entrez un email valide.");
+        setError(t.auth.login.errors.validEmail);
       } else {
         setError(mapError(e));
       }
@@ -202,6 +205,7 @@ export default function Login() {
 
   return (
     <KeyboardLayout withScroll contentContainerStyle={styles.container}>
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View style={styles.headerWrapper}>
@@ -219,8 +223,8 @@ export default function Login() {
         <AppCard style={styles.cardContent}>
 
           <AppInput
-            label="Email"
-            placeholder="user@mail.com"
+            label={t.auth.login.email}
+            placeholder={t.auth.login.emailPlaceholder}
             value={email}
             onChangeText={handleEmailChange}
             error={fieldErrors.email}
@@ -235,8 +239,8 @@ export default function Login() {
 
           <AppInput
             ref={pwdRef}
-            label="Mot de passe"
-            placeholder="••••••••"
+            label={t.auth.login.password}
+            placeholder={t.auth.login.passwordPlaceholder}
             value={password}
             onChangeText={handlePasswordChange}
             error={fieldErrors.password}
@@ -248,13 +252,13 @@ export default function Login() {
 
           {error && (
             <View style={styles.bannerError}>
-              <Ionicons name="alert-circle" size={18} color="#fff" />
+              <Ionicons name="alert-circle" size={18} color={theme.colors.text.inverse} />
               <Text style={styles.bannerErrorText}>{error}</Text>
             </View>
           )}
 
           <AppButton
-            title={cooldown > 0 ? `Réessayez dans ${cooldown}s` : "Se connecter"}
+            title={cooldown > 0 ? `${t.auth.login.retryIn} ${cooldown}s` : t.auth.login.loginButton}
             onPress={handleSubmit}
             loading={loading}
             disabled={!canSubmit}
@@ -263,26 +267,26 @@ export default function Login() {
 
           <View style={styles.linksRow}>
             <TouchableOpacity onPress={handleForgotPassword}>
-              <Text style={styles.link}>Mot de passe oublié ?</Text>
+              <Text style={styles.link}>{t.auth.login.forgotPassword}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.link}>Créer un compte</Text>
+              <Text style={styles.link}>{t.auth.login.createAccount}</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>ou</Text>
+            <Text style={styles.dividerText}>{t.auth.login.or}</Text>
             <View style={styles.dividerLine} />
           </View>
 
           <GoogleSignInButton />
 
           <Text style={styles.legal}>
-            En continuant, vous acceptez nos{" "}
-            <Text style={styles.legalLink}>Conditions</Text> et notre{" "}
-            <Text style={styles.legalLink}>Politique de confidentialité</Text>.
+            {t.auth.login.legalText}{" "}
+            <Text style={styles.legalLink}>{t.auth.login.terms}</Text> {t.common.or === "ou" ? "et notre" : "and our"}{" "}
+            <Text style={styles.legalLink}>{t.auth.login.privacy}</Text>.
           </Text>
 
         </AppCard>
@@ -329,7 +333,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     marginBottom: 14,
   },
   bannerErrorText: {
-    color: "#fff",
+    color: theme.colors.text.inverse,
     flex: 1,
     fontSize: 13,
     fontWeight: "500",

@@ -5,7 +5,8 @@ export interface User {
     email: string;
     pays?: string;
     ville?: string;
-    niveauJeu?: string;
-    positionPreferee?: string;
+    niveauJeu?: number; // ID numérique (1: Débutant, 2: Intermédiaire, 3: Avancé)
+    positionPreferee?: number; // ID numérique (1: Gardien, 2: Défenseur, 3: Milieu, 4: Attaquant)
     photoUrl?: string;
-};
+    mvpCount?: number;
+}

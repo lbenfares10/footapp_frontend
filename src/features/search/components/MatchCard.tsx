@@ -209,7 +209,7 @@ export default function MatchCard({
             onPress={() => onDetails(item.id)}
             activeOpacity={0.9}
           >
-            <Ionicons name="eye-outline" size={18} color="#fff" />
+            <Ionicons name="eye-outline" size={18} color={theme.colors.accent.onAccent} />
             <Text style={styles.primaryBtnText}>Détails</Text>
           </TouchableOpacity>
 

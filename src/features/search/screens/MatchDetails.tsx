@@ -10,7 +10,13 @@ import {
   Image,
   TouchableOpacity,
   Linking,
+  Modal,
 } from "react-native";
+
+// Navigation
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { SearchStackParamList } from "../../../app/navigation/types";
 
 // Carte
 import MapView, { Marker } from "react-native-maps";
@@ -19,7 +25,7 @@ import MapView, { Marker } from "react-native-maps";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 
 // API
-import { acceptPending, getMatchById, rejectPending } from "../api";
+import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
 
 // Composants
 import PendingRequests from "../components/PendingRequests";
@@ -36,10 +42,18 @@ export default function MatchDetails({ route }: any) {
   const userId = user?.id ?? null;
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
+
+  // --- Navigation vers le profil d'un utilisateur ---
+  const handleUserPress = useCallback((participant: any) => {
+    navigation.navigate("UserProfile", { user: participant });
+  }, [navigation]);
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
+  const [showVoteModal, setShowVoteModal] = useState(false);
+  const [voting, setVoting] = useState(false);
 
   // --- charge les données du match ---
   const loadMatch = useCallback(async () => {
@@ -95,6 +109,25 @@ export default function MatchDetails({ route }: any) {
     [id, userId, loadMatch]
   );
 
+  // --- vote MVP ---
+  const handleVote = useCallback(
+    async (targetId: number) => {
+      try {
+        if (userId == null) throw new Error("Session requise");
+        setVoting(true);
+        await voteForMvp(id, userId, targetId);
+        Alert.alert("Succès", "Vote enregistré !");
+        setShowVoteModal(false);
+        await loadMatch();
+      } catch (e: any) {
+        Alert.alert("Erreur", e?.message || "Vote échoué");
+      } finally {
+        setVoting(false);
+      }
+    },
+    [id, userId, loadMatch]
+  );
+
   // --- ouvre Google Maps avec lat/lon ---
   const openInMaps = (lat: number, lon: number, label?: string) => {
     const placeLabel = encodeURIComponent(label || "Terrain");
@@ -141,6 +174,11 @@ export default function MatchDetails({ route }: any) {
   const participants: any[] = data.participants ?? [];
   const offresBallons: any[] = data.offresBallons ?? [];
 
+  const isFinished = d.getTime() < Date.now();
+  const isParticipant = participants.some((p: any) => p.id === userId);
+  const canVote = isFinished && isParticipant;
+  const voteCandidates = participants.filter((p: any) => p.id !== userId);
+
   const participantsEnrichis = participants.map((p: any) => ({
     ...p,
     hasOfferedBall: offresBallons.some((o: any) => o.id === p.id),
@@ -170,271 +208,340 @@ export default function MatchDetails({ route }: any) {
   });
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.screen}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* === HEADER SIMPLE === */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>{data.format}</Text>
-          <Text style={styles.headerSubtitle}>{formattedDate}</Text>
-          <Text style={styles.headerSubtitle}>{formattedTime}</Text>
-        </View>
-        <View style={styles.headerIcon}>
-          <Ionicons name="football-outline" size={32} color="white" />
-        </View>
-      </View>
-
-      {/* === INFOS PRINCIPALES === */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Détails du match</Text>
-
-        <View style={styles.row}>
-          <Ionicons name="people-outline" size={20} color={theme.colors.accent.default} />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Participants</Text>
-            <Text style={styles.value}>
-              {participants.length}/{data.nbJoueursMax} joueurs
-            </Text>
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={styles.screen}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* === HEADER SIMPLE === */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.headerTitle}>{data.format}</Text>
+            <Text style={styles.headerSubtitle}>{formattedDate}</Text>
+            <Text style={styles.headerSubtitle}>{formattedTime}</Text>
+          </View>
+          <View style={styles.headerIcon}>
+            <Ionicons name="football-outline" size={32} color={theme.colors.text.inverse} />
           </View>
         </View>
 
-        <View style={styles.row}>
-          <Ionicons name="map-outline" size={20} color={theme.colors.accent.default} />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Terrain</Text>
-            <Text style={styles.value}>{data.terrain?.nom ?? "-"}</Text>
-          </View>
-        </View>
+        {/* === INFOS PRINCIPALES === */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Détails du match</Text>
 
-        <View style={styles.row}>
-          <Ionicons name="location-outline" size={20} color={theme.colors.accent.default} />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Adresse</Text>
-            <Text style={styles.value}>{data.terrain?.adresse ?? "-"}</Text>
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <Ionicons name="home-outline" size={20} color={theme.colors.accent.default} />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Ville</Text>
-            <Text style={styles.value}>{data.terrain?.ville ?? "-"}</Text>
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <Ionicons name="person-outline" size={20} color={theme.colors.accent.default} />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Organisateur</Text>
-            <Text style={styles.value}>
-              {data.createur?.prenom}{" "}
-              {data.createur?.nom ?? data.createur?.email}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* === INFOS COMPLÉMENTAIRES === */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Informations</Text>
-
-        {data.description ? (
           <View style={styles.row}>
-            <Ionicons name="chatbubble-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons name="people-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Description</Text>
-              <Text style={styles.value}>{data.description}</Text>
-            </View>
-          </View>
-        ) : null}
-
-        <View style={styles.row}>
-          <Ionicons
-            name="pricetag-outline"
-            size={20}
-            color={data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default}
-          />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Tarif</Text>
-            <Text
-              style={[
-                styles.value,
-                { color: data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default },
-              ]}
-            >
-              {data.prixParPersonne === 0
-                ? "Gratuit"
-                : `${data.prixParPersonne} € par personne`}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <Ionicons
-            name={data.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
-            size={20}
-            color={data.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
-          />
-          <View style={styles.rowText}>
-            <Text style={styles.label}>Ballon</Text>
-            <Text
-              style={[
-                styles.value,
-                { color: data.hasBallon ? theme.colors.status.success : theme.colors.status.warning },
-              ]}
-            >
-              {data.hasBallon
-                ? "Ballon fourni par l’organisateur"
-                : "Ballon à apporter"}
-            </Text>
-          </View>
-        </View>
-
-        {demandes.length > 0 && (
-          <View style={styles.row}>
-            <Ionicons name="time-outline" size={20} color={theme.colors.status.warning} />
-            <View style={styles.rowText}>
-              <Text style={styles.label}>Demandes</Text>
-              <Text style={[styles.value, { color: theme.colors.status.warning }]}>
-                {demandes.length} joueur(s) en attente
+              <Text style={styles.label}>Participants</Text>
+              <Text style={styles.value}>
+                {participants.length}/{data.nbJoueursMax} joueurs
               </Text>
             </View>
           </View>
-        )}
-      </View>
 
-      {/* === PARTICIPANTS === */}
-      {participantsEnrichis.length > 0 && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            Participants ({participantsEnrichis.length})
-          </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingVertical: 8 }}
-          >
-            {participantsEnrichis.map((p: any) => (
-              <View key={p.id} style={styles.participant}>
-                <View style={styles.avatarWrapper}>
-                  {p.photoUrl ? (
-                    <Image source={{ uri: p.photoUrl }} style={styles.avatar} />
-                  ) : (
-                    <View style={[styles.avatar, styles.avatarFallback]}>
-                      <MaterialIcons
-                        name="person"
-                        size={24}
-                        color={theme.colors.bg.surface}
-                      />
-                    </View>
-                  )}
-
-                  {p.hasOfferedBall && (
-                    <View style={styles.ballBadge}>
-                      <Ionicons
-                        name="football-outline"
-                        size={14}
-                        color={theme.colors.bg.surface}
-                      />
-                    </View>
-                  )}
-                </View>
-
-                <Text style={styles.participantName} numberOfLines={1}>
-                  {p.prenom} {p.nom}
-                </Text>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-
-      {/* === DEMANDES EN ATTENTE (créateur) === */}
-      {needsApproval && demandes.length >= 0 && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            Demandes en attente ({demandes.length})
-          </Text>
-          {demandes.length === 0 ? (
-            <Text style={styles.sub}>Aucune demande.</Text>
-          ) : (
-            <PendingRequests
-              demandes={demandesEnrichies}
-              actingId={acting}
-              onAccept={accept}
-              onReject={reject}
-            />)}
-        </View>
-      )}
-
-      {/* === MINI CARTE === */}
-      {hasCoords && (
-        <View style={styles.card}>
-          {/* Lien google map */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => openInMaps(latitude, longitude, data.terrain?.nom)}
-            style={styles.navRow}
-          >
-            <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+          <View style={styles.row}>
+            <Ionicons name="map-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Navigation</Text>
-              <Text style={styles.value}>Ouvrir dans Google Maps</Text>
+              <Text style={styles.label}>Terrain</Text>
+              <Text style={styles.value}>{data.terrain?.nom ?? "-"}</Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={theme.colors.text.secondary}
-            />
-          </TouchableOpacity>
+          </View>
 
-          {/* Lien Waze */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => openInWaze(latitude, longitude)}
-            style={[styles.navRow, { marginTop: 8 }]}
-          >
-            <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+          <View style={styles.row}>
+            <Ionicons name="location-outline" size={20} color={theme.colors.accent.default} />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Navigation</Text>
-              <Text style={styles.value}>Ouvrir dans Waze</Text>
+              <Text style={styles.label}>Adresse</Text>
+              <Text style={styles.value}>{data.terrain?.adresse ?? "-"}</Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={theme.colors.text.secondary}
-            />
-          </TouchableOpacity>
+          </View>
 
-          {/* La map fait juste office d’aperçu, non interactive */}
-          <View style={styles.mapContainer}>
-            <MapView
-              style={{ flex: 1 }}
-              initialRegion={{
-                latitude,
-                longitude,
-                latitudeDelta: 0.008,
-                longitudeDelta: 0.008,
-              }}
-              scrollEnabled={false}
-              zoomEnabled={false}
-              rotateEnabled={false}
-              pitchEnabled={false}
-              pointerEvents="none"  // ← empêche tout clic/touch sur la map
-            >
-              <Marker
-                coordinate={{ latitude, longitude }}
-                title={data.terrain?.nom}
-                description={data.terrain?.adresse}
-              />
-            </MapView>
+          <View style={styles.row}>
+            <Ionicons name="home-outline" size={20} color={theme.colors.accent.default} />
+            <View style={styles.rowText}>
+              <Text style={styles.label}>Ville</Text>
+              <Text style={styles.value}>{data.terrain?.ville ?? "-"}</Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <Ionicons name="person-outline" size={20} color={theme.colors.accent.default} />
+            <View style={styles.rowText}>
+              <Text style={styles.label}>Organisateur</Text>
+              <Text style={styles.value}>
+                {data.createur?.prenom}{" "}
+                {data.createur?.nom ?? data.createur?.email}
+              </Text>
+            </View>
           </View>
         </View>
-      )}
-    </ScrollView>
+
+        {/* === INFOS COMPLÉMENTAIRES === */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Informations</Text>
+
+          {data.description ? (
+            <View style={styles.row}>
+              <Ionicons name="chatbubble-outline" size={20} color={theme.colors.accent.default} />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>Description</Text>
+                <Text style={styles.value}>{data.description}</Text>
+              </View>
+            </View>
+          ) : null}
+
+          <View style={styles.row}>
+            <Ionicons
+              name="pricetag-outline"
+              size={20}
+              color={data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default}
+            />
+            <View style={styles.rowText}>
+              <Text style={styles.label}>Tarif</Text>
+              <Text
+                style={[
+                  styles.value,
+                  { color: data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default },
+                ]}
+              >
+                {data.prixParPersonne === 0
+                  ? "Gratuit"
+                  : `${data.prixParPersonne} € par personne`}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <Ionicons
+              name={data.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
+              size={20}
+              color={data.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
+            />
+            <View style={styles.rowText}>
+              <Text style={styles.label}>Ballon</Text>
+              <Text
+                style={[
+                  styles.value,
+                  { color: data.hasBallon ? theme.colors.status.success : theme.colors.status.warning },
+                ]}
+              >
+                {data.hasBallon
+                  ? "Ballon fourni par l’organisateur"
+                  : "Ballon à apporter"}
+              </Text>
+            </View>
+          </View>
+
+          {demandes.length > 0 && (
+            <View style={styles.row}>
+              <Ionicons name="time-outline" size={20} color={theme.colors.status.warning} />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>Demandes</Text>
+                <Text style={[styles.value, { color: theme.colors.status.warning }]}>
+                  {demandes.length} joueur(s) en attente
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+
+        {/* === PARTICIPANTS === */}
+        {participantsEnrichis.length > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>
+              Participants ({participantsEnrichis.length})
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingVertical: 8 }}
+            >
+              {participantsEnrichis.map((p: any) => (
+                <TouchableOpacity
+                  key={p.id}
+                  style={styles.participant}
+                  onPress={() => handleUserPress(p)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.avatarWrapper}>
+                    {p.photoUrl ? (
+                      <Image source={{ uri: p.photoUrl }} style={styles.avatar} />
+                    ) : (
+                      <View style={[styles.avatar, styles.avatarFallback]}>
+                        <MaterialIcons
+                          name="person"
+                          size={24}
+                          color={theme.colors.bg.surface}
+                        />
+                      </View>
+                    )}
+
+                    {p.hasOfferedBall && (
+                      <View style={styles.ballBadge}>
+                        <Ionicons
+                          name="football-outline"
+                          size={14}
+                          color={theme.colors.bg.surface}
+                        />
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={styles.participantName} numberOfLines={1}>
+                    {p.prenom} {p.nom}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+
+        {/* === VOTE MVP === */}
+        {canVote && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Élire le MVP</Text>
+            <Text style={styles.sub}>
+              Le match est terminé. Qui a été le meilleur joueur ?
+            </Text>
+            <TouchableOpacity
+              style={styles.voteButton}
+              onPress={() => setShowVoteModal(true)}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="trophy-outline" size={20} color={theme.colors.accent.onAccent} />
+              <Text style={styles.voteButtonText}>Voter pour le MVP</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* === DEMANDES EN ATTENTE (créateur) === */}
+        {needsApproval && demandes.length >= 0 && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>
+              Demandes en attente ({demandes.length})
+            </Text>
+            {demandes.length === 0 ? (
+              <Text style={styles.sub}>Aucune demande.</Text>
+            ) : (
+              <PendingRequests
+                demandes={demandesEnrichies}
+                actingId={acting}
+                onAccept={accept}
+                onReject={reject}
+              />)}
+          </View>
+        )}
+
+        {/* === MINI CARTE === */}
+        {hasCoords && (
+          <View style={styles.card}>
+            {/* Lien google map */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => openInMaps(latitude, longitude, data.terrain?.nom)}
+              style={styles.navRow}
+            >
+              <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>Navigation</Text>
+                <Text style={styles.value}>Ouvrir dans Google Maps</Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={theme.colors.text.secondary}
+              />
+            </TouchableOpacity>
+
+            {/* Lien Waze */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => openInWaze(latitude, longitude)}
+              style={[styles.navRow, { marginTop: 8 }]}
+            >
+              <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>Navigation</Text>
+                <Text style={styles.value}>Ouvrir dans Waze</Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={theme.colors.text.secondary}
+              />
+            </TouchableOpacity>
+
+            {/* La map fait juste office d’aperçu, non interactive */}
+            <View style={styles.mapContainer}>
+              <MapView
+                style={{ flex: 1 }}
+                initialRegion={{
+                  latitude,
+                  longitude,
+                  latitudeDelta: 0.008,
+                  longitudeDelta: 0.008,
+                }}
+                scrollEnabled={false}
+                zoomEnabled={false}
+                rotateEnabled={false}
+                pitchEnabled={false}
+                pointerEvents="none"  // ← empêche tout clic/touch sur la map
+              >
+                <Marker
+                  coordinate={{ latitude, longitude }}
+                  title={data.terrain?.nom}
+                  description={data.terrain?.adresse}
+                />
+              </MapView>
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Modal de vote */}
+      <Modal
+        visible={showVoteModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowVoteModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Voter pour le MVP</Text>
+            <ScrollView style={{ maxHeight: 300 }}>
+              {voteCandidates.map((p: any) => (
+                <TouchableOpacity
+                  key={p.id}
+                  style={styles.candidateRow}
+                  onPress={() => handleVote(p.id)}
+                  disabled={voting}
+                >
+                  <View style={styles.avatarWrapper}>
+                    {p.photoUrl ? (
+                      <Image source={{ uri: p.photoUrl }} style={styles.avatarSmall} />
+                    ) : (
+                      <View style={[styles.avatarSmall, styles.avatarFallback]}>
+                        <MaterialIcons name="person" size={20} color={theme.colors.text.inverse} />
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.candidateName}>
+                    {p.prenom} {p.nom}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color={theme.colors.text.muted} />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowVoteModal(false)}
+            >
+              <Text style={styles.closeButtonText}>Annuler</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
@@ -482,12 +589,13 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    color: "white",
+    color: theme.colors.text.inverse,
     fontSize: 22,
     fontWeight: "700",
   },
   headerSubtitle: {
-    color: "rgba(255,255,255,0.9)",
+    color: theme.colors.text.inverse,
+    opacity: 0.9,
     marginTop: 4,
   },
   headerIcon: {
@@ -594,5 +702,74 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   navRow: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  voteButton: {
+    marginTop: 12,
+    backgroundColor: theme.colors.accent.default,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  voteButtonText: {
+    color: theme.colors.accent.onAccent,
+    fontWeight: "600",
+    marginLeft: 8,
+  },
+  modalOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    zIndex: 999,
+  },
+  modalContent: {
+    backgroundColor: theme.colors.bg.surface,
+    borderRadius: 16,
+    padding: 16,
+    width: "100%",
+    maxHeight: "80%",
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: theme.colors.text.primary,
+    marginBottom: 16,
+    textAlign: "center",
+  },
+  candidateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.muted,
+  },
+  avatarSmall: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: theme.colors.bg.surface,
+  },
+  candidateName: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: 16,
+    color: theme.colors.text.primary,
+    fontWeight: "500",
+  },
+  closeButton: {
+    marginTop: 16,
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+  closeButtonText: {
+    color: theme.colors.text.secondary,
+    fontWeight: "600",
   },
 });

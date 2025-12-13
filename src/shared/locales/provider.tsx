@@ -1,0 +1,159 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { I18nManager, Alert } from "react-native";
+import RNRestart from "react-native-restart";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { LanguageCode, CommonTranslations } from "./types";
+import { isRTLLanguage } from "./types";
+import { commonFr } from "./common.fr";
+import { commonEn } from "./common.en";
+import { commonAr } from "./common.ar";
+import { authFr } from "../../features/auth/locales/auth.fr";
+import { authEn } from "../../features/auth/locales/auth.en";
+import { authAr } from "../../features/auth/locales/auth.ar";
+import { profilFr } from "../../features/profil/locales/profil.fr";
+import { profilEn } from "../../features/profil/locales/profil.en";
+import { profilAr } from "../../features/profil/locales/profil.ar";
+import { reviewsFr } from "../../features/reviews/locales/reviews.fr";
+import { reviewsEn } from "../../features/reviews/locales/reviews.en";
+import { reviewsAr } from "../../features/reviews/locales/reviews.ar";
+import { myMatchesFr } from "../../features/myMatches/locales/myMatches.fr";
+import { myMatchesEn } from "../../features/myMatches/locales/myMatches.en";
+import { myMatchesAr } from "../../features/myMatches/locales/myMatches.ar";
+import { messagesFr } from "../../features/messages/locales/messages.fr";
+import { messagesEn } from "../../features/messages/locales/messages.en";
+import { messagesAr } from "../../features/messages/locales/messages.ar";
+import type { AuthTranslations } from "../../features/auth/locales/auth.types";
+import type { ProfilTranslations } from "../../features/profil/locales/profil.types";
+import type { ReviewsTranslations } from "../../features/reviews/locales/reviews.types";
+import type { MyMatchesTranslations } from "../../features/myMatches/locales/myMatches.types";
+import type { MessagesTranslations } from "../../features/messages/locales/messages.types";
+
+// Clé de stockage pour la langue
+const LOCALE_STORAGE_KEY = "language";
+
+// Type pour toutes les traductions de l'app
+export interface Translations extends CommonTranslations {
+    auth: AuthTranslations;
+    profil: ProfilTranslations;
+    reviews: ReviewsTranslations;
+    myMatches: MyMatchesTranslations;
+    messages: MessagesTranslations;
+}
+
+// Toutes les traductions disponibles par langue
+const translations: Record<LanguageCode, Translations> = {
+    fr: {
+        ...commonFr,
+        auth: authFr,
+        profil: profilFr,
+        reviews: reviewsFr,
+        myMatches: myMatchesFr,
+        messages: messagesFr,
+    },
+    en: {
+        ...commonEn,
+        auth: authEn,
+        profil: profilEn,
+        reviews: reviewsEn,
+        myMatches: myMatchesEn,
+        messages: messagesEn,
+    },
+    ar: {
+        ...commonAr,
+        auth: authAr,
+        profil: profilAr,
+        reviews: reviewsAr,
+        myMatches: myMatchesAr,
+        messages: messagesAr,
+    },
+};
+
+// Type du contexte
+type LocaleContextValue = {
+    language: LanguageCode;
+    setLanguage: (lang: LanguageCode) => Promise<void>;
+    t: Translations;
+    isRTL: boolean;
+};
+
+// Création du contexte
+const LocaleContext = createContext<LocaleContextValue>({} as any);
+
+/**
+ * Provider pour gérer la langue de l'application
+ */
+export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const [language, setLanguageState] = useState<LanguageCode>("fr");
+
+    // Charger la langue sauvegardée au démarrage
+    useEffect(() => {
+        AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((savedLang) => {
+            if (savedLang && (savedLang === "fr" || savedLang === "en" || savedLang === "ar")) {
+                // Forcer le RTL immédiatement si la langue sauvegardée est arabe
+                if (savedLang === "ar") {
+                    I18nManager.forceRTL(true);
+                }
+
+                setLanguageState(savedLang);
+            }
+        });
+    }, []);
+
+    // Fonction pour changer la langue
+    const setLanguage = async (lang: LanguageCode) => {
+        const previousIsRTL = isRTLLanguage(language);
+        const newIsRTL = isRTLLanguage(lang);
+
+        setLanguageState(lang);
+        await AsyncStorage.setItem(LOCALE_STORAGE_KEY, lang);
+
+        // Si changement de RTL → demander redémarrage
+        if (previousIsRTL !== newIsRTL) {
+            const currentTranslations = translations[lang]; // Utiliser les traductions de la nouvelle langue
+            Alert.alert(
+                currentTranslations.restart.title,
+                currentTranslations.restart.message,
+                [
+                    { text: currentTranslations.common.cancel, style: 'cancel' },
+                    {
+                        text: currentTranslations.common.confirm,
+                        onPress: () => RNRestart.Restart()
+                    }
+                ]
+            );
+        }
+    };
+
+    // Activation automatique du RTL selon la langue (sauf au démarrage)
+    useEffect(() => {
+        const shouldBeRTL = isRTLLanguage(language);
+        if (I18nManager.isRTL !== shouldBeRTL) {
+            I18nManager.forceRTL(shouldBeRTL);
+        }
+    }, [language]);
+
+    // Sélection des traductions selon la langue
+    const t = useMemo(() => translations[language], [language]);
+
+    // Détection du sens de lecture
+    const isRTL = useMemo(() => isRTLLanguage(language), [language]);
+
+    const value = useMemo(
+        () => ({ language, setLanguage, t, isRTL }),
+        [language, t, isRTL]
+    );
+
+    return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+};
+
+/**
+ * Hook pour accéder aux traductions dans n'importe quel composant
+ * 
+ * @example
+ * ```tsx
+ * const { t, language, setLanguage } = useTranslation();
+ * 
+ * return <Text>{t.auth.login.title}</Text>;
+ * ```
+ */
+export const useTranslation = () => useContext(LocaleContext);
