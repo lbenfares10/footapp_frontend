@@ -12,6 +12,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
+import { formatMessageDate } from "../../../shared/utils/date";
 import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
 import { messagesApi } from "../api";
@@ -43,6 +45,7 @@ export default function Inbox() {
   // ==================== HOOKS ====================
   const navigation = useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser } = useAuth();
 
@@ -141,25 +144,32 @@ export default function Inbox() {
       <FlatList
         data={matches}
         keyExtractor={(item) => item.id.toString()}
+
         renderItem={({ item }) => (
           <ConversationRow
             id={item.id.toString()}
             otherDisplayName={`${item.format} - ${item.terrain?.nom || item.terrain?.adresse || "Terrain"}`}
-            otherAvatarUrl={"https://img.icons8.com/ios/50/football2.png"}
-            lastMessageText={`Le ${new Date(item.dateHeure).toLocaleDateString()} à ${new Date(item.dateHeure).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+            participantCount={item.participants?.length || 0}
+            participants={item.participants}
+            lastMessageText={formatMessageDate(item.dateHeure, t.messages.date)}
             timeLabel=""
             onPress={() => onMatchPress(item)}
           />
         )}
+        ListFooterComponent={<View style={{ height: 150 }} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>Aucun match trouvé.</Text>
+            <Text style={styles.emptyTitle}>{t.messages.inbox.emptyTitle}</Text>
+            <Text style={styles.emptySubtitle}>
+              {t.messages.inbox.emptySubtitle}
+            </Text>
           </View>
         }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.text.primary} />
         }
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={matches.length === 0 ? styles.emptyListContent : styles.listContent}
+        showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
   );
@@ -178,14 +188,28 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     backgroundColor: theme.colors.bg.surface,
   },
   listContent: {
+    paddingTop: 20,
+  },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: "center",
     paddingBottom: 20,
   },
   emptyContainer: {
-    padding: 40,
     alignItems: "center",
+    paddingHorizontal: 40,
   },
-  emptyText: {
-    color: theme.colors.text.muted,
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+    color: theme.colors.text.primary,
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  emptySubtitle: {
     fontSize: 16,
+    color: theme.colors.text.secondary,
+    textAlign: "center",
+    lineHeight: 22,
   },
 });

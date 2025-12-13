@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Client, IFrame, IMessage } from "@stomp/stompjs";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import Bubble from "../components/Bubble";
 import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
@@ -55,6 +56,7 @@ export default function Messages() {
   const route = useRoute<MessagesRouteProp>();
   const { conversationId } = route.params || {};
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser, token } = useAuth();
   const insets = useSafeAreaInsets();
@@ -366,7 +368,7 @@ export default function Messages() {
           renderItem={({ item }) => (
             <Bubble
               text={item.content}
-              time={new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              time={new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
               mine={item.senderId === currentUser?.id}
               senderName={item.senderName}
               avatarUrl={item.senderAvatar}
@@ -382,7 +384,7 @@ export default function Messages() {
       <Animated.View style={[styles.inputContainer, animatedInputStyle]}>
         <TextInput
           style={styles.input}
-          placeholder="Votre message..."
+          placeholder={t.messages.messages.messagePlaceholder}
           placeholderTextColor={theme.colors.text.muted}
           value={inputText}
           onChangeText={setInputText}

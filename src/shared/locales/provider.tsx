@@ -19,10 +19,14 @@ import { reviewsAr } from "../../features/reviews/locales/reviews.ar";
 import { myMatchesFr } from "../../features/myMatches/locales/myMatches.fr";
 import { myMatchesEn } from "../../features/myMatches/locales/myMatches.en";
 import { myMatchesAr } from "../../features/myMatches/locales/myMatches.ar";
+import { messagesFr } from "../../features/messages/locales/messages.fr";
+import { messagesEn } from "../../features/messages/locales/messages.en";
+import { messagesAr } from "../../features/messages/locales/messages.ar";
 import type { AuthTranslations } from "../../features/auth/locales/auth.types";
 import type { ProfilTranslations } from "../../features/profil/locales/profil.types";
 import type { ReviewsTranslations } from "../../features/reviews/locales/reviews.types";
 import type { MyMatchesTranslations } from "../../features/myMatches/locales/myMatches.types";
+import type { MessagesTranslations } from "../../features/messages/locales/messages.types";
 
 // Clé de stockage pour la langue
 const LOCALE_STORAGE_KEY = "language";
@@ -33,6 +37,7 @@ export interface Translations extends CommonTranslations {
     profil: ProfilTranslations;
     reviews: ReviewsTranslations;
     myMatches: MyMatchesTranslations;
+    messages: MessagesTranslations;
 }
 
 // Toutes les traductions disponibles par langue
@@ -43,6 +48,7 @@ const translations: Record<LanguageCode, Translations> = {
         profil: profilFr,
         reviews: reviewsFr,
         myMatches: myMatchesFr,
+        messages: messagesFr,
     },
     en: {
         ...commonEn,
@@ -50,6 +56,7 @@ const translations: Record<LanguageCode, Translations> = {
         profil: profilEn,
         reviews: reviewsEn,
         myMatches: myMatchesEn,
+        messages: messagesEn,
     },
     ar: {
         ...commonAr,
@@ -57,6 +64,7 @@ const translations: Record<LanguageCode, Translations> = {
         profil: profilAr,
         reviews: reviewsAr,
         myMatches: myMatchesAr,
+        messages: messagesAr,
     },
 };
 

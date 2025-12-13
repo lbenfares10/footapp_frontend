@@ -128,3 +128,52 @@ export const formatDate = (dateString: string, dateTranslations?: {
     return dateTranslations?.invalidDate || 'Date invalide';
   }
 };
+
+/**
+ * Formate une date pour l'affichage dans les messages (lastMessageText).
+ * Utilise les traductions spécifiques aux messages pour Today/Yesterday.
+ *
+ * @param dateString - Chaîne de date au format ISO
+ * @param dateTranslations - Objet contenant les traductions pour today, yesterday et format
+ * @returns Chaîne formatée avec la date et l'heure localisées
+ */
+export const formatMessageDate = (dateString: string, dateTranslations: {
+  today: string;
+  yesterday: string;
+  format: string;
+}): string => {
+  try {
+    const date = new Date(dateString);
+
+    // Vérifier si la date est valide
+    if (isNaN(date.getTime())) {
+      return 'Date invalide';
+    }
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    let datePart: string;
+    if (messageDate.getTime() === today.getTime()) {
+      datePart = dateTranslations.today;
+    } else if (messageDate.getTime() === yesterday.getTime()) {
+      datePart = dateTranslations.yesterday;
+    } else {
+      // Pour les autres dates, utiliser le format localisé
+      datePart = date.toLocaleDateString();
+    }
+
+    // Formater l'heure en format 24h
+    const timePart = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+    // Utiliser le format spécifié dans les traductions
+    return dateTranslations.format.replace('%s', datePart).replace('%s', timePart);
+  } catch (error) {
+    console.error('Error formatting message date:', error);
+    return 'Date invalide';
+  }
+};
