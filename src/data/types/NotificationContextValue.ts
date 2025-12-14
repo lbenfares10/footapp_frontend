@@ -1,12 +1,13 @@
 // src/data/types/NotificationContextValue.ts
 import { InAppNotification } from './InAppNotification';
 
-export interface NotificationContextValue {
+export type NotificationContextValue = {
   notifications: InAppNotification[];
   unreadCount: number;
-  loading: boolean; // ➕ AJOUTE ÇA
-  showNotification: (notification: InAppNotification) => void;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
-  loadFromBackend?: () => Promise<void>; // ➕ optionnel pour pull-to-refresh
-}
+  loading: boolean;
+  showNotification: () => void; // plus besoin de param ici
+  markAsRead: (id: string) => Promise<void> | void;
+  markAllAsRead: () => Promise<void> | void;
+  loadFromBackend: () => Promise<void> | void;
+  openedAt: number;
+};

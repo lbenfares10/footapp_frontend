@@ -28,7 +28,7 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
     },
     ref
   ) => {
-    const snapPoints = useMemo(() => ["65%"], []);
+    const snapPoints = useMemo(() => ["70%"], []);
     const styles = useMemo(() => createStyles(theme), [theme]);
 
     const handleApply = useCallback(() => {

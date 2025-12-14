@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNotifications } from "../services/NotificationProvider";
@@ -7,13 +7,16 @@ import type { Theme } from "../../../shared/theme/types";
 import { useTheme } from "../../../shared/theme/provider";
 
 export const InAppNotificationBanner: React.FC = () => {
-  const { notifications, markAsRead } = useNotifications();
+  const { notifications, markAsRead, openedAt } = useNotifications();
   const { theme } = useTheme();
   const navigation = useNavigation<any>();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const current = notifications.find((n) => !n.read);
+  // 🔥 seulement non lues ET plus récentes que l’ouverture
+  const current = notifications.find(
+    (n) => !n.read && n.createdAt > openedAt
+  );
 
   useEffect(() => {
     if (!current) return;
@@ -21,6 +24,7 @@ export const InAppNotificationBanner: React.FC = () => {
     }, 10_000);
     return () => clearTimeout(timer);
   }, [current, markAsRead]);
+
 
   if (!current) return null;
 
@@ -43,10 +47,17 @@ export const InAppNotificationBanner: React.FC = () => {
       : "#1565C0";
 
   const handlePress = () => {
-    markAsRead(current.id);
+    // 👉 clic sur le bandeau : NAVIGATION SEULEMENT
     if (current.target) {
       navigation.navigate(current.target.screen, current.target.params);
     }
+    markAsRead(current.id);
+
+  };
+
+  const handleClose = () => {
+    // 👉 clic sur la croix : mark as read (front + backend)
+    markAsRead(current.id);
   };
 
   return (
@@ -69,15 +80,11 @@ export const InAppNotificationBanner: React.FC = () => {
       </View>
 
       <TouchableOpacity
-        onPress={() => markAsRead(current.id)}
+        onPress={handleClose}
         style={styles.closeButton}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
-        <Ionicons
-          name="close-outline"
-          size={18}
-          color="#FFFFFF"
-        />
+        <Ionicons name="close-outline" size={18} color="#FFFFFF" />
       </TouchableOpacity>
     </TouchableOpacity>
   );

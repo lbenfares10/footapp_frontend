@@ -16,6 +16,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
 import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
+import usePushNotifications from "./src/features/notifications/hooks/usePushNotifications";
 
 
 const AppContent = () => {
@@ -34,6 +35,8 @@ const AppContent = () => {
     fonts: DefaultTheme.fonts,
   }), [theme, mode]);
 
+  const pushToken = usePushNotifications(); 
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer theme={navigationTheme}>
@@ -51,6 +54,7 @@ const AppContent = () => {
 };
 
 export default function App() {
+
   return (
     <ThemeProvider>
       <LocaleProvider>

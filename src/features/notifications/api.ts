@@ -3,11 +3,11 @@ import { http } from "../../shared/lib/http";
 
 export const notificationService = {
   getNotifications: async (userId: number): Promise<NotificationDto[]> => {
-    console.log("Fetching notifications for userId:", userId);
+    //console.log("Fetching notifications for userId:", userId);
     const response = await http.get('/api/notifications', {
       params: { userId }
     });
-    console.log("Fetched notifications:", response.data);
+    //console.log("Fetched notifications:", response.data);
     return response.data;
   },
 

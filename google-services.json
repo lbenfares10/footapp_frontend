@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92490297278",
+    "project_id": "footapp-2d848",
+    "storage_bucket": "footapp-2d848.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92490297278:android:933c699f83dc947bcc93ef",
+        "android_client_info": {
+          "package_name": "com.chyyy777.footapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkyI4OaTaoUTUQ_t5FEE9i2pa0sT1Fa0c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
