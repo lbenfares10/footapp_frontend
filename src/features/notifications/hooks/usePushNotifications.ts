@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { useEffect, useRef } from 'react';
+import { Alert } from 'react-native';
 
 export default function usePushNotifications() {
   const expoPushToken = useRef<string>("");
@@ -40,6 +41,7 @@ export default function usePushNotifications() {
       const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
       console.log('🔍 Token data reçu:', tokenData);
       const token = tokenData.data;
+      Alert.alert('Expo Push Token', token);
       console.log('✅ Expo Push Token généré:', token);
       return token;
     } catch (error) {
