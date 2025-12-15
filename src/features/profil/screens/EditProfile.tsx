@@ -20,11 +20,13 @@ import CountryPickerModal from '../../auth/components/CountryPickerModal';
 import { PAYS } from '../../geo/countries';
 import { updateUserAPI } from '../api';
 import { getAllNiveaux, getAllPositions } from '../../../shared/utils/userLabels';
+import { useToast } from '../../../shared/toast/ToastProvider';
 
 export default function EditProfile() {
   const navigation = useNavigation<any>();
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const { user, updateUser, signOut } = useAuth();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -58,7 +60,7 @@ export default function EditProfile() {
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      Alert.alert(t.common.error, t.profil.editProfile.errors.fillAllFields);
+      toast.error(t.profil.editProfile.errors.fillAllFields);
       return;
     }
 
@@ -87,7 +89,7 @@ export default function EditProfile() {
           { text: 'OK', onPress: signOut },
         ]);
       } else {
-        Alert.alert(t.common.error, error?.message || t.profil.editProfile.errors.updateFailed);
+        toast.error(error?.message || t.profil.editProfile.errors.updateFailed);
       }
     } finally {
       setLoading(false);

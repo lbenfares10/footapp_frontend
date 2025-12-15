@@ -16,6 +16,8 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
 import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
+import { ToastProvider } from "./src/shared/toast/ToastProvider";
+import { ToastContainer } from "./src/shared/toast/ToastContainer";
 
 
 const AppContent = () => {
@@ -44,6 +46,7 @@ const AppContent = () => {
         <View style={{ flex: 1 }}>
           <RootNavigator />
           <InAppNotificationBanner />
+          <ToastContainer />
         </View>
       </NavigationContainer>
     </GestureHandlerRootView>
@@ -58,9 +61,11 @@ export default function App() {
           <KeyboardProvider>
             <SafeAreaProvider>
               <NotificationProvider>
-              <AppContent />
+                <ToastProvider>
+                  <AppContent />
+                </ToastProvider>
               </NotificationProvider>
-          </SafeAreaProvider>
+            </SafeAreaProvider>
           </KeyboardProvider>
         </AuthProvider>
       </LocaleProvider>

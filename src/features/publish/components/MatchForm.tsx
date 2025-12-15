@@ -32,6 +32,7 @@ import { formatDateTimeForDisplay } from "../../../shared/utils/date";
 
 // UI
 import { AppCard } from "../../../shared/ui/AppCard";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                               Types                                       */
@@ -176,6 +177,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
@@ -333,43 +335,43 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
     // Validation de la ville
     if (!ville || !ville.trim()) {
-      alert("Renseignez la ville !");
+      toast.error(t.publish.form.validation.cityRequired);
       return;
     }
 
     // Validation de l'adresse
     if (!adresse || !adresse.trim()) {
-      alert("Renseignez l'adresse !");
+      toast.error(t.publish.form.validation.addressRequired);
       return;
     }
 
     // Validation du format
     if (!format || !format.trim()) {
-      alert("Renseignez le format ! ");
+      toast.error(t.publish.form.validation.formatRequired);
       return;
     }
 
     // Validation du nombre de joueurs
     if (!nbJoueursMax) {
-      alert("Renseignez le nombre de joueurs max !");
+      toast.error(t.publish.form.validation.playersRequired);
       return;
     }
 
     // Validation du nom du terrain
     if (!nomTerrain || !nomTerrain.trim()) {
-      alert("Renseignez le nom du terrain.");
+      toast.error(t.publish.form.validation.terrainNameRequired);
       return;
     }
 
     // Validation du prix si match payant
     if (isPaid && !pricePerPerson.trim()) {
-      alert("Veuillez entrer le prix par personne.");
+      toast.error(t.publish.form.validation.priceRequired);
       return;
     }
 
     // Validation de l'équipement
     if (!hasBall && !needsBallFromPlayers) {
-      alert("Veuillez indiquer si vous avez un ballon ou si vous le demandez aux participants.");
+      toast.error(t.publish.form.validation.ballRequired);
       return;
     }
 
@@ -410,13 +412,13 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       });
 
       // Succès : notification utilisateur
-      alert("Match créé avec succès");
+      toast.success(t.publish.form.success.matchCreated);
       onSuccess(); // Callback de succès (fermeture modal, reset, etc.)
 
     } catch (e: any) {
       // Gestion d'erreur : log et notification utilisateur
       console.error("Erreur:", e);
-      alert("Erreur : " + (e.message || "Création échouée"));
+      toast.error(t.publish.form.errors.generic + (e.message || "Création échouée"));
     } finally {
       // Toujours désactiver le chargement, même en cas d'erreur
       setLoading(false);

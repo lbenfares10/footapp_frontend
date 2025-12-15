@@ -6,9 +6,10 @@ import {
 } from "@react-native-google-signin/google-signin";
 
 import { useState } from "react";
-import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../provider/AuthProvider";
 import { useTranslation } from "../../../shared/locales/provider";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 // ✅ Config Google (garde identique, ne pas changer)
 GoogleSignin.configure({
@@ -23,6 +24,7 @@ GoogleSignin.configure({
 export default function GoogleSignInButton() {
   const { signInWithGoogle } = useAuth();
   const { t } = useTranslation();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
 
   // ✅ seule fonction utile : connexion Google
@@ -48,19 +50,19 @@ export default function GoogleSignInButton() {
       if (isErrorWithCode(error)) {
         switch (error.code) {
           case statusCodes.SIGN_IN_CANCELLED:
-            Alert.alert("Cancelled", "User cancelled the login.");
+            toast.error("User cancelled the login.");
             break;
           case statusCodes.IN_PROGRESS:
-            Alert.alert("In Progress", "Sign in is already in progress.");
+            toast.warning("Sign in is already in progress.");
             break;
           case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
-            Alert.alert("Error", "Play Services not available or outdated.");
+            toast.error("Play Services not available or outdated.");
             break;
           default:
-            Alert.alert("Error", "An unknown error occurred.");
+            toast.error("An unknown error occurred.");
         }
       } else {
-        Alert.alert("Error", "Something went wrong. Please try again.");
+        toast.error("Something went wrong. Please try again.");
       }
     } finally {
       setLoading(false);

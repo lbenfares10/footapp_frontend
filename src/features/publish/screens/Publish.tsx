@@ -3,7 +3,6 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View,
   StyleSheet,
-  Alert,
   StatusBar,
   Dimensions,
 } from "react-native";
@@ -25,6 +24,7 @@ import PublishModal from "../components/PublishModal";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useTranslation } from "../../../shared/locales/provider";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -89,6 +89,7 @@ export default function Publish() {
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
@@ -104,10 +105,7 @@ export default function Publish() {
       // Demande la permission d'accès à la localisation
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          t.publish.map.alerts.locationDenied.title,
-          t.publish.map.alerts.locationDenied.message
-        );
+        toast.error(t.publish.map.alerts.locationDenied.title);
         return;
       }
 

@@ -3,8 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  Alert
+  TouchableOpacity
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as yup from "yup";
@@ -29,6 +28,7 @@ import CountryPickerModal from "../components/CountryPickerModal";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -49,6 +49,7 @@ export default function CompleteProfile() {
   const { user, updateUser } = useAuth();
   const { theme, mode } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- États ---
@@ -102,9 +103,7 @@ export default function CompleteProfile() {
       // 3. Mise à jour du contexte
       updateUser(updatedUser, true); // true = profil complété
 
-      Alert.alert(t.auth.completeProfile.successTitle, t.auth.completeProfile.successMessage, [
-        { text: "OK" },
-      ]);
+      toast.success(t.auth.completeProfile.successMessage);
 
     } catch (err: any) {
       if (err instanceof yup.ValidationError) {
@@ -114,9 +113,9 @@ export default function CompleteProfile() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert(t.common.error, t.auth.completeProfile.errors.fixForm);
+        toast.error(t.auth.completeProfile.errors.fixForm);
       } else {
-        Alert.alert(t.common.error, err?.message ?? t.auth.completeProfile.errors.updateFailed);
+        toast.error(err?.message ?? t.auth.completeProfile.errors.updateFailed);
       }
     } finally {
       setLoading(false);

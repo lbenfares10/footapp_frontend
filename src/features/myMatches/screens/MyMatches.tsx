@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 export default function MyMatchesHome({ navigation }: any) {
   const [items, setItems] = useState<Match[]>([]);
@@ -19,6 +20,7 @@ export default function MyMatchesHome({ navigation }: any) {
 
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // charge la liste selon filtre
@@ -29,7 +31,7 @@ export default function MyMatchesHome({ navigation }: any) {
       setItems(data);
     } catch (e: any) {
       const message = e?.response?.data?.message ?? e?.message ?? t.myMatches.errors.loadingFailed;
-      Alert.alert(t.common.error, message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

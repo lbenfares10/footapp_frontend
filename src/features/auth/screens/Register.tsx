@@ -29,6 +29,7 @@ import CountryPickerModal from "../components/CountryPickerModal";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -47,6 +48,7 @@ export default function Register() {
   const navigation = useNavigation<AuthNav>();
   const { theme, mode } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- États ---
@@ -104,9 +106,9 @@ export default function Register() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert(t.common.error, t.auth.register.errors.fixForm);
+        toast.error(t.auth.register.errors.fixForm);
       } else {
-        Alert.alert(t.auth.register.errors.registrationFailed, err?.message ?? t.auth.register.errors.unknownError);
+        toast.error(t.auth.register.errors.registrationFailed, err?.message ?? t.auth.register.errors.unknownError);
       }
     } finally {
       setLoading(false);

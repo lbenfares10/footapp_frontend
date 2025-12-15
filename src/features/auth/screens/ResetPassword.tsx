@@ -22,6 +22,7 @@ import { KeyboardLayout } from "../../../shared/ui/KeyboardLayout";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -41,6 +42,7 @@ export default function ResetPasswordScreen() {
   const route = useRoute<RouteProp<RouteParams, "ResetPassword">>();
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const emailFromParams = useMemo(() => route.params?.email, [route.params]);
@@ -66,7 +68,7 @@ export default function ResetPasswordScreen() {
       );
 
       if (!emailFromParams) {
-        Alert.alert(t.common.error, t.auth.resetPassword.errors.emailMissing);
+        toast.error(t.auth.resetPassword.errors.emailMissing);
         return;
       }
 
@@ -85,9 +87,9 @@ export default function ResetPasswordScreen() {
           if (path) nextErrors[path] = e.message;
         });
         setFieldErrors(nextErrors);
-        Alert.alert(t.common.error, t.auth.resetPassword.errors.fixForm);
+        toast.error(t.auth.resetPassword.errors.fixForm);
       } else {
-        Alert.alert("Erreur", getHttpErrorMessage(err));
+        toast.error(getHttpErrorMessage(err));
       }
     } finally {
       setLoading(false);

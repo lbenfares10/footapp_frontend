@@ -5,6 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 // Sous-composant pour une entrée de FAQ (meilleure lisibilité)
 const AccordionItem = memo(function AccordionItem({
@@ -52,6 +53,7 @@ const AccordionItem = memo(function AccordionItem({
 export default function HelpSupport() {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [expanded, setExpanded] = useState<number | null>(null);
 
@@ -69,7 +71,7 @@ export default function HelpSupport() {
       "Support",
       t.profil.help.description,
       [
-        { text: t.common.open, onPress: () => Alert.alert("Oups !", "Pas de support pour le moment") },
+        { text: t.common.open, onPress: () => toast.error("Oups : Pas de support pour le moment") },
         { text: "OK" },
       ]
     );

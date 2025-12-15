@@ -5,10 +5,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 export default function About() {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const openExternal = async (url: string) => {
@@ -17,7 +19,7 @@ export default function About() {
       if (!ok) throw new Error("URL non supportée");
       await Linking.openURL(url);
     } catch (e: any) {
-      Alert.alert(t.profil.about.errorTitle, e?.message ?? t.profil.about.errorMessage);
+      toast.error(e?.message ?? t.profil.about.errorMessage);
     }
   };
 

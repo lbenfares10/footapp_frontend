@@ -5,7 +5,6 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  Alert,
   ScrollView,
   Image,
   TouchableOpacity,
@@ -34,6 +33,7 @@ import PendingRequests from "../components/PendingRequests";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 export default function MatchDetails({ route }: any) {
   const id = route?.params?.id as number;
@@ -41,6 +41,7 @@ export default function MatchDetails({ route }: any) {
   const { user } = useAuth(); // 👈 utilisateur courant
   const userId = user?.id ?? null;
   const { theme } = useTheme();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
 
@@ -61,7 +62,7 @@ export default function MatchDetails({ route }: any) {
       const res = await getMatchById(id);
       setData(res);
     } catch (e: any) {
-      Alert.alert("Erreur", e?.message ?? "Chargement échoué");
+      toast.error(e?.message ?? "Chargement échoué");
     } finally {
       setLoading(false);
     }
@@ -85,7 +86,7 @@ export default function MatchDetails({ route }: any) {
         await acceptPending(id, pendingUserId, userId);
         await loadMatch();
       } catch (e: any) {
-        Alert.alert("Erreur", e?.response?.data || e?.message || "Action échouée");
+        toast.error(e?.response?.data || e?.message || "Action échouée");
       } finally {
         setActing(null);
       }
@@ -101,7 +102,7 @@ export default function MatchDetails({ route }: any) {
         await rejectPending(id, pendingUserId, userId);
         await loadMatch();
       } catch (e: any) {
-        Alert.alert("Erreur", e?.response?.data || e?.message || "Action échouée");
+        toast.error(e?.response?.data || e?.message || "Action échouée");
       } finally {
         setActing(null);
       }
@@ -116,11 +117,11 @@ export default function MatchDetails({ route }: any) {
         if (userId == null) throw new Error("Session requise");
         setVoting(true);
         await voteForMvp(id, userId, targetId);
-        Alert.alert("Succès", "Vote enregistré !");
+        toast.success("Vote enregistré !");
         setShowVoteModal(false);
         await loadMatch();
       } catch (e: any) {
-        Alert.alert("Erreur", e?.message || "Vote échoué");
+        toast.error(e?.message || "Vote échoué");
       } finally {
         setVoting(false);
       }
@@ -133,14 +134,14 @@ export default function MatchDetails({ route }: any) {
     const placeLabel = encodeURIComponent(label || "Terrain");
     const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}&query_place_id=${placeLabel}`;
     Linking.openURL(url).catch(() =>
-      Alert.alert("Erreur", "Impossible d’ouvrir la carte.")
+      toast.error("Impossible d’ouvrir la carte.")
     );
   };
 
   const openInWaze = (lat: number, lon: number) => {
     const url = `https://waze.com/ul?ll=${lat},${lon}&navigate=yes`;
     Linking.openURL(url).catch(() =>
-      Alert.alert("Erreur", "Impossible d’ouvrir Waze.")
+      toast.error("Impossible d’ouvrir Waze.")
     );
   };
 

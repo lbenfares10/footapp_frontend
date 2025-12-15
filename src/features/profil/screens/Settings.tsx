@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { View, Text, Switch, StyleSheet, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, Switch, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { getBool, setSetting, SETTINGS_KEYS } from "../services/settings";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 export default function Settings() {
   const nav = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme, mode, setMode } = useTheme();
   const { t, language, setLanguage } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [notifications, setNotifications] = useState<boolean>(false);
@@ -25,7 +27,7 @@ export default function Settings() {
         setNotifications(notifs);
       } catch (e) {
         console.error(e);
-        Alert.alert(t.common.error, t.profil.settings.errors.loadFailed);
+        toast.error(t.profil.settings.errors.loadFailed);
       }
     })();
   }, [t]);
@@ -35,7 +37,7 @@ export default function Settings() {
     try {
       await setSetting(SETTINGS_KEYS.notifications, val);
     } catch {
-      Alert.alert(t.common.error, t.profil.settings.errors.saveFailed);
+      toast.error(t.profil.settings.errors.saveFailed);
     }
   };
 
@@ -48,7 +50,7 @@ export default function Settings() {
     try {
       await setLanguage(newLangCode);
     } catch {
-      Alert.alert(t.common.error, t.profil.settings.errors.saveFailed);
+      toast.error(t.profil.settings.errors.saveFailed);
     }
   };
 

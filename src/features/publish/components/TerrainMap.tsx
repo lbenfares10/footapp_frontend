@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState, useMemo } from "react";
-import { View, TouchableOpacity, Text, StyleSheet, Alert, Platform, Keyboard, ActivityIndicator, Dimensions } from "react-native";
+import { View, TouchableOpacity, Text, StyleSheet, Platform, Keyboard, ActivityIndicator, Dimensions } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import Animated, { useAnimatedStyle, SharedValue, withTiming, withSpring, FadeInUp, FadeOutUp } from "react-native-reanimated";
 import Icon from "react-native-vector-icons/Feather";
@@ -13,6 +13,7 @@ import { getTerrainsByVille } from "../api";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -58,6 +59,7 @@ export default function TerrainMap({
   const mapRef = useRef<MapView>(null);
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // Fonction pour afficher un message temporaire avec animation
@@ -103,10 +105,7 @@ export default function TerrainMap({
 
   const centerOnUser = () => {
     if (!userLocation) {
-      Alert.alert(
-        t.publish.map.alerts.locationUnavailable.title,
-        t.publish.map.alerts.locationUnavailable.message
-      );
+      toast.error(t.publish.map.alerts.locationUnavailable.title);
       return;
     }
     mapRef.current?.animateToRegion({
@@ -119,10 +118,7 @@ export default function TerrainMap({
 
   const searchByCityAndCountry = async () => {
     if (!searchCity.trim() || !countryCode) {
-      Alert.alert(
-        t.publish.map.alerts.countryCityRequired.title,
-        t.publish.map.alerts.countryCityRequired.message
-      );
+      toast.error(t.publish.map.alerts.countryCityRequired.title);
       return;
     }
     Keyboard.dismiss();
@@ -132,10 +128,7 @@ export default function TerrainMap({
       const resp = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "fr" } });
       const data = await resp.json();
       if (data.length === 0) {
-        Alert.alert(
-          t.publish.map.alerts.cityNotFound.title,
-          t.publish.map.alerts.cityNotFound.message
-        );
+        toast.error(t.publish.map.alerts.cityNotFound.message);
         setLoading(false);
         return;
       }
@@ -147,10 +140,7 @@ export default function TerrainMap({
       await loadTerrainsAroundLocation(newLocation, searchCity);
       setVille(result.display_name.split(",")[0]);
     } catch {
-      Alert.alert(
-        t.publish.map.alerts.searchFailed.title,
-        t.publish.map.alerts.searchFailed.message
-      );
+      toast.error(t.publish.map.alerts.searchFailed.message);
     }
     setLoading(false);
   };

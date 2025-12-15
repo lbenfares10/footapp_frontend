@@ -6,7 +6,6 @@ import {
     Modal,
     TextInput,
     TouchableOpacity,
-    Alert,
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
@@ -18,6 +17,7 @@ import type { Theme } from '../../../shared/theme/types';
 import { useTranslation } from '../../../shared/locales/provider';
 import { createReview } from '../api';
 import type { CreateReviewRequest } from '../../../data/dto/Review';
+import { useToast } from '../../../shared/toast/ToastProvider';
 
 interface AddReviewModalProps {
     visible: boolean;
@@ -39,6 +39,7 @@ export default function AddReviewModal({
 }: AddReviewModalProps) {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const toast = useToast();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
     const [rating, setRating] = useState(0);
@@ -47,12 +48,12 @@ export default function AddReviewModal({
 
     const handleSubmit = async () => {
         if (rating === 0 || !rating) {
-            Alert.alert(t.reviews.addReview.alerts.error, t.reviews.addReview.errors.selectRating);
+            toast.error(t.reviews.addReview.errors.selectRating);
             return;
         }
 
         if (comment.length > 500) {
-            Alert.alert(t.reviews.addReview.alerts.error, t.reviews.addReview.errors.commentTooLong);
+            toast.error(t.reviews.addReview.errors.commentTooLong);
             return;
         }
 
@@ -67,14 +68,14 @@ export default function AddReviewModal({
             console.log('Sending review request:', request); // Debug
 
             await createReview(request);
-            Alert.alert(t.reviews.addReview.success.title, t.reviews.addReview.success.message);
+            toast.success(t.reviews.addReview.success.message);
             handleClose();
             onSuccess();
         } catch (error: any) {
             console.error('Error creating review:', error); // Debug
             // Essayer d'extraire le message d'erreur du backend
             const message = error?.message || t.reviews.addReview.alerts.genericError;
-            Alert.alert(t.reviews.addReview.alerts.error, message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }
