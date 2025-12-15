@@ -104,7 +104,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
 
   heroTitle: {
-    color: theme.colors.text.primary,
+    color: theme.colors.text.inverse,
     fontSize: 26,
     fontWeight: "800",
     paddingHorizontal: 20,

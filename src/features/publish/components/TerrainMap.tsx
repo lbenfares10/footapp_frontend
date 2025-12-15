@@ -52,10 +52,16 @@ export default function TerrainMap({
   const [isTyping, setIsTyping] = useState(false);
   const [customPin, setCustomPin] = useState<Coord | null>(null);
   const [mapCenter, setMapCenter] = useState<Coord | null>(userLocation);
+  const [tempMessage, setTempMessage] = useState<string>("");
 
   const mapRef = useRef<MapView>(null);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+
+  // Fonction pour afficher un message temporaire avec animation
+  const showTempMessage = useCallback((message: string) => {
+    setTempMessage(message);
+  }, []);
 
   // --- LOGIQUE METIER ---
 
@@ -86,8 +92,11 @@ export default function TerrainMap({
 
   const searchHere = async () => {
     if (!mapCenter) return;
+    showTempMessage("Recherche de terrains...");
     Keyboard.dismiss();
-    await loadTerrainsAroundLocation(mapCenter);
+    await loadTerrainsAroundLocation(mapCenter).finally(() => {
+      setTimeout(() => setTempMessage(""), 500);
+    });
   };
 
   const centerOnUser = () => {
@@ -226,6 +235,17 @@ export default function TerrainMap({
           </Animated.View>
         )}
 
+        {/* Banner de message temporaire */}
+        {tempMessage && (
+          <Animated.View
+            entering={FadeInUp.springify()}
+            exiting={FadeOutUp}
+            style={[styles.instructionBanner, searchZoneAnimatedStyle]}
+          >
+            <Text style={styles.instructionText}>{tempMessage}</Text>
+          </Animated.View>
+        )}
+
         {/* Top Search Bar */}
         <Animated.View style={[styles.searchZone, searchZoneAnimatedStyle]}>
           <View style={{ flexDirection: 'row' }}>
@@ -277,7 +297,7 @@ export default function TerrainMap({
             {
               loading ?
                 <ActivityIndicator color={theme.colors.accent.onAccent} size="small" /> :
-                <Icon name="crosshair" size={20} color={theme.colors.accent.onAccent} />
+                <Icon name="target" size={20} color={theme.colors.accent.onAccent} />
             }
           </TouchableOpacity>
 
@@ -295,7 +315,10 @@ export default function TerrainMap({
               styles.fabButton,
               addMode && styles.fabButtonActive
             ]}
-            onPress={() => onToggleAddMode(!addMode)}
+            onPress={() => {
+              const newAddMode = !addMode;
+              onToggleAddMode(newAddMode);
+            }}
           >
             <Icon
               name={addMode ? "check" : "plus"}

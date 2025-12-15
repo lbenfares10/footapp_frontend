@@ -1,63 +1,140 @@
+// React
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   Alert,
-  Dimensions,
   StatusBar,
+  Dimensions,
 } from "react-native";
-import * as Location from "expo-location";
-import { GestureHandlerRootView, GestureDetector, Gesture } from "react-native-gesture-handler";
-import Animated, {
-  useAnimatedStyle,
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { Terrain } from "../../../data/dto/Terrain";  // ✅ Import du type
+import * as Location from "expo-location";
+
+// DTO
+import { Terrain } from "../../../data/dto/Terrain";
+
+// Components
 import TerrainMap from "../components/TerrainMap";
-import MatchForm from "../components/MatchForm";
+import PublishModal from "../components/PublishModal";
+
+// Theme
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
+/* -------------------------------------------------------------------------- */
+/*                               Constantes                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Dimensions de l'écran pour les calculs de positionnement du modal
+ */
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+/**
+ * Points d'accrochage pour le modal (en pourcentage de la hauteur d'écran)
+ * Utilisés pour déterminer les positions d'arrêt lors du glissement
+ */
 const SNAP_POINTS = {
-  MIN: SCREEN_HEIGHT * 0.2,
-  DEFAULT: SCREEN_HEIGHT * 0.4,
-  MAX: SCREEN_HEIGHT * 0.95,
-};
+  MIN: SCREEN_HEIGHT * 0.2,      // Position minimale (modal presque fermé)
+  DEFAULT: SCREEN_HEIGHT * 0.4,  // Position par défaut d'ouverture
+  MAX: SCREEN_HEIGHT * 0.95,     // Position maximale (modal complètement ouvert)
+} as const;
+
+/* -------------------------------------------------------------------------- */
+/*                            Composant Principal                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Publish - Écran principal de publication de matchs
+ *
+ * Cet écran orchestre le processus de création d'un match en combinant :
+ * - Une carte interactive (TerrainMap) pour la sélection du lieu
+ * - Un modal animé (PublishModal) contenant le formulaire détaillé
+ *
+ * Fonctionnalités principales :
+ * - Géolocalisation automatique de l'utilisateur
+ * - Sélection de terrain sur carte
+ * - Modal glissable avec formulaire de création de match
+ * - Suivi de progression en temps réel
+ * - Animations fluides entre les écrans
+ *
+ * @returns Le composant Publish rendu
+ */
 
 export default function Publish() {
+  /* ---------------------------------------------------------------------- */
+  /*                           État local                                   */
+  /* ---------------------------------------------------------------------- */
+
+  // Localisation actuelle de l'utilisateur pour centrer la carte
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  // Mode d'ajout de terrain (affichage des contrôles sur la carte)
   const [addMode, setAddMode] = useState(false);
 
-  // ✅ Utilise directement Terrain au lieu de TerrainData
+  // État de progression du formulaire dans le modal
+  const [progress, setProgress] = useState({ completed: 0, total: 8 });
+
+  // Données du terrain sélectionné sur la carte
   const [terrainData, setTerrainData] = useState<Omit<Terrain, 'id'> | null>(null);
 
+  // Valeur animée pour la position verticale du modal (gestion des gestes)
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
-  const startY = useSharedValue(0);
 
+  // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
+  /* ---------------------------------------------------------------------- */
+  /*                           Effets                                       */
+  /* ---------------------------------------------------------------------- */
+
+  /**
+   * Effet d'initialisation : demande la permission de géolocalisation
+   * et récupère la position actuelle de l'utilisateur au montage du composant
+   */
   useEffect(() => {
     (async () => {
+      // Demande la permission d'accès à la localisation
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permission refusée", "Active la localisation pour utiliser cette fonctionnalité.");
+        Alert.alert(
+          "Permission refusée",
+          "Active la localisation pour utiliser cette fonctionnalité."
+        );
         return;
       }
+
+      // Récupère la position GPS actuelle
       const loc = await Location.getCurrentPositionAsync({});
-      const curr = { latitude: loc.coords.latitude, longitude: loc.coords.longitude };
+      const curr = {
+        latitude: loc.coords.latitude,
+        longitude: loc.coords.longitude
+      };
       setUserLocation(curr);
     })();
-  }, []);
+  }, []); // [] = exécution une seule fois au montage
 
+  /* ---------------------------------------------------------------------- */
+  /*                           Callbacks                                   */
+  /* ---------------------------------------------------------------------- */
+
+  /**
+   * Gestionnaire de sélection de marqueur sur la carte
+   * Transforme les données brutes de la carte en objet Terrain structuré
+   *
+   * @param terrain - Données brutes du terrain (optionnel)
+   * @param details - Détails supplémentaires du terrain (nom, adresse, etc.)
+   * @param coords - Coordonnées GPS du point sélectionné
+   */
   const onSelectMarker = useCallback(
     async (terrain: any, details?: any, coords?: { latitude: number; longitude: number }) => {
       if (coords && details) {
-        // ✅ Crée un objet Terrain sans l'id
+        // Construction de l'objet Terrain avec les données récupérées
         setTerrainData({
           nom: details?.nom || "",
           ville: details?.ville || "",
@@ -66,90 +143,70 @@ export default function Publish() {
           longitude: coords.longitude,
         });
       }
+      // Désactivation du mode ajout après sélection
       setAddMode(false);
     },
-    []
+    [] // Pas de dépendances = fonction stable
   );
 
+  /**
+   * Fonction de réinitialisation complète du formulaire
+   * Remet tous les états à zéro et replace le modal en position par défaut
+   */
   const resetForm = () => {
-    setTerrainData(null);
-    setAddMode(false);
+    setTerrainData(null);  // Suppression des données de terrain
+    setAddMode(false);     // Désactivation du mode ajout
+    // Animation du modal vers la position par défaut avec ressort
     translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
   };
 
-  // ✅ Fonction pour auto-expand à MAX quand l'utilisateur tape
+  /**
+   * Fonction d'expansion automatique du modal
+   * Appelée quand l'utilisateur commence à saisir du texte dans le formulaire
+   * Agrandit le modal pour maximiser l'espace disponible
+   */
   const expandToMax = () => {
     translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.MAX, {
-      damping: 20,
-      stiffness: 90,
+      damping: 20,   // Amortissement du ressort (douceur)
+      stiffness: 90, // Rigidité du ressort (vitesse)
     });
   };
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
-      startY.value = translateY.value;
-    })
-    .onUpdate((event) => {
-      const newY = startY.value + event.translationY;
-      if (newY >= SCREEN_HEIGHT - SNAP_POINTS.MAX && newY <= SCREEN_HEIGHT - SNAP_POINTS.MIN) {
-        translateY.value = newY;
-      }
-    })
-    .onEnd((event) => {
-      const velocityY = event.velocityY;
-      const currentY = translateY.value;
-
-      let snapTo = SNAP_POINTS.DEFAULT;
-
-      const distToMin = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MIN));
-      const distToDefault = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.DEFAULT));
-      const distToMax = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MAX));
-
-      if (Math.abs(velocityY) > 500) {
-        if (velocityY > 0) {
-          snapTo = SNAP_POINTS.MIN;
-        } else {
-          snapTo = SNAP_POINTS.MAX;
-        }
-      } else {
-        if (distToMin <= distToDefault && distToMin <= distToMax) {
-          snapTo = SNAP_POINTS.MIN;
-        } else if (distToMax <= distToDefault && distToMax <= distToMin) {
-          snapTo = SNAP_POINTS.MAX;
-        } else {
-          snapTo = SNAP_POINTS.DEFAULT;
-        }
-      }
-
-      translateY.value = withSpring(SCREEN_HEIGHT - snapTo, {
-        damping: 20,
-        stiffness: 90,
-      });
-    });
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  // ✅ Crée une valeur par défaut si terrainData est null
-  const defaultTerrain: Omit<Terrain, 'id'> = {
-    nom: "",
-    ville: "",
-    adresse: "",
-    latitude: undefined,
-    longitude: undefined,
-  };
+  /* ---------------------------------------------------------------------- */
+  /*                           Rendu JSX                                   */
+  /* ---------------------------------------------------------------------- */
 
   return (
+    // Conteneur racine pour les gestes (nécessaire pour react-native-gesture-handler)
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Configuration de la barre d'état (status bar) */}
       <StatusBar barStyle="dark-content" />
+
+      {/* Conteneur principal de l'écran */}
       <View style={styles.root}>
-        {/* Faut ajouter dans le fichier android/app/src/main/AndroidManifest.xml et rebuild : 
-            <meta-data
-              android:name="com.google.android.geo.API_KEY"
-              android:value="AIzaSyAcw9TobqTBsUlIuEq5JSl_SD1WNjtfKo8"/>  
+        {/* ------------------------------------------------------------------ */}
+        {/*                         REMARQUE TECHNIQUE                        */}
+        {/* ------------------------------------------------------------------ */}
+        {/*
+          Pour utiliser Google Maps sur Android, ajouter cette clé API
+          dans android/app/src/main/AndroidManifest.xml :
+
+          <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="VOTRE_CLE_API_GOOGLE_MAPS"/>
         */}
 
+        {/* ------------------------------------------------------------------ */}
+        {/*                        Composant Carte                            */}
+        {/* ------------------------------------------------------------------ */}
+        {/*
+          TerrainMap - Carte interactive pour la sélection du terrain
+          Props :
+          - userLocation : Position GPS pour centrer la carte
+          - onSelectTerrain : Callback appelé lors de la sélection d'un lieu
+          - addMode : Active/désactive les contrôles d'ajout sur la carte
+          - translateY : Valeur animée pour synchroniser avec le modal
+        */}
         <TerrainMap
           userLocation={userLocation}
           onSelectTerrain={onSelectMarker}
@@ -158,74 +215,47 @@ export default function Publish() {
           translateY={translateY}
         />
 
-        <Animated.View style={[styles.bottomSheet, animatedStyle]}>
-          <GestureDetector gesture={panGesture}>
-            <Animated.View>
-              <View style={styles.dragHandle}>
-                <View style={styles.dragIndicator} />
-              </View>
-
-              <View style={styles.titleArea}>
-                <Text style={styles.title}>Publier un match</Text>
-              </View>
-            </Animated.View>
-          </GestureDetector>
-
-          {/* ✅ Passe terrainData avec la valeur par défaut */}
-          <MatchForm
-            terrainData={terrainData || defaultTerrain}
-            onSuccess={resetForm}
-            onFormFocus={expandToMax}
-          />
-        </Animated.View>
+        {/* ------------------------------------------------------------------ */}
+        {/*                        Composant Modal                            */}
+        {/* ------------------------------------------------------------------ */}
+        {/*
+          PublishModal - Modal animé contenant le formulaire de création
+          Props :
+          - translateY : Valeur animée pour les gestes de glissement
+          - onFormFocus : Callback pour agrandir le modal lors de la saisie
+          - onSuccess : Callback appelé après soumission réussie du formulaire
+          - terrainData : Données du terrain sélectionné (optionnel)
+          - progress : État de progression du formulaire
+          - onProgressUpdate : Callback pour mettre à jour la progression
+        */}
+        <PublishModal
+          translateY={translateY}
+          onFormFocus={expandToMax}
+          onSuccess={resetForm}
+          terrainData={terrainData}
+          progress={progress}
+          onProgressUpdate={setProgress}
+        />
       </View>
     </GestureHandlerRootView>
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/*                               Styles                                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Fonction de création des styles avec thème dynamique
+ * Définit l'apparence visuelle de l'écran Publish
+ *
+ * @param theme - Objet thème contenant les couleurs et valeurs
+ * @returns Styles créés avec StyleSheet.create()
+ */
 const createStyles = (theme: Theme) => StyleSheet.create({
+  /* Conteneur racine de l'écran Publish */
   root: {
-    flex: 1,
-    backgroundColor: theme.colors.bg.surface
-  },
-  bottomSheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: SCREEN_HEIGHT,
-    backgroundColor: theme.colors.bg.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    shadowColor: theme.colors.shadow.default,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  dragHandle: {
-    width: '100%',
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    backgroundColor: 'transparent',
-  },
-  dragIndicator: {
-    width: 40,
-    height: 5,
-    backgroundColor: theme.colors.border.default,
-    borderRadius: 3,
-  },
-  titleArea: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: 'transparent',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: theme.colors.text.primary,
+    flex: 1,                          // Occupe tout l'espace disponible
+    backgroundColor: theme.colors.bg.surface, // Couleur de fond principale
   },
 });

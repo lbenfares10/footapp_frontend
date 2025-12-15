@@ -158,7 +158,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
 
   // Textes clairs (lisibles sur fond sombre de l'image)
   label: {
-    color: theme.colors.text.primary,
+    color: theme.colors.text.inverse,
     opacity: 0.9,
     marginBottom: 6,
     fontWeight: "700",
@@ -173,7 +173,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     borderColor: "rgba(255,255,255,0.35)",
   },
   inputText: {
-    color: theme.colors.text.primary,
+    color: theme.colors.text.inverse,
     fontWeight: "600",
   },
 
@@ -191,7 +191,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     backgroundColor: theme.colors.accent.default,
     borderColor: theme.colors.accent.default,
   },
-  chipText: { color: theme.colors.text.primary, fontWeight: "800" },
+  chipText: { color: theme.colors.text.inverse, fontWeight: "800" },
   chipTextActive: { color: theme.colors.bg.surface },
 
   cta: {

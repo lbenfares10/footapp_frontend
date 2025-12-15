@@ -177,3 +177,19 @@ export const formatMessageDate = (dateString: string, dateTranslations: {
     return 'Date invalide';
   }
 };
+
+/**
+ * Formate une date et une heure pour l'affichage : 14/12/2025 22:58
+ *
+ * @param date - Date à formater
+ * @returns Chaîne formatée avec la date et l'heure localisées
+ */
+export function formatDateTimeForDisplay(date: Date): string {
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${day}/${month}/${year} - ${hours}:${minutes}`;
+}
