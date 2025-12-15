@@ -1,0 +1,96 @@
+// publish.types.ts - Types pour les traductions de la feature publish
+
+export interface PublishTranslations {
+    modal: {
+        title: string;
+    };
+    form: {
+        sections: {
+            terrain: string;
+            dateTime: string;
+            format: string;
+            players: string;
+            pricing: string;
+            equipment: string;
+            details: string;
+            preferences: string;
+        };
+        labels: {
+            city: string;
+            terrainName: string;
+            address: string;
+            free: string;
+            haveBall: string;
+            askPlayers: string;
+            autoAccept: string;
+            participate: string;
+        };
+        placeholders: {
+            city: string;
+            terrainName: string;
+            address: string;
+            pricePerPerson: string;
+            details: string;
+            players: string;
+            country: string;
+        };
+        buttons: {
+            publish: string;
+        };
+        validation: {
+            cityRequired: string;
+            addressRequired: string;
+            formatRequired: string;
+            playersRequired: string;
+            priceRequired: string;
+            ballRequired: string;
+            terrainNameRequired: string;
+        };
+        success: {
+            matchCreated: string;
+        };
+        errors: {
+            generic: string;
+        };
+        formats: {
+            "5v5": string;
+            "6v6": string;
+            "7v7": string;
+            "11v11": string;
+        };
+    };
+    map: {
+        instructions: {
+            touchToPlace: string;
+            searching: string;
+        };
+        alerts: {
+            locationDenied: {
+                title: string;
+                message: string;
+            };
+            locationUnavailable: {
+                title: string;
+                message: string;
+            };
+            countryCityRequired: {
+                title: string;
+                message: string;
+            };
+            cityNotFound: {
+                title: string;
+                message: string;
+            };
+            searchFailed: {
+                title: string;
+                message: string;
+            };
+        };
+    };
+    screen: {
+        permissionDenied: {
+            title: string;
+            message: string;
+        };
+    };
+}

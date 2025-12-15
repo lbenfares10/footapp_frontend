@@ -1,0 +1,97 @@
+// publish.en.ts - English translations for the publish feature
+import type { PublishTranslations } from "./publish.types";
+
+export const publishEn: PublishTranslations = {
+    modal: {
+        title: "Publish a Match",
+    },
+    form: {
+        sections: {
+            terrain: "Field",
+            dateTime: "When?",
+            format: "Format",
+            players: "Players",
+            pricing: "Pricing",
+            equipment: "Equipment",
+            details: "Details",
+            preferences: "Preferences",
+        },
+        labels: {
+            city: "City",
+            terrainName: "Field Name",
+            address: "Address",
+            free: "Free",
+            haveBall: "I have balls",
+            askPlayers: "Ask participants",
+            autoAccept: "Auto-accept",
+            participate: "I participate",
+        },
+        placeholders: {
+            city: "Enter the city",
+            country: "Enter the country",
+            terrainName: "Enter the field name",
+            address: "Enter the full address",
+            pricePerPerson: "Price per person (€)",
+            details: "Add other useful info for participants (landmarks, parking, changing rooms, etc.)",
+            players: "Number of players",
+        },
+        buttons: {
+            publish: "Publish",
+        },
+        validation: {
+            cityRequired: "Please enter the city!",
+            addressRequired: "Please enter the address!",
+            formatRequired: "Please enter the format!",
+            playersRequired: "Please enter the maximum number of players!",
+            priceRequired: "Please enter the price per person.",
+            ballRequired: "Please indicate if you have a ball or if you ask participants for it.",
+            terrainNameRequired: "Please enter the field name.",
+        },
+        success: {
+            matchCreated: "Match created successfully",
+        },
+        errors: {
+            generic: "Error: ",
+        },
+        formats: {
+            "5v5": "5v5",
+            "6v6": "6v6",
+            "7v7": "7v7",
+            "11v11": "11v11",
+        },
+    },
+    map: {
+        instructions: {
+            touchToPlace: "Touch the map to place the field",
+            searching: "Searching for fields...",
+        },
+        alerts: {
+            locationDenied: {
+                title: "Permission denied",
+                message: "Enable location to use this feature.",
+            },
+            locationUnavailable: {
+                title: "Info",
+                message: "Location unavailable",
+            },
+            countryCityRequired: {
+                title: "Error",
+                message: "Country and city required",
+            },
+            cityNotFound: {
+                title: "Error",
+                message: "City not found",
+            },
+            searchFailed: {
+                title: "Error",
+                message: "Search failed",
+            },
+        },
+    },
+    screen: {
+        permissionDenied: {
+            title: "Permission denied",
+            message: "Enable location to use this feature.",
+        },
+    },
+};

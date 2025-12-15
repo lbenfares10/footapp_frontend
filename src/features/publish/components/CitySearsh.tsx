@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { View, TextInput, FlatList, TouchableOpacity, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useTranslation } from "../../../shared/locales/provider";
 
 type Props = {
   countryCode: string;
@@ -18,6 +19,7 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
   const username = "footapp";
 
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
           if (searchCity) setShowSuggestions(true);  // ✅ Réouvre si déjà du texte
         }}
         onBlur={onBlur}
-        placeholder="Ville"
+        placeholder={t.publish.form.placeholders.city}
         placeholderTextColor={theme.colors.text.secondary}
         editable={countryCode.length > 0}
       />

@@ -22,11 +22,15 @@ import { myMatchesAr } from "../../features/myMatches/locales/myMatches.ar";
 import { messagesFr } from "../../features/messages/locales/messages.fr";
 import { messagesEn } from "../../features/messages/locales/messages.en";
 import { messagesAr } from "../../features/messages/locales/messages.ar";
+import { publishFr } from "../../features/publish/locales/publish.fr";
+import { publishEn } from "../../features/publish/locales/publish.en";
+import { publishAr } from "../../features/publish/locales/publish.ar";
 import type { AuthTranslations } from "../../features/auth/locales/auth.types";
 import type { ProfilTranslations } from "../../features/profil/locales/profil.types";
 import type { ReviewsTranslations } from "../../features/reviews/locales/reviews.types";
 import type { MyMatchesTranslations } from "../../features/myMatches/locales/myMatches.types";
 import type { MessagesTranslations } from "../../features/messages/locales/messages.types";
+import type { PublishTranslations } from "../../features/publish/locales/publish.types";
 
 // Clé de stockage pour la langue
 const LOCALE_STORAGE_KEY = "language";
@@ -38,6 +42,7 @@ export interface Translations extends CommonTranslations {
     reviews: ReviewsTranslations;
     myMatches: MyMatchesTranslations;
     messages: MessagesTranslations;
+    publish: PublishTranslations;
 }
 
 // Toutes les traductions disponibles par langue
@@ -49,6 +54,7 @@ const translations: Record<LanguageCode, Translations> = {
         reviews: reviewsFr,
         myMatches: myMatchesFr,
         messages: messagesFr,
+        publish: publishFr,
     },
     en: {
         ...commonEn,
@@ -57,6 +63,7 @@ const translations: Record<LanguageCode, Translations> = {
         reviews: reviewsEn,
         myMatches: myMatchesEn,
         messages: messagesEn,
+        publish: publishEn,
     },
     ar: {
         ...commonAr,
@@ -65,6 +72,7 @@ const translations: Record<LanguageCode, Translations> = {
         reviews: reviewsAr,
         myMatches: myMatchesAr,
         messages: messagesAr,
+        publish: publishAr,
     },
 };
 

@@ -3,6 +3,7 @@ import { View, TextInput, FlatList, TouchableOpacity, Text, StyleSheet } from "r
 import { countriesList } from "../../../shared/utils/pays";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useTranslation } from "../../../shared/locales/provider";
 
 type Country = { code: string; name: string };
 
@@ -18,6 +19,7 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
   const [suggestedCountries, setSuggestedCountries] = useState<Country[]>([]);
 
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
         onChangeText={onChangeCountry}
         onFocus={onFocus}           // Appel callback
         onBlur={onBlur}             // Appel callback
-        placeholder="Pays"
+        placeholder={t.publish.form.placeholders.country}
         placeholderTextColor={theme.colors.text.secondary}
         autoCapitalize="characters"
       />

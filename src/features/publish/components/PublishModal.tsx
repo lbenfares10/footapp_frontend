@@ -22,6 +22,7 @@ import MatchForm from "./MatchForm";
 
 // Theme
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 /* -------------------------------------------------------------------------- */
@@ -99,6 +100,7 @@ export default function PublishModal({
 
     // Récupération du thème pour les styles dynamiques
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
     /* ---------------------------------------------------------------------- */
@@ -210,7 +212,7 @@ export default function PublishModal({
                         <View style={styles.headerTop}>
                             <View style={styles.titleContainer}>
                                 <Ionicons name="football" size={24} color={theme.colors.accent.default} />
-                                <Text style={styles.title}>Publier un match</Text>
+                                <Text style={styles.title}>{t.publish.modal.title}</Text>
                             </View>
                             <View style={styles.progressContainer}>
                                 <Text style={styles.progressText}>

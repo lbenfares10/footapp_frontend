@@ -11,6 +11,7 @@ import CountrySearch from "../components/CountrySearsh";
 import CitySearch from "../components/CitySearsh";
 import { getTerrainsByVille } from "../api";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
@@ -56,6 +57,7 @@ export default function TerrainMap({
 
   const mapRef = useRef<MapView>(null);
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // Fonction pour afficher un message temporaire avec animation
@@ -92,7 +94,7 @@ export default function TerrainMap({
 
   const searchHere = async () => {
     if (!mapCenter) return;
-    showTempMessage("Recherche de terrains...");
+    showTempMessage(t.publish.map.instructions.searching);
     Keyboard.dismiss();
     await loadTerrainsAroundLocation(mapCenter).finally(() => {
       setTimeout(() => setTempMessage(""), 500);
@@ -101,7 +103,10 @@ export default function TerrainMap({
 
   const centerOnUser = () => {
     if (!userLocation) {
-      Alert.alert("Info", "Position introuvable");
+      Alert.alert(
+        t.publish.map.alerts.locationUnavailable.title,
+        t.publish.map.alerts.locationUnavailable.message
+      );
       return;
     }
     mapRef.current?.animateToRegion({
@@ -114,7 +119,10 @@ export default function TerrainMap({
 
   const searchByCityAndCountry = async () => {
     if (!searchCity.trim() || !countryCode) {
-      Alert.alert("Erreur", "Pays et ville requis");
+      Alert.alert(
+        t.publish.map.alerts.countryCityRequired.title,
+        t.publish.map.alerts.countryCityRequired.message
+      );
       return;
     }
     Keyboard.dismiss();
@@ -124,7 +132,10 @@ export default function TerrainMap({
       const resp = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "fr" } });
       const data = await resp.json();
       if (data.length === 0) {
-        Alert.alert("Erreur", "Ville introuvable");
+        Alert.alert(
+          t.publish.map.alerts.cityNotFound.title,
+          t.publish.map.alerts.cityNotFound.message
+        );
         setLoading(false);
         return;
       }
@@ -136,7 +147,10 @@ export default function TerrainMap({
       await loadTerrainsAroundLocation(newLocation, searchCity);
       setVille(result.display_name.split(",")[0]);
     } catch {
-      Alert.alert("Erreur", "Recherche échouée");
+      Alert.alert(
+        t.publish.map.alerts.searchFailed.title,
+        t.publish.map.alerts.searchFailed.message
+      );
     }
     setLoading(false);
   };
@@ -231,7 +245,7 @@ export default function TerrainMap({
             exiting={FadeOutUp}
             style={[styles.instructionBanner, searchZoneAnimatedStyle]}
           >
-            <Text style={styles.instructionText}>Touchez la carte pour placer le terrain</Text>
+            <Text style={styles.instructionText}>{t.publish.map.instructions.touchToPlace}</Text>
           </Animated.View>
         )}
 

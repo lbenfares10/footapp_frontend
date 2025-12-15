@@ -24,6 +24,7 @@ import { Terrain } from "../../../data/dto/Terrain";
 // Provider
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 // Utils
@@ -174,6 +175,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
@@ -446,14 +448,14 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 1 : Informations Terrain                */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="location" text="Terrain" />
+          <CardHeader icon="location" text={t.publish.form.sections.terrain} />
 
           {/* Champ Ville avec label */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.fieldLabel}>Ville</Text>
+            <Text style={styles.fieldLabel}>{t.publish.form.labels.city}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Saisissez la ville"
+              placeholder={t.publish.form.placeholders.city}
               value={ville}
               onChangeText={setVille}
               placeholderTextColor={theme.colors.text.secondary}
@@ -463,10 +465,10 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
           {/* Champ Nom du terrain avec label */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.fieldLabel}>Nom du terrain</Text>
+            <Text style={styles.fieldLabel}>{t.publish.form.labels.terrainName}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Saisissez le nom du terrain"
+              placeholder={t.publish.form.placeholders.terrainName}
               value={nomTerrain}
               onChangeText={setNomTerrain}
               placeholderTextColor={theme.colors.text.secondary}
@@ -476,10 +478,10 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
           {/* Champ Adresse avec label */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.fieldLabel}>Adresse</Text>
+            <Text style={styles.fieldLabel}>{t.publish.form.labels.address}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Saisissez l'adresse complète"
+              placeholder={t.publish.form.placeholders.address}
               value={adresse}
               onChangeText={setAdresse}
               placeholderTextColor={theme.colors.text.secondary}
@@ -492,7 +494,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 2 : Date & Heure                        */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="calendar" text="Quand ?" />
+          <CardHeader icon="calendar" text={t.publish.form.sections.dateTime} />
 
           {/* Bouton pour ouvrir le sélecteur de date */}
           <TouchableOpacity onPress={openDate} style={styles.input}>
@@ -516,7 +518,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 3 : Format du match                     */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="people" text="Format" />
+          <CardHeader icon="people" text={t.publish.form.sections.format} />
 
           {/* Grille de sélection des formats disponibles */}
           <View style={styles.grid}>
@@ -538,7 +540,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 4 : Nombre de joueurs                   */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="person-add" text="Joueurs" />
+          <CardHeader icon="person-add" text={t.publish.form.sections.players} />
 
           {/* Contrôles pour ajuster le nombre de joueurs */}
           <View style={styles.counterRow}>
@@ -560,7 +562,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             <TextInput
               style={styles.playerInput}
               keyboardType="number-pad"
-              placeholder="Nombre de joueurs"
+              placeholder={t.publish.form.placeholders.players}
               value={nbJoueursMax}
               onChangeText={(text) => {
                 const num = parseInt(text) || 0;
@@ -590,11 +592,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 5 : Tarif du match                      */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="cash" text="Tarif" />
+          <CardHeader icon="cash" text={t.publish.form.sections.pricing} />
 
           {/* Switch pour basculer entre gratuit et payant */}
           <View style={styles.row}>
-            <Text style={styles.label}>Gratuit</Text>
+            <Text style={styles.label}>{t.publish.form.labels.free}</Text>
             <Switch
               value={!isPaid}
               onValueChange={(val) => setIsPaid(!val)}
@@ -608,7 +610,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             <TextInput
               style={styles.input}
               keyboardType="decimal-pad"
-              placeholder="Prix par personne (€)"
+              placeholder={t.publish.form.placeholders.pricePerPerson}
               value={pricePerPerson}
               onChangeText={setPricePerPerson}
               placeholderTextColor={theme.colors.text.secondary}
@@ -621,11 +623,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 6 : Équipement                         */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="football" text="Équipement" />
+          <CardHeader icon="football" text={t.publish.form.sections.equipment} />
 
           {/* Switch pour indiquer si le créateur a un ballon */}
           <View style={styles.row}>
-            <Text style={styles.label}>J'ai un ballon</Text>
+            <Text style={styles.label}>{t.publish.form.labels.haveBall}</Text>
             <Switch
               value={hasBall}
               onValueChange={(value) => {
@@ -644,7 +646,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
           {/* Option "Demander aux participants" (affichée si pas de ballon) */}
           {!hasBall && (
             <View style={styles.row}>
-              <Text style={styles.label}>Demander aux participants</Text>
+              <Text style={styles.label}>{t.publish.form.labels.askPlayers}</Text>
               <Switch
                 value={true}
                 disabled={true}
@@ -659,11 +661,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 7 : Détails supplémentaires              */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="information-circle" text="Détails" />
+          <CardHeader icon="information-circle" text={t.publish.form.sections.details} />
 
           {/* Texte d'aide pour guider l'utilisateur */}
           <Text style={styles.sectionSubtitle}>
-            Ajoute d'autres infos utiles pour les participants (points de repère, parking, vestiaires, etc.)
+            {t.publish.form.placeholders.details}
           </Text>
 
           {/* Zone de texte multiligne avec compteur de caractères */}
@@ -688,11 +690,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         {/*                    Section 8 : Préférences                         */}
         {/* ------------------------------------------------------------------ */}
         <AppCard style={styles.card}>
-          <CardHeader icon="settings" text="Préférences" />
+          <CardHeader icon="settings" text={t.publish.form.sections.preferences} />
 
           {/* Préférence d'acceptation automatique */}
           <View style={styles.row}>
-            <Text style={styles.label}>Accepter automatiquement</Text>
+            <Text style={styles.label}>{t.publish.form.labels.autoAccept}</Text>
             <Switch
               value={autoAccept}
               onValueChange={setAutoAccept}
@@ -703,7 +705,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
           {/* Préférence de participation du créateur */}
           <View style={styles.row}>
-            <Text style={styles.label}>Je participe</Text>
+            <Text style={styles.label}>{t.publish.form.labels.participate}</Text>
             <Switch
               value={participe}
               onValueChange={setParticipe}
@@ -726,7 +728,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             <ActivityIndicator color={theme.colors.bg.surface} />
           ) : (
             // Texte du bouton
-            <Text style={styles.ctaText}>Publier</Text>
+            <Text style={styles.ctaText}>{t.publish.form.buttons.publish}</Text>
           )}
         </TouchableOpacity>
       </ScrollView>

@@ -24,6 +24,7 @@ import PublishModal from "../components/PublishModal";
 // Theme
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useTranslation } from "../../../shared/locales/provider";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -87,6 +88,7 @@ export default function Publish() {
 
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
@@ -103,8 +105,8 @@ export default function Publish() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
-          "Permission refusée",
-          "Active la localisation pour utiliser cette fonctionnalité."
+          t.publish.map.alerts.locationDenied.title,
+          t.publish.map.alerts.locationDenied.message
         );
         return;
       }
