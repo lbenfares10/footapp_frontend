@@ -2,7 +2,7 @@
 // ✅ Layout full-screen fiable, aucune logique modifiée.
 
 import React, { useState, useMemo, useEffect } from "react";
-import { View, Text, StyleSheet, ImageBackground, Dimensions, Button } from "react-native";
+import { View, Text, StyleSheet, ImageBackground, Dimensions, Button, Alert } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 
@@ -40,8 +40,17 @@ export default function SearchHome() {
   };
 
   useEffect(() => {
-    if (!userId || !expoPushToken || user?.expoPushToken) return; // ✅ Magique
+    if (!userId || !expoPushToken) {
+      Alert.alert('Skip', 'Pas userId ou token');
+      return;
+    }
     
+    if (user?.expoPushToken === expoPushToken) {
+      Alert.alert('Token', `Identique: ${expoPushToken.slice(0, 20)}...`);
+      return;
+    }
+    
+    Alert.alert('Update', `Nouveau: ${expoPushToken.slice(0, 20)}...`);
     updatePushToken(userId, expoPushToken);
   }, [userId, expoPushToken, user?.expoPushToken]);
   

@@ -19,6 +19,18 @@ export default function usePushNotifications() {
   
 
   useEffect(() => {
+
+    // 1️⃣ HANDLER EN PREMIER (affiche même app ouverte)
+    Notifications.setNotificationHandler({
+        handleNotification: async () => ({
+            shouldShowAlert: true, 
+            shouldShowBanner: true,
+            shouldPlaySound: true,
+            shouldSetBadge: false,
+            shouldShowList: false,  // ✅ OBLIGATOIRE iOS
+            }),
+    });
+
     registerForPushNotificationsAsync().then(token => {
       if (token) {
         setExpoPushToken(token);
@@ -65,6 +77,7 @@ export default function usePushNotifications() {
                 
             
               default:
+                Alert.alert('Notification', `Type de notification inconnu: ${type}`);
                 console.log('❓ Type inconnu:', type);
             }
           }
