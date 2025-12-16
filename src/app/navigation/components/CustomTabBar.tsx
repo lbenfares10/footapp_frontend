@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform, Text } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
@@ -9,12 +9,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../shared/theme/provider';
+import { useMessages } from '../../../features/messages/provider/MessageProvider';
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const { theme } = useTheme();
     const insets = useSafeAreaInsets();
+    const { unreadTotal } = useMessages();
 
     const getIconName = (routeName: string, focused: boolean): keyof typeof Ionicons.glyphMap => {
         switch (routeName) {
@@ -129,6 +131,9 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                         };
                     });
 
+                    // Afficher le badge seulement pour l'onglet Chat et s'il y a des messages non lus
+                    const showUnreadBadge = route.name === 'Chat' && unreadTotal > 0;
+
                     return (
                         <AnimatedTouchable
                             key={route.key}
@@ -146,6 +151,13 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                                     size={isFocused ? 28 : 24}
                                     color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
                                 />
+                                {showUnreadBadge && (
+                                    <View style={styles.unreadBadge}>
+                                        <Text style={styles.unreadText}>
+                                            {unreadTotal > 99 ? '99+' : unreadTotal}
+                                        </Text>
+                                    </View>
+                                )}
                             </Animated.View>
                             {/* <Animated.Text
                                 style={[
@@ -206,5 +218,24 @@ const styles = StyleSheet.create({
         fontSize: 10.5,
         marginTop: 3,
         letterSpacing: 0.2,
+    },
+    unreadBadge: {
+        position: 'absolute',
+        top: -5,
+        right: -5,
+        backgroundColor: '#E53935', // Rouge comme dans NotificationBell
+        borderRadius: 10,
+        minWidth: 20,
+        height: 20,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 4,
+        borderWidth: 2,
+        borderColor: '#FFFFFF', // Blanc pour contraster avec la TabBar
+    },
+    unreadText: {
+        color: '#FFFFFF',
+        fontSize: 10,
+        fontWeight: 'bold',
     },
 });

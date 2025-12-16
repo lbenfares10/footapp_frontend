@@ -7,6 +7,8 @@ export const messagesAr: MessagesTranslations = {
         title: "المحادثات",
         emptyTitle: "لا توجد محادثات",
         emptySubtitle: "ستظهر محادثاتك مع منظمي المباريات والمشاركين هنا.",
+        activeConversations: "المحادثات النشطة",
+        newOpportunities: "محادثات جديدة",
     },
     conversation: {
         participants: "المشاركون",
@@ -14,6 +16,7 @@ export const messagesAr: MessagesTranslations = {
     messages: {
         title: "الرسائل",
         messagePlaceholder: "رسالتك...",
+        defaultMessage: "ابدأ المحادثة",
     },
     date: {
         today: "اليوم",

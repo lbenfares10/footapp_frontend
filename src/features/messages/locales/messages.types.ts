@@ -5,6 +5,8 @@ export interface MessagesTranslations {
         title: string;
         emptyTitle: string;
         emptySubtitle: string;
+        activeConversations: string;
+        newOpportunities: string;
     };
     conversation: {
         participants: string;
@@ -12,6 +14,7 @@ export interface MessagesTranslations {
     messages: {
         title: string;
         messagePlaceholder: string;
+        defaultMessage: string;
     };
     date: {
         today: string;

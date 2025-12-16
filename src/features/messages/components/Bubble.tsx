@@ -30,17 +30,39 @@ type Props = {
   senderName?: string;
   /** URL de l'avatar de l'expéditeur (affiché uniquement si mine = false) */
   avatarUrl?: string;
+  /** ID de l'expéditeur pour générer une couleur unique */
+  senderId?: number;
+};
+
+/**
+ * Génère une couleur distincte et cohérente basée sur l'ID de l'expéditeur.
+ * Utilise une palette de couleurs vives et contrastées pour différencier les utilisateurs.
+ *
+ * @param senderId ID de l'expéditeur
+ * @returns Couleur HSL sous forme de string
+ */
+const generateSenderColor = (senderId?: number): string => {
+  if (!senderId) return 'hsl(210, 80%, 50%)'; // Couleur par défaut
+
+  // Palette de couleurs très distinctes
+  const distinctHues = [0, 30, 60, 120, 180, 210, 240, 270, 300, 330]; // Rouge, orange, jaune, vert, cyan, bleu, etc.
+
+  // Hash simple pour cohérence
+  const hash = senderId.toString().split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const hueIndex = hash % distinctHues.length;
+
+  return `hsl(${distinctHues[hueIndex]}, 80%, 50%)`;
 };
 
 /**
  * Composant Bubble - Affiche une bulle de message dans la conversation.
- * 
+ *
  * @param props Propriétés du composant
  * @returns Composant React Native affichant la bulle de message
  */
-export default function Bubble({ text, time, mine, senderName, avatarUrl }: Props) {
+export default function Bubble({ text, time, mine, senderName, avatarUrl, senderId }: Props) {
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, senderId), [theme, senderId]);
 
   return (
     <View style={[styles.wrap, { alignItems: mine ? "flex-end" : "flex-start" }]}>
@@ -67,7 +89,7 @@ export default function Bubble({ text, time, mine, senderName, avatarUrl }: Prop
   );
 }
 
-const createStyles = (theme: Theme) => StyleSheet.create({
+const createStyles = (theme: Theme, senderId?: number) => StyleSheet.create({
   wrap: { paddingHorizontal: 12, paddingVertical: 6 },
   bubble: {
     borderRadius: 14,
@@ -77,7 +99,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 1,
-    borderWidth: 1,
+    borderWidth: 1
   },
   bubbleMine: { backgroundColor: theme.colors.bg.elevated, borderColor: theme.colors.border.default },
   bubbleOther: { backgroundColor: theme.colors.accent.default, borderColor: theme.colors.accent.default },
@@ -97,7 +119,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   senderName: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: theme.colors.accent.onAccent,
+    color: generateSenderColor(senderId),
     marginBottom: 4,
     opacity: 0.9,
   }

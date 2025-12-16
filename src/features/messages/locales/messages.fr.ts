@@ -7,6 +7,8 @@ export const messagesFr: MessagesTranslations = {
         title: "Discussions",
         emptyTitle: "Aucune conversation",
         emptySubtitle: "Vos conversations avec les organisateurs et participants de matchs apparaîtront ici.",
+        activeConversations: "Conversations actives",
+        newOpportunities: "Nouvelles conversations",
     },
     conversation: {
         participants: "Participants",
@@ -14,6 +16,7 @@ export const messagesFr: MessagesTranslations = {
     messages: {
         title: "Messages",
         messagePlaceholder: "Votre message...",
+        defaultMessage: "Commencer une conversation",
     },
     date: {
         today: "Aujourd'hui",

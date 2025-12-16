@@ -22,6 +22,7 @@ import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
 import { messagesApi, computeWsUrl } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useMessages } from "../provider/MessageProvider";
 import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
 import { Message } from "../../../data/dto/Message";
 
@@ -59,6 +60,7 @@ export default function Messages() {
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser, token } = useAuth();
+  const { conversations, markConversationAsRead } = useMessages();
   const insets = useSafeAreaInsets();
 
   // ==================== ÉTATS ====================
@@ -136,7 +138,7 @@ export default function Messages() {
   // ==================== CONNEXION WEBSOCKET ====================
   /**
    * 🔴 TEMPS RÉEL: Établit une connexion WebSocket pour recevoir les messages instantanément
-   * 
+   *
    * FLUX:
    * 1. Connexion au serveur WebSocket avec authentification JWT
    * 2. Souscription à /user/queue/messages (canal personnel de l'utilisateur)
@@ -148,7 +150,7 @@ export default function Messages() {
     if (!currentUser || !token) return;
 
     const wsUrl = computeWsUrl();
-    console.log('🔌 Connexion WebSocket à:', wsUrl);
+    console.log('🔌 [Messages] Connexion WebSocket à:', wsUrl);
     console.log('🔑 Token présent:', token ? 'Oui' : 'Non');
 
     // Configuration simplifiée du client STOMP
@@ -158,7 +160,7 @@ export default function Messages() {
         Authorization: `Bearer ${token}`,
       },
       debug: (str) => {
-        console.log('🔵 STOMP:', str);
+        console.log('🔵 [Messages] STOMP:', str);
       },
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
@@ -169,7 +171,7 @@ export default function Messages() {
 
     // Callback de connexion réussie
     client.onConnect = (frame: IFrame) => {
-      console.log('✅ Connecté au serveur STOMP');
+      console.log('✅ [Messages] Connecté au serveur STOMP');
       console.log('📡 Frame:', frame.command);
 
       // Souscription au canal personnel de messages
@@ -177,66 +179,66 @@ export default function Messages() {
         if (message.body) {
           try {
             const newMessage: Message = JSON.parse(message.body);
-            console.log('📨 Message WebSocket reçu:', newMessage.id, 'de', newMessage.senderName);
+            console.log('📨 [Messages] Message WebSocket reçu:', newMessage.id, 'de', newMessage.senderName);
 
             setMessages((prev) => {
               // 1. Vérification de duplication (message déjà présent)
               const isDuplicate = prev.some(m => m.id === newMessage.id);
               if (isDuplicate) {
-                console.log('⚠️ Message dupliqué ignoré (ID:', newMessage.id, ')');
+                console.log('⚠️ [Messages] Message dupliqué ignoré (ID:', newMessage.id, ')');
                 return prev;
               }
 
               // 2. Filtrage par conversation active
               if (conversationId && newMessage.conversationId !== Number(conversationId)) {
-                console.log('ℹ️ Message d\'une autre conversation ignoré');
+                console.log('ℹ️ [Messages] Message d\'une autre conversation ignoré');
                 return prev;
               }
 
               // 3. Ajout du nouveau message (au début car inverted)
-              console.log('✅ Nouveau message ajouté via WebSocket');
+              console.log('✅ [Messages] Nouveau message ajouté via WebSocket');
               return [newMessage, ...prev];
             });
           } catch (error) {
-            console.error('❌ Erreur parsing message WebSocket:', error);
+            console.error('❌ [Messages] Erreur parsing message WebSocket:', error);
           }
         }
       });
 
-      console.log('✅ Souscription active:', subscription.id);
+      console.log('✅ [Messages] Souscription active:', subscription.id);
     };
 
     // Gestion des erreurs
     client.onStompError = (frame: IFrame) => {
-      console.error('❌ Erreur STOMP:', frame.headers['message']);
+      console.error('❌ [Messages] Erreur STOMP:', frame.headers['message']);
       console.error('📄 Body:', frame.body);
     };
 
     client.onDisconnect = () => {
-      console.log('🔌 Déconnecté');
+      console.log('🔌 [Messages] Déconnecté');
     };
 
     client.onWebSocketError = (event: any) => {
-      console.error('❌ Erreur WebSocket:', event);
+      console.error('❌ [Messages] Erreur WebSocket:', event);
     };
 
     client.onWebSocketClose = (event: any) => {
-      console.log('🔴 WebSocket fermé:', event.code, event.reason);
+      console.log('🔴 [Messages] WebSocket fermé:', event.code, event.reason);
     };
 
     // Activation
-    console.log('🚀 Activation...');
+    console.log('🚀 [Messages] Activation...');
     try {
       client.activate();
       stompClient.current = client;
-      console.log('✅ Client activé');
+      console.log('✅ [Messages] Client activé');
     } catch (error) {
-      console.error('❌ Erreur activation:', error);
+      console.error('❌ [Messages] Erreur activation:', error);
     }
 
     // Nettoyage
     return () => {
-      console.log('🔌 Cleanup');
+      console.log('🔌 [Messages] Cleanup');
       if (client.active) {
         client.deactivate();
       }
@@ -332,6 +334,9 @@ export default function Messages() {
         content: inputText
       });
 
+      // ✅ MARQUER COMME LU: L'expéditeur ne doit pas voir son propre message comme non lu
+      await markConversationAsRead(Number(conversationId));
+
       // ✅ AJOUT OPTIMISTE: Affichage immédiat pour le sender (UX fluide)
       // Le message sera ignoré quand il reviendra via WebSocket (déduplication par ID)
       // Ajout au début car inverted
@@ -372,6 +377,7 @@ export default function Messages() {
               mine={item.senderId === currentUser?.id}
               senderName={item.senderName}
               avatarUrl={item.senderAvatar}
+              senderId={item.senderId}
             />
           )}
           contentContainerStyle={styles.listContent}

@@ -24,13 +24,13 @@ import { Message } from "../../data/dto/Message";
 
 /**
  * Reconstruit l'URL WebSocket à partir de l'URL de base HTTP.
- * 
+ *
  * Convertit automatiquement:
  * - http:// → ws://
  * - https:// → wss://
- * 
+ *
  * @returns L'URL WebSocket complète avec le chemin /api/ws
- * 
+ *
  * @example
  * baseURL = "https://api.example.com" → "wss://api.example.com/api/ws"
  * baseURL = "http://localhost:8080" → "ws://localhost:8080/api/ws"
@@ -130,4 +130,22 @@ export const messagesApi = {
    */
   createConversationForMatch: (matchId: number) =>
     axiosJson<Conversation>(http.post(`/api/messages/matches/${matchId}`)),
+
+  /**
+   * Récupère les conversations de l'utilisateur avec le nombre de messages non lus.
+   */
+  getConversations: () =>
+    axiosJson<Conversation[]>(http.get("/api/messages/conversations")),
+
+  /**
+   * Marque une conversation comme lue.
+   */
+  markAsRead: (conversationId: number) =>
+    axiosJson<void>(http.post(`/api/messages/conversations/${conversationId}/read`)),
+
+  /**
+   * Récupère le nombre total de messages non lus.
+   */
+  getUnreadCount: () =>
+    axiosJson<number>(http.get("/api/messages/unread-count")),
 };

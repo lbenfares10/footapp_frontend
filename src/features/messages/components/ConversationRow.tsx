@@ -34,6 +34,8 @@ type Props = {
   lastMessageText?: string | null;
   /** Label de temps formaté à afficher (ex: "Il y a 2h") */
   timeLabel: string;
+  /** Nombre de messages non lus */
+  unreadCount?: number;
   /** Callback appelé lors du clic sur la ligne */
   onPress: () => void;
 };
@@ -50,6 +52,7 @@ export default function ConversationRow({
   participants,
   lastMessageText,
   timeLabel,
+  unreadCount = 0,
   onPress,
 }: Props) {
   const { theme } = useTheme();
@@ -78,7 +81,10 @@ export default function ConversationRow({
           </Text>
 
           {/* Aperçu du dernier message */}
-          <Text numberOfLines={2} style={styles.message}>
+          <Text numberOfLines={2} style={[
+            styles.message,
+            unreadCount > 0 && styles.unreadMessage
+          ]}>
             {lastMessageText}
           </Text>
         </View>
@@ -88,6 +94,13 @@ export default function ConversationRow({
           <Text style={styles.timestamp}>
             {timeLabel}
           </Text>
+          {unreadCount > 0 && (
+            <View style={styles.unreadBadge}>
+              <Text style={styles.unreadText}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </Text>
+            </View>
+          )}
           <TouchableOpacity onPress={toggleExpanded} style={styles.expandButton}>
             <Ionicons
               name={isExpanded ? "chevron-up" : "chevron-down"}
@@ -225,5 +238,24 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 13,
     color: theme.colors.text.primary,
     fontWeight: "500",
+  },
+  unreadMessage: {
+    color: theme.colors.text.primary,
+    fontWeight: "600",
+  },
+  unreadBadge: {
+    backgroundColor: theme.colors.accent.default,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    marginBottom: 4,
+  },
+  unreadText: {
+    color: theme.colors.accent.onAccent,
+    fontSize: 10,
+    fontWeight: 'bold',
   },
 });

@@ -2,11 +2,13 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View,
   Text,
-  FlatList,
+  SectionList,
   ActivityIndicator,
   RefreshControl,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,6 +20,7 @@ import { ChatStackParamList } from "../../../app/navigation/types";
 import type { Theme } from "../../../shared/theme/types";
 import { messagesApi } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useMessages } from "../provider/MessageProvider";
 import { fetchMyMatches } from "../../myMatches/api";
 import { Match } from "../../../data/dto/Match";
 import ConversationRow from "../components/ConversationRow";
@@ -33,7 +36,7 @@ import ConversationRow from "../components/ConversationRow";
  * FONCTIONNEMENT:
  * 1. Récupère tous les matchs de l'utilisateur (créés + participations)
  * 2. Fusionne et déduplique les matchs (un match peut être à la fois créé et participé)
- * 3. Trie les matchs par date décroissante (plus récents en premier)
+ * 3. Trie les matchs par activité décroissante : conversations avec messages récents en premier, puis celles sans messages
  * 4. Affiche chaque match comme une ligne de conversation
  * 5. Au clic sur un match, crée ou récupère la conversation associée
  * 6. Navigue vers l'écran Messages avec l'ID de conversation
@@ -48,17 +51,74 @@ export default function Inbox() {
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser } = useAuth();
+  const { conversations, refreshConversations, markConversationAsRead } = useMessages();
 
   // ==================== ÉTATS ====================
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [matches, setMatches] = useState<Match[]>([]);
+  const [newConversationsCollapsed, setNewConversationsCollapsed] = useState(true);
+
+  // ==================== SÉPARATION DES CONVERSATIONS ====================
+  /**
+   * Sépare les matchs en deux sections : conversations actives et nouvelles opportunités.
+   * Trie chaque section par date décroissante.
+   */
+  const sectionsData = useMemo(() => {
+    const activeConversations: Match[] = [];
+    const newConversations: Match[] = [];
+
+    // Séparer les matchs selon s'ils ont des messages
+    matches.forEach(match => {
+      const conversation = conversations.find(conv => conv.matchId === match.id);
+      const hasMessages = !!(conversation?.lastMessage);
+
+      if (hasMessages) {
+        activeConversations.push(match);
+      } else {
+        newConversations.push(match);
+      }
+    });
+
+    // Trier chaque section par date décroissante
+    const sortByDate = (a: Match, b: Match) => {
+      const convA = conversations.find(conv => conv.matchId === a.id);
+      const convB = conversations.find(conv => conv.matchId === b.id);
+      const dateA = convA?.lastMessage?.sentAt || convA?.updatedAt || a.dateHeure;
+      const dateB = convB?.lastMessage?.sentAt || convB?.updatedAt || b.dateHeure;
+      return new Date(dateB).getTime() - new Date(dateA).getTime();
+    };
+
+    activeConversations.sort(sortByDate);
+    newConversations.sort(sortByDate);
+
+    // Créer les sections pour SectionList
+    const sections = [
+      {
+        title: 'active',
+        displayTitle: t.messages.inbox.activeConversations,
+        data: activeConversations,
+        count: activeConversations.length,
+        collapsible: false,
+      },
+      {
+        title: 'new',
+        displayTitle: t.messages.inbox.newOpportunities,
+        data: newConversationsCollapsed ? [] : newConversations,
+        fullData: newConversations,
+        count: newConversations.length,
+        collapsible: true,
+      },
+    ];
+
+    return sections;
+  }, [matches, conversations, newConversationsCollapsed, t]);
 
   // ==================== CHARGEMENT DES MATCHS ====================
   /**
    * Récupère tous les matchs de l'utilisateur (créés + participations)
    * et les fusionne en une seule liste dédupliquée triée par date.
-   * 
+   *
    * PROCESSUS:
    * 1. Appels API parallèles pour optimiser les performances
    * 2. Fusion des deux listes
@@ -79,49 +139,70 @@ export default function Inbox() {
       const all = [...created, ...participating];
       const unique = Array.from(new Map(all.map(m => [m.id, m])).values());
 
-      // Tri par date décroissante (plus récents en premier)
-      unique.sort((a, b) => new Date(b.dateHeure).getTime() - new Date(a.dateHeure).getTime());
-
       setMatches(unique);
     } catch (error) {
       console.error("Erreur chargement matchs:", error);
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      // Ne pas mettre loading à false ici car on peut être appelé depuis l'initialisation
+      // qui gère plusieurs appels en parallèle
+      // Ne pas mettre refreshing à false ici car on peut être appelé depuis onRefresh
+      // qui gère plusieurs appels en parallèle
     }
   }, [currentUser]);
 
   useEffect(() => {
-    fetchMatches();
-  }, [fetchMatches]);
+    const init = async () => {
+      try {
+        await Promise.all([
+          fetchMatches(),
+          refreshConversations()
+        ]);
+      } finally {
+        // S'assurer que loading est bien mis à false après l'initialisation
+        setLoading(false);
+      }
+    };
+    init();
+  }, [fetchMatches, refreshConversations]);
 
   // ==================== ACTIONS ====================
   /**
    * Rafraîchissement manuel de la liste (pull-to-refresh).
-   * 
+   *
    * Appelé lorsque l'utilisateur tire vers le bas pour rafraîchir la liste.
-   * Réinitialise l'état de chargement et recharge tous les matchs.
+   * Recharge les matchs ET les conversations pour synchroniser les unread counts.
    */
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    fetchMatches();
+    try {
+      await Promise.all([
+        fetchMatches(),
+        refreshConversations()
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   /**
    * Gère le clic sur un match pour ouvrir la conversation.
-   * 
+   *
    * FLUX:
    * 1. Appel API pour créer ou récupérer la conversation du match
    *    - Si la conversation existe déjà → retourne la conversation existante
    *    - Sinon → crée une nouvelle conversation avec tous les participants
-   * 2. Navigation vers l'écran Messages avec l'ID de conversation
-   * 
+   * 2. Marque la conversation comme lue (remet le compteur à zéro)
+   * 3. Navigation vers l'écran Messages avec l'ID de conversation
+   *
    * @param match Le match sélectionné par l'utilisateur
    */
   const onMatchPress = async (match: Match) => {
     try {
       // Crée ou récupère la conversation associée au match
       const conversation = await messagesApi.createConversationForMatch(match.id);
+
+      // Marque la conversation comme lue pour remettre le compteur à zéro
+      await markConversationAsRead(conversation.id);
 
       // Navigation vers l'écran de chat avec la conversation
       navigation.navigate("Messages", { conversationId: conversation.id.toString() });
@@ -139,23 +220,75 @@ export default function Inbox() {
     );
   }
 
+  /**
+   * Rend un header de section élégant avec icône, titre, compteur et bouton de pliage.
+   */
+  const renderSectionHeader = ({ section }: { section: typeof sectionsData[0] }) => (
+    <TouchableOpacity
+      style={styles.sectionHeader}
+      onPress={() => section.collapsible && setNewConversationsCollapsed(!newConversationsCollapsed)}
+      disabled={!section.collapsible}
+    >
+      <View style={styles.sectionHeaderContent}>
+        <View style={styles.sectionTitleContainer}>
+          <Ionicons
+            name={section.title === 'active' ? 'chatbubbles' : 'add-circle'}
+            size={20}
+            color={theme.colors.accent.default}
+            style={styles.sectionIcon}
+          />
+          <Text style={styles.sectionTitle}>{section.displayTitle}</Text>
+        </View>
+        <View style={styles.sectionMeta}>
+          <Text style={styles.sectionCount}>({section.count})</Text>
+          {section.collapsible && (
+            <Ionicons
+              name={newConversationsCollapsed ? "chevron-down" : "chevron-up"}
+              size={20}
+              color={theme.colors.text.secondary}
+              style={{ marginLeft: 8 }}
+            />
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  /**
+   * Rend un élément de conversation dans une section.
+   */
+  const renderItem = ({ item }: { item: Match }) => {
+    // Trouver la conversation associée à ce match via matchId
+    const conversation = conversations.find(conv => conv.matchId === item.id);
+
+    // Utiliser la date du dernier message, ou la date du match comme fallback
+    const lastActivityDate = conversation?.lastMessage?.sentAt || conversation?.updatedAt || "";
+    const timeLabel = formatMessageDate(lastActivityDate, t.messages.date);
+
+    // Afficher le contenu du dernier message ou un message par défaut
+    const lastMessageText = conversation?.lastMessage?.content || t.messages.messages.defaultMessage;
+
+    return (
+      <ConversationRow
+        id={item.id.toString()}
+        otherDisplayName={`${item.format} - ${item.terrain?.nom || item.terrain?.adresse || "Terrain"}`}
+        participantCount={item.participants?.length || 0}
+        participants={item.participants}
+        lastMessageText={lastMessageText}
+        timeLabel={timeLabel}
+        unreadCount={conversation?.unreadCount || 0}
+        onPress={() => onMatchPress(item)}
+      />
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <FlatList
-        data={matches}
+      <SectionList
+        sections={sectionsData}
         keyExtractor={(item) => item.id.toString()}
-
-        renderItem={({ item }) => (
-          <ConversationRow
-            id={item.id.toString()}
-            otherDisplayName={`${item.format} - ${item.terrain?.nom || item.terrain?.adresse || "Terrain"}`}
-            participantCount={item.participants?.length || 0}
-            participants={item.participants}
-            lastMessageText={formatMessageDate(item.dateHeure, t.messages.date)}
-            timeLabel=""
-            onPress={() => onMatchPress(item)}
-          />
-        )}
+        renderSectionHeader={renderSectionHeader}
+        renderItem={renderItem}
         ListFooterComponent={<View style={{ height: 150 }} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
@@ -170,6 +303,7 @@ export default function Inbox() {
         }
         contentContainerStyle={matches.length === 0 ? styles.emptyListContent : styles.listContent}
         showsVerticalScrollIndicator={false}
+        stickySectionHeadersEnabled={false}
       />
     </SafeAreaView>
   );
@@ -188,7 +322,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     backgroundColor: theme.colors.bg.surface,
   },
   listContent: {
-    paddingTop: 20,
+    paddingTop: 0,
   },
   emptyListContent: {
     flexGrow: 1,
@@ -211,5 +345,39 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colors.text.secondary,
     textAlign: "center",
     lineHeight: 22,
+  },
+  sectionHeader: {
+    backgroundColor: theme.colors.bg.surface,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+  },
+  sectionHeaderContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sectionTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  sectionIcon: {
+    marginRight: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: theme.colors.text.primary,
+  },
+  sectionMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sectionCount: {
+    fontSize: 14,
+    color: theme.colors.text.secondary,
+    fontWeight: '500',
   },
 });

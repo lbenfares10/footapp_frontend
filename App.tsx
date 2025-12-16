@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider, useTheme } from "./src/shared/theme/provider";
 import { LocaleProvider } from "./src/shared/locales/provider";
 import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
+import { MessageProvider } from "./src/features/messages/provider/MessageProvider";
 
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
@@ -58,18 +59,19 @@ export default function App() {
     <ThemeProvider>
       <LocaleProvider>
         <AuthProvider>
-          <KeyboardProvider>
-            <SafeAreaProvider>
-              <NotificationProvider>
-                <ToastProvider>
-                  <AppContent />
-                </ToastProvider>
-              </NotificationProvider>
-            </SafeAreaProvider>
-          </KeyboardProvider>
+          <MessageProvider>
+            <KeyboardProvider>
+              <SafeAreaProvider>
+                <NotificationProvider>
+                  <ToastProvider>
+                    <AppContent />
+                  </ToastProvider>
+                </NotificationProvider>
+              </SafeAreaProvider>
+            </KeyboardProvider>
+          </MessageProvider>
         </AuthProvider>
       </LocaleProvider>
     </ThemeProvider>
   );
 }
-

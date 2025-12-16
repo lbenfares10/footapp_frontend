@@ -145,6 +145,8 @@ export const formatMessageDate = (dateString: string, dateTranslations: {
   try {
     const date = new Date(dateString);
 
+    if (dateString === '') return '';
+
     // Vérifier si la date est valide
     if (isNaN(date.getTime())) {
       return 'Date invalide';
