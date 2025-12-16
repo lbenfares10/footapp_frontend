@@ -7,16 +7,14 @@ import axios, { AxiosError } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_TOKEN_KEY } from "../constants";
 
-const DEFAULT_BASE_URL =
-  // Priorité aux variables Expo (prod/dev), sinon fallback local
-  process.env.EXPO_PUBLIC_API_URL ||
+const DEFAULT_BASE_URL =  process.env.EXPO_PUBLIC_API_URL ||
    "http://192.168.1.157:8081";   //"http://10.0.2.2:8081";
 
 export const http = axios.create({
-  baseURL: "http://192.168.1.157:8081",
-  timeout: 15_000,
-});
-
+    baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !
+    timeout: 15_000,
+  });
+  
 // 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
 http.interceptors.request.use(async (config) => {
   try {
