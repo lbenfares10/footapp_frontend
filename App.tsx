@@ -16,19 +16,6 @@ import { StatusBar, View } from "react-native";
 import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
 import usePushNotifications, { navigationRef, setNavigationRef } from "./src/features/notifications/hooks/usePushNotifications"; // ✅ CORRIGÉ import
-import * as Notifications from 'expo-notifications';
-
-
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
-
 
 const AppContent = () => {
   const { theme, mode } = useTheme();
