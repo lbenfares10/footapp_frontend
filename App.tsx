@@ -1,5 +1,4 @@
-// React
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -16,8 +15,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar, View } from "react-native";
 import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
-import usePushNotifications from "./src/features/notifications/hooks/usePushNotifications";
-
+import usePushNotifications, { navigationRef, setNavigationRef } from "./src/features/notifications/hooks/usePushNotifications"; // ✅ CORRIGÉ import
 
 const AppContent = () => {
   const { theme, mode } = useTheme();
@@ -36,10 +34,16 @@ const AppContent = () => {
   }), [theme, mode]);
 
   const pushToken = usePushNotifications(); 
+  
+  useEffect(() => {
+    if (navigationRef.current) {
+      setNavigationRef(navigationRef);
+    }
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme}>
         <StatusBar
           translucent
           barStyle={mode === "dark" ? "dark-content" : "light-content"}
@@ -54,7 +58,6 @@ const AppContent = () => {
 };
 
 export default function App() {
-
   return (
     <ThemeProvider>
       <LocaleProvider>
@@ -62,13 +65,12 @@ export default function App() {
           <KeyboardProvider>
             <SafeAreaProvider>
               <NotificationProvider>
-              <AppContent />
+                <AppContent />
               </NotificationProvider>
-          </SafeAreaProvider>
+            </SafeAreaProvider>
           </KeyboardProvider>
         </AuthProvider>
       </LocaleProvider>
     </ThemeProvider>
   );
 }
-

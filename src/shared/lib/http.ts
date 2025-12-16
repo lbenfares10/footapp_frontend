@@ -10,10 +10,10 @@ import { AUTH_TOKEN_KEY } from "../constants";
 const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
   process.env.EXPO_PUBLIC_API_URL ||
-   "http://192.168.1.157:8081"; //  //"http://10.0.2.2:8081";
+   "http://192.168.1.157:8081";   //"http://10.0.2.2:8081";
 
 export const http = axios.create({
-  baseURL: DEFAULT_BASE_URL,
+  baseURL: "http://192.168.1.157:8081",
   timeout: 15_000,
 });
 

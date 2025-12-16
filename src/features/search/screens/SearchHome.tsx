@@ -1,7 +1,7 @@
 // SearchHome.tsx
 // ✅ Layout full-screen fiable, aucune logique modifiée.
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { View, Text, StyleSheet, ImageBackground, Dimensions, Button } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
@@ -13,6 +13,8 @@ import SearchCard from "../components/SearchCard";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import usePushNotifications from "../../notifications/hooks/usePushNotifications";
+import { updatePushToken } from "../api";
 
 type SearchNav = NativeStackNavigationProp<SearchStackParamList>;
 
@@ -24,6 +26,9 @@ export default function SearchHome() {
   const [format, setFormat] = useState<MatchFormat>("");
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const { expoPushToken } = usePushNotifications(); // ← récupère le token
 
   const onSearch = () => {
     if (!(ville && format)) return;
@@ -33,6 +38,13 @@ export default function SearchHome() {
       format,
     });
   };
+
+  useEffect(() => {
+    if (!userId || !expoPushToken || user?.expoPushToken) return; // ✅ Magique
+    
+    updatePushToken(userId, expoPushToken);
+  }, [userId, expoPushToken, user?.expoPushToken]);
+  
 
   // Hauteur écran (fallback universel, pas besoin de safe-area/hooks)
   const SCREEN_H = Dimensions.get("window").height;
