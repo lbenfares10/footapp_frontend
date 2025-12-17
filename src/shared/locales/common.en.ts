@@ -33,6 +33,7 @@ export const commonEn: CommonTranslations = {
         unauthorized: "Unauthorized.",
         unexpected: "Unexpected error",
         tryAgain: "An error occurred. Try restarting the application.",
+        offline: "No internet connection. Check your network.",
     },
     niveaux: {
         0: "Beginner",

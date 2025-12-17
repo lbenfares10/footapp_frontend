@@ -33,6 +33,7 @@ export const commonAr: CommonTranslations = {
         unauthorized: "غير مصرح.",
         unexpected: "خطأ غير متوقع",
         tryAgain: "حدث خطأ. حاول إعادة تشغيل التطبيق.",
+        offline: "لا يوجد اتصال بالإنترنت. تحقق من شبكتك.",
     },
     niveaux: {
         0: "مبتدئ",

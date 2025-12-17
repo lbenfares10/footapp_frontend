@@ -20,6 +20,7 @@ import { InAppNotificationBanner } from "./src/features/notifications/components
 import { ToastProvider } from "./src/shared/toast/ToastProvider";
 import { ToastContainer } from "./src/shared/toast/ToastContainer";
 import ErrorBoundary from "./src/shared/ui/ErrorBoundary";
+import NetworkStatusBanner from "./src/shared/ui/NetworkStatusBanner";
 import { navigationRef } from "./src/app/navigation/navigationRef";
 
 
@@ -47,6 +48,7 @@ const AppContent = () => {
           barStyle={mode === "dark" ? "dark-content" : "light-content"}
         />
         <View style={{ flex: 1 }}>
+          <NetworkStatusBanner />
           <RootNavigator />
           <InAppNotificationBanner />
           <ToastContainer />

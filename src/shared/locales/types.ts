@@ -56,6 +56,7 @@ export interface CommonTranslations {
         unauthorized: string;
         unexpected: string;
         tryAgain: string;
+        offline: string;
     };
     niveaux: {
         0: string; // Débutant / Beginner

@@ -8,6 +8,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_TOKEN_KEY } from "../constants";
 import { resetToAuth } from "../../app/navigation/navigationRef";
 
+// Configuration du retry
+const RETRY_CONFIG = {
+  maxRetries: 3,
+  retryDelay: 1000, // ms
+  retryCondition: (error: AxiosError) => {
+    // Retry sur erreurs réseau ou 5xx
+    const status = error.response?.status;
+    return !status || status >= 500 || error.code === 'ERR_NETWORK';
+  },
+};
+
 const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
   process.env.EXPO_PUBLIC_API_URL ||
@@ -39,16 +50,32 @@ http.interceptors.request.use(async (config) => {
   return config;
 });
 
-// 📩 Intercepteur RESPONSE: gestion des erreurs 401/403
+// 📩 Intercepteur RESPONSE: gestion des erreurs 401/403 + retry
 http.interceptors.response.use(
   (resp) => resp,
-  async (error: AxiosError) => {
+  async (error: AxiosError & { config?: any }) => {
+    const config = error.config;
     const status = (error.response?.status ?? 0) as number;
+
     if (status === 401 || status === 403) {
       // Purge du token et redirection vers l'écran de connexion
       await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
       resetToAuth();
+      return Promise.reject(error);
     }
+
+    // Retry logic
+    if (config && RETRY_CONFIG.retryCondition(error)) {
+      const retryCount = config._retryCount || 0;
+      if (retryCount < RETRY_CONFIG.maxRetries) {
+        config._retryCount = retryCount + 1;
+        const delay = RETRY_CONFIG.retryDelay * Math.pow(2, retryCount); // Exponential backoff
+        return new Promise((resolve) => {
+          setTimeout(() => resolve(http(config)), delay);
+        });
+      }
+    }
+
     return Promise.reject(error);
   }
 );
