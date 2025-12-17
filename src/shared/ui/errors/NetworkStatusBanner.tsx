@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { useTheme } from '../theme/provider';
-import { useTranslation } from '../locales/provider';
-import type { Theme } from '../theme/types';
+import { useTheme } from '../../theme/provider';
+import { useTranslation } from '../../locales/provider';
+import type { Theme } from '../../theme/types';
 
 /**
  * NetworkStatusBanner - Affiche une bannière quand il n'y a pas de connexion internet

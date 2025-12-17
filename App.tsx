@@ -19,8 +19,8 @@ import { NotificationProvider } from "./src/features/notifications/services/Noti
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
 import { ToastProvider } from "./src/shared/toast/ToastProvider";
 import { ToastContainer } from "./src/shared/toast/ToastContainer";
-import ErrorBoundary from "./src/shared/ui/ErrorBoundary";
-import NetworkStatusBanner from "./src/shared/ui/NetworkStatusBanner";
+import ErrorBoundary from "./src/shared/ui/errors/ErrorBoundary";
+import NetworkStatusBanner from "./src/shared/ui/errors/NetworkStatusBanner";
 import { navigationRef } from "./src/app/navigation/navigationRef";
 
 

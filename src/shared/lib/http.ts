@@ -7,6 +7,7 @@ import axios, { AxiosError } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_TOKEN_KEY } from "../constants";
 import { resetToAuth } from "../../app/navigation/navigationRef";
+import { createLogger } from "../utils/errors/errorHandler";
 
 // Configuration du retry
 const RETRY_CONFIG = {
@@ -54,10 +55,12 @@ http.interceptors.request.use(async (config) => {
 http.interceptors.response.use(
   (resp) => resp,
   async (error: AxiosError & { config?: any }) => {
+    const logger = createLogger('HTTP');
     const config = error.config;
     const status = (error.response?.status ?? 0) as number;
 
     if (status === 401 || status === 403) {
+      logger.warn(`Auth error ${status}, redirecting to login`);
       // Purge du token et redirection vers l'écran de connexion
       await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
       resetToAuth();
@@ -68,6 +71,7 @@ http.interceptors.response.use(
     if (config && RETRY_CONFIG.retryCondition(error)) {
       const retryCount = config._retryCount || 0;
       if (retryCount < RETRY_CONFIG.maxRetries) {
+        logger.info(`Retrying request (${retryCount + 1}/${RETRY_CONFIG.maxRetries})`, { url: config.url });
         config._retryCount = retryCount + 1;
         const delay = RETRY_CONFIG.retryDelay * Math.pow(2, retryCount); // Exponential backoff
         return new Promise((resolve) => {
@@ -76,6 +80,8 @@ http.interceptors.response.use(
       }
     }
 
+    // Log final error
+    logger.error('HTTP request failed', error);
     return Promise.reject(error);
   }
 );

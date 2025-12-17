@@ -1,7 +1,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useTheme } from '../theme/provider';
-import { useTranslation } from '../locales/provider';
+import { useTheme } from '../../theme/provider';
+import { useTranslation } from '../../locales/provider';
+import { createLogger } from '../../utils/errors/errorHandler';
 
 interface Props {
     children: ReactNode;
@@ -30,8 +31,9 @@ class ErrorBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-        console.error('ErrorBoundary caught an error:', error, errorInfo);
-        // TODO: Envoyer à un service de logging (Sentry, etc.)
+        const logger = createLogger('ErrorBoundary');
+        logger.error('Uncaught error in component tree', error, { errorInfo });
+        // Préparé pour envoi à Sentry, etc. en activant LOG_CONFIG.enableExternalLogging
     }
 
     render() {
