@@ -6,6 +6,7 @@
 import axios, { AxiosError } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_TOKEN_KEY } from "../constants";
+import { resetToAuth } from "../../app/navigation/navigationRef";
 
 const DEFAULT_BASE_URL =
   // Priorité aux variables Expo (prod/dev), sinon fallback local
@@ -38,14 +39,15 @@ http.interceptors.request.use(async (config) => {
   return config;
 });
 
-// 📩 Intercepteur RESPONSE: place pour gérer 401/403 globalement
+// 📩 Intercepteur RESPONSE: gestion des erreurs 401/403
 http.interceptors.response.use(
   (resp) => resp,
   async (error: AxiosError) => {
     const status = (error.response?.status ?? 0) as number;
     if (status === 401 || status === 403) {
-      // TODO (plus tard): purge token + redirect vers Login via un navigationRef
-      // await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+      // Purge du token et redirection vers l'écran de connexion
+      await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+      resetToAuth();
     }
     return Promise.reject(error);
   }

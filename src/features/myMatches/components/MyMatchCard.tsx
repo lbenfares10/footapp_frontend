@@ -214,9 +214,10 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   // === HEADER ===
   header: {
     padding: 0,
-    backgroundColor: theme.colors.accent.default + "10",
+    backgroundColor: 'transparent',
+    borderRadius: 20,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border.muted,
+    borderBottomColor: theme.colors.border.default,
   },
   headerBackground: {
     paddingHorizontal: 14,

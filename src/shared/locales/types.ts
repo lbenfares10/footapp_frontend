@@ -54,6 +54,8 @@ export interface CommonTranslations {
         loadFailed: string;
         saveFailed: string;
         unauthorized: string;
+        unexpected: string;
+        tryAgain: string;
     };
     niveaux: {
         0: string; // Débutant / Beginner

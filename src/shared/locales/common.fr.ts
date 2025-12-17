@@ -31,6 +31,8 @@ export const commonFr: CommonTranslations = {
         loadFailed: "Impossible de charger les données.",
         saveFailed: "Échec de la sauvegarde.",
         unauthorized: "Non autorisé.",
+        unexpected: "Erreur inattendue",
+        tryAgain: "Une erreur s'est produite. Essayez de redémarrer l'application.",
     },
     niveaux: {
         0: "Débutant",

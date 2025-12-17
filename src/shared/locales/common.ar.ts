@@ -31,6 +31,8 @@ export const commonAr: CommonTranslations = {
         loadFailed: "تعذر تحميل البيانات.",
         saveFailed: "فشل في الحفظ.",
         unauthorized: "غير مصرح.",
+        unexpected: "خطأ غير متوقع",
+        tryAgain: "حدث خطأ. حاول إعادة تشغيل التطبيق.",
     },
     niveaux: {
         0: "مبتدئ",

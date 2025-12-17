@@ -19,6 +19,8 @@ import { NotificationProvider } from "./src/features/notifications/services/Noti
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
 import { ToastProvider } from "./src/shared/toast/ToastProvider";
 import { ToastContainer } from "./src/shared/toast/ToastContainer";
+import ErrorBoundary from "./src/shared/ui/ErrorBoundary";
+import { navigationRef } from "./src/app/navigation/navigationRef";
 
 
 const AppContent = () => {
@@ -39,7 +41,7 @@ const AppContent = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme}>
         <StatusBar
           translucent
           barStyle={mode === "dark" ? "dark-content" : "light-content"}
@@ -58,19 +60,21 @@ export default function App() {
   return (
     <ThemeProvider>
       <LocaleProvider>
-        <AuthProvider>
-          <MessageProvider>
-            <KeyboardProvider>
-              <SafeAreaProvider>
-                <NotificationProvider>
-                  <ToastProvider>
-                    <AppContent />
-                  </ToastProvider>
-                </NotificationProvider>
-              </SafeAreaProvider>
-            </KeyboardProvider>
-          </MessageProvider>
-        </AuthProvider>
+        <ErrorBoundary>
+          <AuthProvider>
+            <MessageProvider>
+              <KeyboardProvider>
+                <SafeAreaProvider>
+                  <NotificationProvider>
+                    <ToastProvider>
+                      <AppContent />
+                    </ToastProvider>
+                  </NotificationProvider>
+                </SafeAreaProvider>
+              </KeyboardProvider>
+            </MessageProvider>
+          </AuthProvider>
+        </ErrorBoundary>
       </LocaleProvider>
     </ThemeProvider>
   );
