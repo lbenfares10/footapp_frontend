@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform,Text } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
@@ -9,12 +9,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../shared/theme/provider';
+import { useNotifications } from '../../../features/notifications/services/NotificationProvider';
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const { theme } = useTheme();
     const insets = useSafeAreaInsets();
+    const { unreadCount } = useNotifications(); 
 
     const getIconName = (routeName: string, focused: boolean): keyof typeof Ionicons.glyphMap => {
         switch (routeName) {
@@ -129,6 +131,10 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                         };
                     });
 
+                    const isBig = unreadCount > 9;
+                    const badgeSize = isBig ? 22 : 18;
+
+
                     return (
                         <AnimatedTouchable
                             key={route.key}
@@ -140,12 +146,42 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                             style={[styles.tabButton, animatedContainerStyle]}
                             activeOpacity={0.7}
                         >
-                            <Animated.View style={animatedIconStyle}>
+                            <Animated.View style={[animatedIconStyle, { position: 'relative' }]}>
                                 <Ionicons
                                     name={getIconName(route.name, isFocused)}
                                     size={isFocused ? 28 : 24}
                                     color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
                                 />
+                                {route.name === "Profile" && unreadCount > 0 && (
+                                <View
+                                    style={{
+                                    position: "absolute",
+                                    top: -10,
+                                    right: -8,
+                                    minWidth: unreadCount > 9 ? 26 : 18,
+                                    height: unreadCount > 9 ? 26 : 18,
+                                    borderRadius: unreadCount > 9 ? 13 : 9,
+                                    paddingHorizontal: unreadCount > 9 ? 4 : 0,
+                                    backgroundColor: "#E53935",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                    borderWidth: 1.5,
+                                    borderColor: theme.colors.bg.elevated,
+                                    zIndex: 20,
+                                    }}
+                                >
+                                    <Text
+                                    style={{
+                                        color: "#FFFFFF",
+                                        fontSize: unreadCount > 9 ? 11 : 12,
+                                        fontWeight: "700",
+                                    }}
+                                    >
+                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                    </Text>
+                                </View>
+                                )}
+
                             </Animated.View>
                             {/* <Animated.Text
                                 style={[

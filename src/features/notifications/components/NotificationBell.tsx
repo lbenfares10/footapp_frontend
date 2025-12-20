@@ -18,30 +18,30 @@ const NotificationsBell: React.FC<Props> = ({ navigation }) => {
       <View>
         <Ionicons
           name="notifications-outline"
-          size={26}        // cloche plus grande
+          size={32}        // cloche plus grande
           color="#FFFFFF"
         />
         {unreadCount > 0 && (
           <View
             style={{
               position: "absolute",
-              top: 0,
-              right: 0,
-              minWidth: 13,
-              height: 13,
-              borderRadius: 6.5,
+              top: -1,
+              right: 2,
+              minWidth: 16,
+              height: 19,
+              borderRadius: 10,
               backgroundColor: "#E53935",
               justifyContent: "center",
               alignItems: "center",
               paddingHorizontal: 2,
-              borderWidth: 1,
+              borderWidth: 1.5,
               borderColor: "#FFFFFF",
             }}
           >
             <Text
               style={{
                 color: "#FFFFFF",
-                fontSize: 8,   // texte plus petit
+                fontSize: 12,   // texte plus petit
                 fontWeight: "700",
               }}
             >

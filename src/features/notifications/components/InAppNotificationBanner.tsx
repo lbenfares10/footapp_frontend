@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNotifications } from "../services/NotificationProvider";
@@ -7,26 +7,18 @@ import type { Theme } from "../../../shared/theme/types";
 import { useTheme } from "../../../shared/theme/provider";
 
 export const InAppNotificationBanner: React.FC = () => {
-  const { notifications, markAsRead, openedAt } = useNotifications();
+  const { notifications, markAsRead } = useNotifications();
   const { theme } = useTheme();
   const navigation = useNavigation<any>();
-
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  // 🔥 seulement non lues ET plus récentes que l’ouverture
-  const current = notifications.find(
-    (n) => !n.read && n.createdAt > openedAt
-  );
+  // Prend la première non lue
+  const current = notifications.find((n) => !n.read && n.bannerVisible);
+  console.log("current notif:", current);
 
-  useEffect(() => {
-    if (!current) return;
-    const timer = setTimeout(() => {
-    }, 10_000);
-    return () => clearTimeout(timer);
-  }, [current, markAsRead]);
-
-
-  if (!current) return null;
+  if (!current) {
+    return null;
+  }
 
   const iconName =
     current.type === "success"
@@ -37,44 +29,56 @@ export const InAppNotificationBanner: React.FC = () => {
       ? "alert-circle-outline"
       : "information-circle-outline";
 
+  // ⬇️ même variable, mais avec les couleurs du thème
   const backgroundColor =
     current.type === "success"
-      ? "#2E7D32"
+      ? theme.colors.status.success
       : current.type === "error"
-      ? "#C62828"
+      ? theme.colors.status.danger
       : current.type === "warning"
-      ? "#EF6C00"
-      : "#1565C0";
+      ? theme.colors.status.warning
+      : theme.colors.status.info;
+
+  const textColor =
+    current.type === "success"
+      ? theme.colors.status.onSuccess
+      : current.type === "error"
+      ? theme.colors.status.onDanger
+      : current.type === "warning"
+      ? theme.colors.status.onWarning
+      : theme.colors.status.onInfo;
 
   const handlePress = () => {
-    // 👉 clic sur le bandeau : NAVIGATION SEULEMENT
     if (current.target) {
       navigation.navigate(current.target.screen, current.target.params);
     }
     markAsRead(current.id);
-
   };
 
   const handleClose = () => {
-    // 👉 clic sur la croix : mark as read (front + backend)
     markAsRead(current.id);
   };
 
   return (
     <TouchableOpacity
-      style={[styles.container, { backgroundColor }]}
+      style={[styles.container, { backgroundColor }]} // ⬅️ comme avant
       activeOpacity={0.9}
       onPress={handlePress}
     >
       <Ionicons
         name={iconName}
         size={20}
-        color="#FFFFFF"
+        color={textColor} // ⬅️ avant: "#FFFFFF"
         style={styles.icon}
       />
       <View style={{ flex: 1 }}>
-        <Text style={styles.title}>{current.title}</Text>
-        <Text style={styles.message} numberOfLines={2}>
+        <Text style={[styles.title, { color: textColor }]}>
+          {current.title}
+        </Text>
+        <Text
+          style={[styles.message, { color: textColor }]}
+          numberOfLines={2}
+        >
           {current.message}
         </Text>
       </View>
@@ -84,7 +88,7 @@ export const InAppNotificationBanner: React.FC = () => {
         style={styles.closeButton}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
-        <Ionicons name="close-outline" size={18} color="#FFFFFF" />
+        <Ionicons name="close-outline" size={18} color={textColor} />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -102,7 +106,7 @@ const createStyles = (theme: Theme) =>
       borderRadius: 12,
       flexDirection: "row",
       alignItems: "center",
-      shadowColor: "#000",
+      shadowColor: theme.colors.shadow.default, // avant: "#000"
       shadowOpacity: 0.18,
       shadowRadius: 10,
       shadowOffset: { width: 0, height: 6 },
@@ -111,13 +115,13 @@ const createStyles = (theme: Theme) =>
     },
     icon: { marginRight: 8 },
     title: {
-      color: "#FFFFFF",
+      // la couleur est surchargée via { color: textColor }
       fontWeight: "700",
       fontSize: 14,
       marginBottom: 2,
     },
     message: {
-      color: "#F5F5F5",
+      // pareil, surchargée via { color: textColor }
       fontSize: 13,
     },
     closeButton: {

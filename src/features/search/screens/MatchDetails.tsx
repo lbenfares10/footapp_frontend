@@ -29,27 +29,36 @@ import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
 
 // Composants
 import PendingRequests from "../components/PendingRequests";
+import UserMatchAction from "../components/UserMatchAction";
 
-// Provider
+// Provider / hooks
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useMatchActions } from "../hooks/useMatchActions";
+import mapMatchToEditParams from "../../../shared/utils/mapMatchToEditParams ";
+import type { Match } from "../../../data/dto/Match";
 
 export default function MatchDetails({ route }: any) {
   const id = route?.params?.id as number;
 
-  const { user } = useAuth(); // 👈 utilisateur courant
+  const { user } = useAuth();
   const userId = user?.id ?? null;
+
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+
   const navigation = useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
 
   // --- Navigation vers le profil d'un utilisateur ---
-  const handleUserPress = useCallback((participant: any) => {
-    navigation.navigate("UserProfile", { user: participant });
-  }, [navigation]);
+  const handleUserPress = useCallback(
+    (participant: any) => {
+      navigation.navigate("UserProfile", { user: participant });
+    },
+    [navigation]
+  );
 
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<Match |null >(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
   const [showVoteModal, setShowVoteModal] = useState(false);
@@ -67,9 +76,9 @@ export default function MatchDetails({ route }: any) {
     }
   }, [id]);
 
-  console.log("MatchDetails render", { id, data });
+  const { handleParticipate, handleCancelParticipation, handleCancelRequest } =
+    useMatchActions(userId, loadMatch);
 
-  // au montage, on charge les données
   useEffect(() => {
     (async () => {
       await loadMatch();
@@ -157,7 +166,11 @@ export default function MatchDetails({ route }: any) {
   if (!data) {
     return (
       <View style={styles.center}>
-        <Ionicons name="football-outline" size={64} color={theme.colors.text.secondary} />
+        <Ionicons
+          name="football-outline"
+          size={64}
+          color={theme.colors.text.secondary}
+        />
         <Text style={styles.errorTitle}>Match introuvable</Text>
         <Text style={styles.errorText}>
           Ce match n’existe plus ou a été supprimé.
@@ -170,6 +183,7 @@ export default function MatchDetails({ route }: any) {
   const d = new Date(data.dateHeure);
   const isOwner = userId != null && data.createur?.id === userId;
   const needsApproval = isOwner && data.autoAccept === false;
+
   const demandes: any[] = data.demandes ?? [];
   const participants: any[] = data.participants ?? [];
   const offresBallons: any[] = data.offresBallons ?? [];
@@ -185,16 +199,13 @@ export default function MatchDetails({ route }: any) {
   }));
 
   const demandesEnrichies = demandes.map((u: any) => ({
-    id: u.id,
-    nom: u.nom,
-    prenom: u.prenom,
+    ...u,
     hasOfferedBall: offresBallons.some((o: any) => o.id === u.id),
   }));
 
   const latitude = data.terrain?.latitude;
   const longitude = data.terrain?.longitude;
-  const hasCoords =
-    typeof latitude === "number" && typeof longitude === "number";
+  const hasCoords = typeof latitude === "number" && typeof longitude === "number";
 
   const formattedDate = d.toLocaleDateString("fr-FR", {
     weekday: "long",
@@ -202,10 +213,16 @@ export default function MatchDetails({ route }: any) {
     month: "long",
     day: "numeric",
   });
+
   const formattedTime = d.toLocaleTimeString("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
   });
+
+  const userIsParticipant = participants.some((p: any) => p.id === userId);
+  const userIsInPending = demandes.some((u: any) => u.id === userId);
+
+
 
   return (
     <View style={{ flex: 1 }}>
@@ -221,7 +238,11 @@ export default function MatchDetails({ route }: any) {
             <Text style={styles.headerSubtitle}>{formattedTime}</Text>
           </View>
           <View style={styles.headerIcon}>
-            <Ionicons name="football-outline" size={32} color={theme.colors.text.inverse} />
+            <Ionicons
+              name="football-outline"
+              size={32}
+              color={theme.colors.text.inverse}
+            />
           </View>
         </View>
 
@@ -230,7 +251,11 @@ export default function MatchDetails({ route }: any) {
           <Text style={styles.cardTitle}>Détails du match</Text>
 
           <View style={styles.row}>
-            <Ionicons name="people-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons
+              name="people-outline"
+              size={20}
+              color={theme.colors.accent.default}
+            />
             <View style={styles.rowText}>
               <Text style={styles.label}>Participants</Text>
               <Text style={styles.value}>
@@ -240,7 +265,11 @@ export default function MatchDetails({ route }: any) {
           </View>
 
           <View style={styles.row}>
-            <Ionicons name="map-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons
+              name="map-outline"
+              size={20}
+              color={theme.colors.accent.default}
+            />
             <View style={styles.rowText}>
               <Text style={styles.label}>Terrain</Text>
               <Text style={styles.value}>{data.terrain?.nom ?? "-"}</Text>
@@ -248,7 +277,11 @@ export default function MatchDetails({ route }: any) {
           </View>
 
           <View style={styles.row}>
-            <Ionicons name="location-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons
+              name="location-outline"
+              size={20}
+              color={theme.colors.accent.default}
+            />
             <View style={styles.rowText}>
               <Text style={styles.label}>Adresse</Text>
               <Text style={styles.value}>{data.terrain?.adresse ?? "-"}</Text>
@@ -256,7 +289,11 @@ export default function MatchDetails({ route }: any) {
           </View>
 
           <View style={styles.row}>
-            <Ionicons name="home-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons
+              name="home-outline"
+              size={20}
+              color={theme.colors.accent.default}
+            />
             <View style={styles.rowText}>
               <Text style={styles.label}>Ville</Text>
               <Text style={styles.value}>{data.terrain?.ville ?? "-"}</Text>
@@ -264,12 +301,15 @@ export default function MatchDetails({ route }: any) {
           </View>
 
           <View style={styles.row}>
-            <Ionicons name="person-outline" size={20} color={theme.colors.accent.default} />
+            <Ionicons
+              name="person-outline"
+              size={20}
+              color={theme.colors.accent.default}
+            />
             <View style={styles.rowText}>
               <Text style={styles.label}>Organisateur</Text>
               <Text style={styles.value}>
-                {data.createur?.prenom}{" "}
-                {data.createur?.nom ?? data.createur?.email}
+                {data.createur?.prenom} {data.createur?.nom ?? data.createur?.email}
               </Text>
             </View>
           </View>
@@ -281,7 +321,11 @@ export default function MatchDetails({ route }: any) {
 
           {data.description ? (
             <View style={styles.row}>
-              <Ionicons name="chatbubble-outline" size={20} color={theme.colors.accent.default} />
+              <Ionicons
+                name="chatbubble-outline"
+                size={20}
+                color={theme.colors.accent.default}
+              />
               <View style={styles.rowText}>
                 <Text style={styles.label}>Description</Text>
                 <Text style={styles.value}>{data.description}</Text>
@@ -293,14 +337,23 @@ export default function MatchDetails({ route }: any) {
             <Ionicons
               name="pricetag-outline"
               size={20}
-              color={data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default}
+              color={
+                data.prixParPersonne === 0
+                  ? theme.colors.status.success
+                  : theme.colors.accent.default
+              }
             />
             <View style={styles.rowText}>
               <Text style={styles.label}>Tarif</Text>
               <Text
                 style={[
                   styles.value,
-                  { color: data.prixParPersonne === 0 ? theme.colors.status.success : theme.colors.accent.default },
+                  {
+                    color:
+                      data.prixParPersonne === 0
+                        ? theme.colors.status.success
+                        : theme.colors.accent.default,
+                  },
                 ]}
               >
                 {data.prixParPersonne === 0
@@ -312,16 +365,28 @@ export default function MatchDetails({ route }: any) {
 
           <View style={styles.row}>
             <Ionicons
-              name={data.hasBallon ? "checkmark-circle-outline" : "close-circle-outline"}
+              name={
+                data.hasBallon
+                  ? "checkmark-circle-outline"
+                  : "close-circle-outline"
+              }
               size={20}
-              color={data.hasBallon ? theme.colors.status.success : theme.colors.status.warning}
+              color={
+                data.hasBallon
+                  ? theme.colors.status.success
+                  : theme.colors.status.warning
+              }
             />
             <View style={styles.rowText}>
               <Text style={styles.label}>Ballon</Text>
               <Text
                 style={[
                   styles.value,
-                  { color: data.hasBallon ? theme.colors.status.success : theme.colors.status.warning },
+                  {
+                    color: data.hasBallon
+                      ? theme.colors.status.success
+                      : theme.colors.status.warning,
+                  },
                 ]}
               >
                 {data.hasBallon
@@ -333,10 +398,19 @@ export default function MatchDetails({ route }: any) {
 
           {demandes.length > 0 && (
             <View style={styles.row}>
-              <Ionicons name="time-outline" size={20} color={theme.colors.status.warning} />
+              <Ionicons
+                name="time-outline"
+                size={20}
+                color={theme.colors.status.warning}
+              />
               <View style={styles.rowText}>
                 <Text style={styles.label}>Demandes</Text>
-                <Text style={[styles.value, { color: theme.colors.status.warning }]}>
+                <Text
+                  style={[
+                    styles.value,
+                    { color: theme.colors.status.warning },
+                  ]}
+                >
                   {demandes.length} joueur(s) en attente
                 </Text>
               </View>
@@ -350,6 +424,7 @@ export default function MatchDetails({ route }: any) {
             <Text style={styles.cardTitle}>
               Participants ({participantsEnrichis.length})
             </Text>
+
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -395,7 +470,6 @@ export default function MatchDetails({ route }: any) {
           </View>
         )}
 
-
         {/* === VOTE MVP === */}
         {canVote && (
           <View style={styles.card}>
@@ -408,7 +482,11 @@ export default function MatchDetails({ route }: any) {
               onPress={() => setShowVoteModal(true)}
               activeOpacity={0.8}
             >
-              <Ionicons name="trophy-outline" size={20} color={theme.colors.accent.onAccent} />
+              <Ionicons
+                name="trophy-outline"
+                size={20}
+                color={theme.colors.accent.onAccent}
+              />
               <Text style={styles.voteButtonText}>Voter pour le MVP</Text>
             </TouchableOpacity>
           </View>
@@ -420,6 +498,7 @@ export default function MatchDetails({ route }: any) {
             <Text style={styles.cardTitle}>
               Demandes en attente ({demandes.length})
             </Text>
+
             {demandes.length === 0 ? (
               <Text style={styles.sub}>Aucune demande.</Text>
             ) : (
@@ -428,20 +507,24 @@ export default function MatchDetails({ route }: any) {
                 actingId={acting}
                 onAccept={accept}
                 onReject={reject}
-              />)}
+              />
+            )}
           </View>
         )}
 
         {/* === MINI CARTE === */}
         {hasCoords && (
           <View style={styles.card}>
-            {/* Lien google map */}
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => openInMaps(latitude, longitude, data.terrain?.nom)}
               style={styles.navRow}
             >
-              <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+              <Ionicons
+                name="navigate-outline"
+                size={20}
+                color={theme.colors.accent.default}
+              />
               <View style={styles.rowText}>
                 <Text style={styles.label}>Navigation</Text>
                 <Text style={styles.value}>Ouvrir dans Google Maps</Text>
@@ -453,13 +536,16 @@ export default function MatchDetails({ route }: any) {
               />
             </TouchableOpacity>
 
-            {/* Lien Waze */}
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => openInWaze(latitude, longitude)}
               style={[styles.navRow, { marginTop: 8 }]}
             >
-              <Ionicons name="navigate-outline" size={20} color={theme.colors.accent.default} />
+              <Ionicons
+                name="navigate-outline"
+                size={20}
+                color={theme.colors.accent.default}
+              />
               <View style={styles.rowText}>
                 <Text style={styles.label}>Navigation</Text>
                 <Text style={styles.value}>Ouvrir dans Waze</Text>
@@ -471,7 +557,6 @@ export default function MatchDetails({ route }: any) {
               />
             </TouchableOpacity>
 
-            {/* La map fait juste office d’aperçu, non interactive */}
             <View style={styles.mapContainer}>
               <MapView
                 style={{ flex: 1 }}
@@ -485,7 +570,7 @@ export default function MatchDetails({ route }: any) {
                 zoomEnabled={false}
                 rotateEnabled={false}
                 pitchEnabled={false}
-                pointerEvents="none"  // ← empêche tout clic/touch sur la map
+                pointerEvents="none"
               >
                 <Marker
                   coordinate={{ latitude, longitude }}
@@ -496,6 +581,42 @@ export default function MatchDetails({ route }: any) {
             </View>
           </View>
         )}
+
+        {/* === ACTION UTILISATEUR (participer / annuler etc.) === */}
+        <UserMatchAction
+          userId={userId}
+          isParticipant={userIsParticipant}
+          isPending={userIsInPending}
+          isFull={participants.length >= data.nbJoueursMax}
+          matchId={id}
+          hasBallon={data.hasBallon ?? false}
+          onParticipate={handleParticipate}
+          onCancelParticipation={handleCancelParticipation}
+          onCancelRequest={handleCancelRequest}
+        />
+
+        {/* ✅ BOUTON MODIFIER (vers Publish) */}
+        {isOwner && !isFinished && (
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={[styles.ctaButton, styles.editButton]}
+              onPress={() => 
+                navigation.navigate("Publish", { 
+                  initialMatch: mapMatchToEditParams(data)
+                })
+              }
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="create-outline"
+                size={20}
+                color={theme.colors.accent.onAccent}
+              />
+              <Text style={styles.ctaButtonText}>Modifier ce match</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
       </ScrollView>
 
       {/* Modal de vote */}
@@ -508,6 +629,7 @@ export default function MatchDetails({ route }: any) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Voter pour le MVP</Text>
+
             <ScrollView style={{ maxHeight: 300 }}>
               {voteCandidates.map((p: any) => (
                 <TouchableOpacity
@@ -518,20 +640,34 @@ export default function MatchDetails({ route }: any) {
                 >
                   <View style={styles.avatarWrapper}>
                     {p.photoUrl ? (
-                      <Image source={{ uri: p.photoUrl }} style={styles.avatarSmall} />
+                      <Image
+                        source={{ uri: p.photoUrl }}
+                        style={styles.avatarSmall}
+                      />
                     ) : (
                       <View style={[styles.avatarSmall, styles.avatarFallback]}>
-                        <MaterialIcons name="person" size={20} color={theme.colors.text.inverse} />
+                        <MaterialIcons
+                          name="person"
+                          size={20}
+                          color={theme.colors.text.inverse}
+                        />
                       </View>
                     )}
                   </View>
+
                   <Text style={styles.candidateName}>
                     {p.prenom} {p.nom}
                   </Text>
-                  <Ionicons name="chevron-forward" size={20} color={theme.colors.text.muted} />
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={20}
+                    color={theme.colors.text.muted}
+                  />
                 </TouchableOpacity>
               ))}
             </ScrollView>
+
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setShowVoteModal(false)}
@@ -546,230 +682,280 @@ export default function MatchDetails({ route }: any) {
 }
 
 // --- styles ---
-const createStyles = (theme: Theme) => StyleSheet.create({
-  screen: {
-    padding: 16,
-    paddingBottom: 120,
-    backgroundColor: theme.colors.bg.surface,
-    flexGrow: 1,
-  },
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: theme.colors.bg.surface,
-  },
-  loaderText: {
-    marginTop: 12,
-    color: theme.colors.text.secondary,
-  },
-  errorTitle: {
-    marginTop: 16,
-    fontSize: 18,
-    fontWeight: "600",
-    color: theme.colors.text.primary,
-  },
-  errorText: {
-    marginTop: 8,
-    color: theme.colors.text.secondary,
-    textAlign: "center",
-    paddingHorizontal: 24,
-  },
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    screen: {
+      padding: 16,
+      paddingBottom: "30%",
+      backgroundColor: theme.colors.bg.surface,
+      flexGrow: 1,
+    },
 
-  // header
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: theme.colors.accent.default,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-  },
-  headerLeft: {
-    flex: 1,
-  },
-  headerTitle: {
-    color: theme.colors.text.inverse,
-    fontSize: 22,
-    fontWeight: "700",
-  },
-  headerSubtitle: {
-    color: theme.colors.text.inverse,
-    opacity: 0.9,
-    marginTop: 4,
-  },
-  headerIcon: {
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 12,
-  },
+    center: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: theme.colors.bg.surface,
+    },
 
-  // cards
-  card: {
-    backgroundColor: theme.colors.bg.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: theme.colors.border.default,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: theme.colors.text.primary,
-    marginBottom: 12,
-  },
+    loaderText: {
+      marginTop: 12,
+      color: theme.colors.text.secondary,
+    },
 
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 8,
-  },
-  rowText: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  label: {
-    fontSize: 13,
-    color: theme.colors.text.secondary,
-  },
-  value: {
-    fontSize: 15,
-    color: theme.colors.text.primary,
-    fontWeight: "500",
-  },
+    errorTitle: {
+      marginTop: 16,
+      fontSize: 18,
+      fontWeight: "600",
+      color: theme.colors.text.primary,
+    },
 
-  // participants
-  participant: {
-    width: 90,
-    marginRight: 12,
-    alignItems: "center",
-  },
+    errorText: {
+      marginTop: 8,
+      color: theme.colors.text.secondary,
+      textAlign: "center",
+      paddingHorizontal: 24,
+    },
+    // header
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      backgroundColor: theme.colors.accent.default,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+    },
 
-  avatarWrapper: {
-    position: "relative",
-  },
+    headerLeft: {
+      flex: 1,
+    },
 
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: theme.colors.bg.surface,
-  },
+    headerTitle: {
+      color: theme.colors.text.inverse,
+      fontSize: 22,
+      fontWeight: "700",
+    },
 
-  avatarFallback: {
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: theme.colors.accent.default,
-  },
+    headerSubtitle: {
+      color: theme.colors.text.inverse,
+      opacity: 0.9,
+      marginTop: 4,
+    },
 
-  ballBadge: {
-    position: "absolute",
-    bottom: -2,
-    right: -2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: theme.colors.status.success,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: theme.colors.bg.surface,
-  },
-  participantName: {
-    marginTop: 6,
-    fontSize: 13,
-    fontWeight: "600",
-    color: theme.colors.text.primary,
-    textAlign: "center",
-  },
-  participantLevel: {
-    fontSize: 11,
-    color: theme.colors.text.secondary,
-    textAlign: "center",
-  },
-  sub: {
-    color: theme.colors.text.secondary,
-    fontSize: 13,
-  },
-  // map
-  mapContainer: {
-    marginTop: 12,
-    height: 200,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  navRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  voteButton: {
-    marginTop: 12,
-    backgroundColor: theme.colors.accent.default,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  voteButtonText: {
-    color: theme.colors.accent.onAccent,
-    fontWeight: "600",
-    marginLeft: 8,
-  },
-  modalOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    zIndex: 999,
-  },
-  modalContent: {
-    backgroundColor: theme.colors.bg.surface,
-    borderRadius: 16,
-    padding: 16,
-    width: "100%",
-    maxHeight: "80%",
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: theme.colors.text.primary,
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  candidateRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border.muted,
-  },
-  avatarSmall: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: theme.colors.bg.surface,
-  },
-  candidateName: {
-    flex: 1,
-    marginLeft: 12,
-    fontSize: 16,
-    color: theme.colors.text.primary,
-    fontWeight: "500",
-  },
-  closeButton: {
-    marginTop: 16,
-    alignItems: "center",
-    paddingVertical: 12,
-  },
-  closeButtonText: {
-    color: theme.colors.text.secondary,
-    fontWeight: "600",
-  },
-});
+    headerIcon: {
+      justifyContent: "center",
+      alignItems: "center",
+      marginLeft: 12,
+    },
+
+    // cards
+    card: {
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+    },
+
+    cardTitle: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: theme.colors.text.primary,
+      marginBottom: 12,
+    },
+
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginTop: 8,
+    },
+
+    rowText: {
+      flex: 1,
+      marginLeft: 10,
+    },
+
+    label: {
+      fontSize: 13,
+      color: theme.colors.text.secondary,
+    },
+
+    value: {
+      fontSize: 15,
+      color: theme.colors.text.primary,
+      fontWeight: "500",
+    },
+
+    // participants
+    participant: {
+      width: 90,
+      marginRight: 12,
+      alignItems: "center",
+    },
+
+    avatarWrapper: {
+      position: "relative",
+    },
+
+    avatar: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: theme.colors.bg.surface,
+    },
+
+    avatarFallback: {
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: theme.colors.accent.default,
+    },
+
+    ballBadge: {
+      position: "absolute",
+      bottom: -2,
+      right: -2,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: theme.colors.status.success,
+      justifyContent: "center",
+      alignItems: "center",
+      borderWidth: 2,
+      borderColor: theme.colors.bg.surface,
+    },
+
+    participantName: {
+      marginTop: 6,
+      fontSize: 13,
+      fontWeight: "600",
+      color: theme.colors.text.primary,
+      textAlign: "center",
+    },
+
+    participantLevel: {
+      fontSize: 11,
+      color: theme.colors.text.secondary,
+      textAlign: "center",
+    },
+
+    sub: {
+      color: theme.colors.text.secondary,
+      fontSize: 13,
+    },
+
+    // map
+    mapContainer: {
+      marginTop: 12,
+      height: 200,
+      borderRadius: 12,
+      overflow: "hidden",
+    },
+
+    navRow: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+
+    voteButton: {
+      marginTop: 12,
+      backgroundColor: theme.colors.accent.default,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 12,
+      borderRadius: 12,
+    },
+
+    voteButtonText: {
+      color: theme.colors.accent.onAccent,
+      fontWeight: "600",
+      marginLeft: 8,
+    },
+
+    modalOverlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: "rgba(0,0,0,0.5)",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 24,
+      zIndex: 999,
+    },
+
+    modalContent: {
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: 16,
+      padding: 16,
+      width: "100%",
+      maxHeight: "80%",
+    },
+
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: theme.colors.text.primary,
+      marginBottom: 16,
+      textAlign: "center",
+    },
+
+    candidateRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.border.muted,
+    },
+
+    avatarSmall: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: theme.colors.bg.surface,
+    },
+
+    candidateName: {
+      flex: 1,
+      marginLeft: 12,
+      fontSize: 16,
+      color: theme.colors.text.primary,
+      fontWeight: "500",
+    },
+
+    closeButton: {
+      marginTop: 16,
+      alignItems: "center",
+      paddingVertical: 12,
+    },
+
+    closeButtonText: {
+      color: theme.colors.text.secondary,
+      fontWeight: "600",
+    },
+
+    // ✅ CTA édition
+    ctaButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 14,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      backgroundColor: theme.colors.accent.default,
+      marginTop: 12,
+    },
+
+    editButton: {
+      backgroundColor: theme.colors.status.warning,
+    },
+
+    ctaButtonText: {
+      color: theme.colors.accent.onAccent,
+      fontWeight: "600",
+      fontSize: 16,
+      marginLeft: 8,
+    },
+  });

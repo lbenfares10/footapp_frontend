@@ -8,19 +8,23 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_TOKEN_KEY } from "../constants";
 
 const DEFAULT_BASE_URL =  process.env.EXPO_PUBLIC_API_URL ||
-   "http://192.168.1.157:8081";   //"http://10.0.2.2:8081";
+   "http://10.0.2.2:8081";   //"";http://192.168.1.157:8081  // si tu utilises pas un émulateur Android
 
 export const http = axios.create({
     baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !
     timeout: 15_000,
   });
   
-// 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
+
+  // 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
 http.interceptors.request.use(async (config) => {
+  const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
+  console.log("📡 Requête →", fullUrl);
   try {
     // ⛔ NE PAS AJOUTER DE TOKEN POUR /api/auth/*
     const url = config.url ?? "";
     if (url.startsWith("/api/auth")) {
+  
       return config; // on sort avant d'ajouter le header
     }
 

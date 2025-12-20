@@ -9,6 +9,8 @@ import HelpSupport from "../../../features/profil/screens/HelpSupport";
 import PrivacyPolicy from "../../../features/profil/screens/PrivacyPolicy";
 import TermsConditions from "../../../features/profil/screens/TermsConditions";
 import About from "../../../features/profil/screens/About";
+import { NotificationsScreen } from "../../../features/notifications/screens/NotificationsScreen";
+import NotificationsBell from "../../../features/notifications/components/NotificationBell";
 
 const Stack = createNativeStackNavigator();
 
@@ -27,7 +29,10 @@ export default function ProfileStack() {
       <Stack.Screen
         name="ProfileMain"
         component={ProfileOverview}
-        options={{ title: t.profil.profile.title }}
+        options={({ navigation }) => ({
+          title: t.profil.profile.title,
+          headerRight: () => <NotificationsBell navigation={navigation} />, 
+        })}
       />
       <Stack.Screen
         name="EditProfile"
@@ -58,6 +63,11 @@ export default function ProfileStack() {
         name="TermsConditions"
         component={TermsConditions}
         options={{ title: t.profil.terms.title }}
+      />
+      <Stack.Screen
+              name="Notifications"
+              component={NotificationsScreen}
+              options={{ title: "Notifications" }}
       />
     </Stack.Navigator>
   );

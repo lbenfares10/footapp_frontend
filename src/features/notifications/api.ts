@@ -29,4 +29,16 @@ export const notificationService = {
       params: { userId }
     });
   },
+
+  delete: async (id: number, userId: number): Promise<void> => {
+    await http.delete(`/api/notifications/${id}`, {
+      params: { userId },
+    });
+  },
+
+  deleteAll: async (userId: number): Promise<void> => {
+    await http.delete("/api/notifications", {
+      params: { userId },
+    });
+  },
 };

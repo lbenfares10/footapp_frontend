@@ -40,25 +40,30 @@ export async function geocodeCityByName(
   //console.log("[geocodeCityByName] fetch URL =", url);
 
   // 3. Appel HTTP
-  const resp = await fetch(url, {
-    headers: {
-      "User-Agent": USER_AGENT,
-      "Accept-Language": "fr",
-    },
-  });
 
-  console.log(
-    "[geocodeCityByName] response status =",
-    resp.status,
-    resp.statusText
-  );
+  let resp: Response | null = null;
+
+  try {
+    resp = await fetch(url, {
+      headers: {
+        "User-Agent": USER_AGENT,
+        "Accept-Language": "fr",
+      },
+    });
+  } catch (error) {
+    console.log("[geocodeCityByName] fetch error =", error);
+    throw new Error("Erreur de géocodage Opendatasoft");
+  }
+
+  if (!resp) return null;
+  //console.log( "[geocodeCityByName] response status =",resp.status,resp.statusText);
 
   if (!resp.ok) {
     const text = await resp.text().catch(() => "");
     console.log("[geocodeCityByName] body on error =", text);
     throw new Error("Erreur de géocodage Opendatasoft");
   }
-
+   
   // 4. Parsing de la réponse JSON
   const data = await resp.json();
   //console.log("[geocodeCityByName] raw data =", data);

@@ -15,20 +15,20 @@ const CARD_WIDTH = Dimensions.get("window").width - 32;
 
 type Props = {
   item: Match;
-  userId: number; // ➕ ID utilisateur connecté
+  userId: number;
   onDetails: (id: number) => void;
   onParticipate: (id: number) => void;
-  onCancelParticipation: (id: number) => void; // ➕ nouveau
-  onCancelRequest: (id: number) => void; // ➕ nouveau
+  onCancelParticipation: (id: number) => void;
+  onCancelRequest: (id: number) => void;
 };
 
-export default function MatchCard({ 
-  item, 
-  userId, 
-  onDetails, 
-  onParticipate, 
-  onCancelParticipation, 
-  onCancelRequest 
+export default function MatchCard({
+  item,
+  userId,
+  onDetails,
+  onParticipate,
+  onCancelParticipation,
+  onCancelRequest,
 }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -50,12 +50,11 @@ export default function MatchCard({
   const ratio = Math.min(participants / item.nbJoueursMax, 1);
   const remaining = item.nbJoueursMax - participants;
 
-  const statusColor =
-    full
-      ? theme.colors.status.warning
-      : ratio >= 0.7
-      ? theme.colors.status.success
-      : "#ffffff";
+  const statusColor = full
+    ? theme.colors.status.warning
+    : ratio >= 0.7
+    ? theme.colors.status.success
+    : theme.colors.text.inverse; // texte sur header vert
 
   const statusLabel = full
     ? "Complet"
@@ -70,20 +69,21 @@ export default function MatchCard({
   const priceIsFree =
     item.prixParPersonne === 0 || item.prixParPersonne == null;
 
-  // ➕ Helpers pour état utilisateur
-  const isUserParticipant = (match: Match, userId: number): boolean => {
-    return match.participants?.some(p => p.id === userId) ?? false;
-  };
+  const isUserParticipant = (match: Match, userId: number): boolean =>
+    match.participants?.some((p) => p.id === userId) ?? false;
 
-  const isUserInPending = (match: Match, userId: number): boolean => {
-    return match.demandes?.some(d => d.id === userId) ?? false;
-  };
+  const isUserInPending = (match: Match, userId: number): boolean =>
+    match.demandes?.some((d) => d.id === userId) ?? false;
 
   const userIsParticipant = isUserParticipant(item, userId);
   const userIsInPending = isUserInPending(item, userId);
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
+      onPress={() => onDetails(item.id)}
+    >
       {/* HEADER COLORÉ */}
       <View style={styles.coloredHeader}>
         <View style={styles.headerLeft}>
@@ -93,7 +93,11 @@ export default function MatchCard({
 
         <View style={styles.headerRight}>
           <View style={styles.formatPill}>
-            <Ionicons name="football-outline" size={16} color="#fff" />
+            <Ionicons
+              name="football-outline"
+              size={16}
+              color={theme.colors.accent.onAccent}
+            />
             <Text style={styles.formatText}>{item.format}</Text>
           </View>
           <Text style={[styles.statusText, { color: statusColor }]}>
@@ -102,7 +106,7 @@ export default function MatchCard({
         </View>
       </View>
 
-      {/* CONTENU BLANC */}
+      {/* CONTENU */}
       <View style={styles.content}>
         {/* TERRAIN */}
         <View style={styles.terrainRow}>
@@ -117,7 +121,7 @@ export default function MatchCard({
               {item.terrain?.nom ?? "Terrain"}
             </Text>
             <Text style={styles.terrainSub} numberOfLines={1}>
-              {item.terrain?.adresse ?? "-"} • {item.terrain?.ville ?? "-"}
+              {`${item.terrain?.adresse ?? "-"} • ${item.terrain?.ville ?? "-"}`}
             </Text>
           </View>
         </View>
@@ -209,57 +213,77 @@ export default function MatchCard({
             onPress={() => onDetails(item.id)}
             activeOpacity={0.9}
           >
-            <Ionicons name="eye-outline" size={18} color={theme.colors.accent.onAccent} />
+            <Ionicons
+              name="eye-outline"
+              size={18}
+              color={theme.colors.accent.onAccent}
+            />
             <Text style={styles.primaryBtnText}>Détails</Text>
           </TouchableOpacity>
 
-          {/* ➕ LOGIQUE CONDITIONNELLE */}
           {userIsParticipant ? (
-            // UTILISATEUR PARTICIPANT → ANNULER (ROUGE)
             <TouchableOpacity
               style={[styles.secondaryBtn, styles.cancelParticipationBtn]}
               onPress={() => onCancelParticipation(item.id)}
               activeOpacity={0.9}
             >
-              <Ionicons name="close-circle-outline" size={18} color="#fff" />
+              <Ionicons
+                name="close-circle-outline"
+                size={18}
+                color={theme.colors.status.onDanger}
+              />
               <Text style={styles.cancelParticipationText}>Annuler</Text>
             </TouchableOpacity>
           ) : userIsInPending ? (
-            // UTILISATEUR EN ATTENTE → ANNULER DEMANDE
             <TouchableOpacity
               style={styles.secondaryBtn}
               onPress={() => onCancelRequest(item.id)}
               activeOpacity={0.9}
             >
-              <Ionicons name="time-outline" size={18} color={theme.colors.accent.default} />
+              <Ionicons
+                name="time-outline"
+                size={18}
+                color={theme.colors.accent.default}
+              />
               <Text style={styles.secondaryBtnText}>Annuler demande</Text>
             </TouchableOpacity>
           ) : full ? (
-            // MATCH COMPLET → DÉSACTIVÉ
             <TouchableOpacity
               style={[styles.secondaryBtn, styles.secondaryBtnDisabled]}
-              disabled={true}
+              disabled
               activeOpacity={0.9}
             >
-              <Ionicons name="close-circle-outline" size={18} color={theme.colors.status.warning} />
-              <Text style={[styles.secondaryBtnText, { color: theme.colors.status.warning }]}>
+              <Ionicons
+                name="close-circle-outline"
+                size={18}
+                color={theme.colors.status.warning}
+              />
+              <Text
+                style={[
+                  styles.secondaryBtnText,
+                  { color: theme.colors.status.warning },
+                ]}
+              >
                 Complet
               </Text>
             </TouchableOpacity>
           ) : (
-            // NORMAL → PARTICIPER
             <TouchableOpacity
               style={styles.secondaryBtn}
               onPress={() => onParticipate(item.id)}
               activeOpacity={0.9}
             >
-              <Ionicons name="checkmark-outline" size={18} color={theme.colors.accent.default} />
+              <Ionicons
+                name="checkmark-outline"
+                size={18}
+                color={theme.colors.accent.default}
+              />
               <Text style={styles.secondaryBtnText}>Participer</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -270,8 +294,8 @@ const createStyles = (theme: Theme) =>
       borderRadius: 22,
       marginVertical: 8,
       overflow: "hidden",
-      backgroundColor: theme.colors.bg.surface,
-      shadowColor: "#000",
+      backgroundColor: theme.colors.bg.elevated,
+      shadowColor: theme.colors.shadow.default,
       shadowOpacity: 0.08,
       shadowRadius: 10,
       shadowOffset: { width: 0, height: 6 },
@@ -294,13 +318,14 @@ const createStyles = (theme: Theme) =>
     dayText: {
       fontSize: 15,
       fontWeight: "700",
-      color: "#fff",
+      color: theme.colors.accent.onAccent,
       textTransform: "capitalize",
     },
     timeText: {
       marginTop: 2,
       fontSize: 13,
-      color: "#ffffffcc",
+      color: theme.colors.accent.onAccent,
+      opacity: 0.8,
     },
     headerRight: {
       alignItems: "flex-end",
@@ -311,11 +336,11 @@ const createStyles = (theme: Theme) =>
       borderRadius: 999,
       paddingHorizontal: 10,
       paddingVertical: 4,
-      backgroundColor: "#ffffff22",
+      backgroundColor: "rgba(255,255,255,0.15)",
       marginBottom: 4,
     },
     formatText: {
-      color: "#fff",
+      color: theme.colors.accent.onAccent,
       fontWeight: "700",
       fontSize: 13,
       marginLeft: 6,
@@ -323,7 +348,7 @@ const createStyles = (theme: Theme) =>
     statusText: {
       fontSize: 13,
       fontWeight: "600",
-      color: "#fff",
+      color: theme.colors.accent.onAccent,
     },
 
     content: {
@@ -388,7 +413,7 @@ const createStyles = (theme: Theme) =>
     },
     progressBackground: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: theme.colors.border.default,
+      backgroundColor: theme.colors.border.muted,
     },
     progressFill: {
       height: "100%",
@@ -430,7 +455,7 @@ const createStyles = (theme: Theme) =>
       alignItems: "center",
     },
     primaryBtnText: {
-      color: "#fff",
+      color: theme.colors.accent.onAccent,
       fontWeight: "700",
       marginLeft: 6,
       fontSize: 14,
@@ -455,7 +480,6 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.accent.default,
       fontSize: 14,
     },
-    // ➕ NOUVEAUX STYLES
     cancelParticipationBtn: {
       backgroundColor: theme.colors.status.danger,
       borderColor: theme.colors.status.danger + "55",
@@ -463,7 +487,7 @@ const createStyles = (theme: Theme) =>
     cancelParticipationText: {
       marginLeft: 6,
       fontWeight: "700",
-      color: "#fff",
+      color: theme.colors.status.onDanger,
       fontSize: 14,
     },
   });

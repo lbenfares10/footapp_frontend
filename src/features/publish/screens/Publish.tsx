@@ -8,19 +8,27 @@ import {
   StatusBar,
 } from "react-native";
 import * as Location from "expo-location";
-import { GestureHandlerRootView, GestureDetector, Gesture } from "react-native-gesture-handler";
+import {
+  GestureHandlerRootView,
+  GestureDetector,
+  Gesture,
+} from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { Terrain } from "../../../data/dto/Terrain";  // ✅ Import du type
+
 import TerrainMap from "../components/TerrainMap";
 import MatchForm from "../components/MatchForm";
+import { Terrain } from "../../../data/dto/Terrain";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { SearchStackParamList } from "../../../app/navigation/types";
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const SNAP_POINTS = {
   MIN: SCREEN_HEIGHT * 0.2,
@@ -28,12 +36,26 @@ const SNAP_POINTS = {
   MAX: SCREEN_HEIGHT * 0.95,
 };
 
-export default function Publish() {
-  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+type Props = NativeStackScreenProps<SearchStackParamList, "Publish">;
+
+export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUTE navigation
+  const initialMatch = route.params?.initialMatch; // ⬅️ présent en mode édition
+  const isEditMode = !!initialMatch;
+
+  const [userLocation, setUserLocation] =
+    useState<{ latitude: number; longitude: number } | null>(null);
   const [addMode, setAddMode] = useState(false);
 
-  // ✅ Utilise directement Terrain au lieu de TerrainData
-  const [terrainData, setTerrainData] = useState<Omit<Terrain, 'id'> | null>(null);
+  // terrainData utilisé par MatchForm (Terrain sans id)
+  const [terrainData, setTerrainData] = useState<Omit<Terrain, "id"> | null>(
+    initialMatch?.terrain ? {
+      nom: initialMatch.terrain!.nom,      
+      ville: initialMatch.terrain!.ville,
+      adresse: initialMatch.terrain!.adresse,
+      latitude: initialMatch.terrain!.latitude!,
+      longitude: initialMatch.terrain!.longitude!,
+    } : null
+  );
 
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
   const startY = useSharedValue(0);
@@ -45,19 +67,28 @@ export default function Publish() {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permission refusée", "Active la localisation pour utiliser cette fonctionnalité.");
+        Alert.alert(
+          "Permission refusée",
+          "Active la localisation pour utiliser cette fonctionnalité."
+        );
         return;
       }
       const loc = await Location.getCurrentPositionAsync({});
-      const curr = { latitude: loc.coords.latitude, longitude: loc.coords.longitude };
+      const curr = {
+        latitude: loc.coords.latitude,
+        longitude: loc.coords.longitude,
+      };
       setUserLocation(curr);
     })();
   }, []);
 
   const onSelectMarker = useCallback(
-    async (terrain: any, details?: any, coords?: { latitude: number; longitude: number }) => {
+    async (
+      terrain: any,
+      details?: any,
+      coords?: { latitude: number; longitude: number }
+    ) => {
       if (coords && details) {
-        // ✅ Crée un objet Terrain sans l'id
         setTerrainData({
           nom: details?.nom || "",
           ville: details?.ville || "",
@@ -72,12 +103,17 @@ export default function Publish() {
   );
 
   const resetForm = () => {
-    setTerrainData(null);
-    setAddMode(false);
-    translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
+    if (isEditMode) {
+      // après modification, on revient à l’écran précédent (ex: MatchDetails)
+      navigation.goBack();
+    } else {
+      // création : on reset comme avant
+      setTerrainData(null);
+      setAddMode(false);
+      translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
+    }
   };
 
-  // ✅ Fonction pour auto-expand à MAX quand l'utilisateur tape
   const expandToMax = () => {
     translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.MAX, {
       damping: 20,
@@ -91,7 +127,10 @@ export default function Publish() {
     })
     .onUpdate((event) => {
       const newY = startY.value + event.translationY;
-      if (newY >= SCREEN_HEIGHT - SNAP_POINTS.MAX && newY <= SCREEN_HEIGHT - SNAP_POINTS.MIN) {
+      if (
+        newY >= SCREEN_HEIGHT - SNAP_POINTS.MAX &&
+        newY <= SCREEN_HEIGHT - SNAP_POINTS.MIN
+      ) {
         translateY.value = newY;
       }
     })
@@ -101,9 +140,15 @@ export default function Publish() {
 
       let snapTo = SNAP_POINTS.DEFAULT;
 
-      const distToMin = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MIN));
-      const distToDefault = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.DEFAULT));
-      const distToMax = Math.abs(currentY - (SCREEN_HEIGHT - SNAP_POINTS.MAX));
+      const distToMin = Math.abs(
+        currentY - (SCREEN_HEIGHT - SNAP_POINTS.MIN)
+      );
+      const distToDefault = Math.abs(
+        currentY - (SCREEN_HEIGHT - SNAP_POINTS.DEFAULT)
+      );
+      const distToMax = Math.abs(
+        currentY - (SCREEN_HEIGHT - SNAP_POINTS.MAX)
+      );
 
       if (Math.abs(velocityY) > 500) {
         if (velocityY > 0) {
@@ -131,25 +176,18 @@ export default function Publish() {
     transform: [{ translateY: translateY.value }],
   }));
 
-  // ✅ Crée une valeur par défaut si terrainData est null
-  const defaultTerrain: Omit<Terrain, 'id'> = {
+  const defaultTerrain: Omit<Terrain, "id"> = {
     nom: "",
     ville: "",
     adresse: "",
-    latitude: undefined,
-    longitude: undefined,
+    latitude: undefined as any,
+    longitude: undefined as any,
   };
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.root}>
-        {/* Faut ajouter dans le fichier android/app/src/main/AndroidManifest.xml et rebuild : 
-            <meta-data
-              android:name="com.google.android.geo.API_KEY"
-              android:value="AIzaSyAcw9TobqTBsUlIuEq5JSl_SD1WNjtfKo8"/>  
-        */}
-
         <TerrainMap
           userLocation={userLocation}
           onSelectTerrain={onSelectMarker}
@@ -166,14 +204,16 @@ export default function Publish() {
               </View>
 
               <View style={styles.titleArea}>
-                <Text style={styles.title}>Publier un match</Text>
+                <Text style={styles.title}>
+                  {isEditMode ? "Modifier un match" : "Publier un match"}
+                </Text>
               </View>
             </Animated.View>
           </GestureDetector>
 
-          {/* ✅ Passe terrainData avec la valeur par défaut */}
           <MatchForm
             terrainData={terrainData || defaultTerrain}
+            initialMatch={initialMatch} // ⬅️ clé du mode édition
             onSuccess={resetForm}
             onFormFocus={expandToMax}
           />
@@ -183,49 +223,50 @@ export default function Publish() {
   );
 }
 
-const createStyles = (theme: Theme) => StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: theme.colors.bg.surface
-  },
-  bottomSheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: SCREEN_HEIGHT,
-    backgroundColor: theme.colors.bg.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    shadowColor: theme.colors.shadow.default,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  dragHandle: {
-    width: '100%',
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    backgroundColor: 'transparent',
-  },
-  dragIndicator: {
-    width: 40,
-    height: 5,
-    backgroundColor: theme.colors.border.default,
-    borderRadius: 3,
-  },
-  titleArea: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: 'transparent',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: theme.colors.text.primary,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: theme.colors.bg.surface,
+    },
+    bottomSheet: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 0,
+      height: SCREEN_HEIGHT,
+      backgroundColor: theme.colors.bg.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      shadowColor: theme.colors.shadow.default,
+      shadowOffset: { width: 0, height: -2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 10,
+      elevation: 5,
+    },
+    dragHandle: {
+      width: "100%",
+      height: 40,
+      justifyContent: "center",
+      alignItems: "center",
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      backgroundColor: "transparent",
+    },
+    dragIndicator: {
+      width: 40,
+      height: 5,
+      backgroundColor: theme.colors.border.default,
+      borderRadius: 3,
+    },
+    titleArea: {
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      backgroundColor: "transparent",
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: theme.colors.text.primary,
+    },
+  });

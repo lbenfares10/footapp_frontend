@@ -12,6 +12,7 @@ export function mapToInAppNotification(dto: NotificationDto): InAppNotification 
     target: dto.matchId
     ? { screen: 'MatchDetails', params: { id: dto.matchId } }
     : undefined,  
+    bannerVisible: true,
   };
 }
 

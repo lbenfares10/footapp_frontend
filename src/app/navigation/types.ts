@@ -2,6 +2,9 @@ import { DrawerNavigationProp, DrawerScreenProps } from "@react-navigation/drawe
 import { NavigatorScreenParams } from "@react-navigation/native";
 import { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack";
 import { User } from "../../data/dto/User";
+import { Terrain } from "../../features/publish/components/TerrainMap";
+import { Match } from "../../data/dto/Match";
+import { EditMatchParams } from "../../data/types/EditMatchParams";
 
 /** ----- Root ----- */
 export type RootStackParamList = {
@@ -42,6 +45,9 @@ export type SearchStackParamList = {
   MatchDetails: { id: number };  // Param requis pour ID du match
   UserProfile: { user: User };   // Param requis pour afficher le profil d'un utilisateur
   Notifications: undefined;      // Écran des notifications
+  Publish: {           
+    initialMatch?: EditMatchParams;
+  };  
 };
 
 export type MyMatchesStackParamList = {

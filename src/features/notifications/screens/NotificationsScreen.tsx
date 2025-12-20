@@ -5,6 +5,7 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -13,34 +14,86 @@ import { useNotifications } from "../services/NotificationProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { InAppNotification } from "../../../data/types/InAppNotification";
-
 export const NotificationsScreen: React.FC = () => {
-  const { notifications, markAsRead, markAllAsRead } = useNotifications();
+  const {
+    notifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    deleteAllNotifications,
+  } = useNotifications();
+
   const { theme } = useTheme();
   const navigation = useNavigation<any>();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const handlePressNotification = useCallback(
     (notif: InAppNotification) => {
-      // 1) mark as read (id est une string)
       markAsRead(notif.id);
-
-      // 2) si target existe, on navigue
       if (notif.target?.screen) {
-        navigation.navigate(notif.target.screen, notif.target.params ?? {});
+        navigation.navigate("Search", {
+          screen: notif.target.screen,
+          params: notif.target.params ?? {},
+        });
       }
     },
     [markAsRead, navigation]
   );
 
+  const handleDeleteNotification = useCallback(
+    (notif: InAppNotification) => {
+      deleteNotification(notif.id);
+    },
+    [deleteNotification]
+  );
+
+  const handleDeleteAll = useCallback(() => {
+    if (!notifications.length) return;
+    Alert.alert(
+      "Supprimer toutes les notifications",
+      "Cette action est définitive. Continuer ?",
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Supprimer tout",
+          style: "destructive",
+          onPress: () => {
+            deleteAllNotifications();
+          },
+        },
+      ]
+    );
+  }, [notifications.length, deleteAllNotifications]);
+
   return (
     <View style={styles.screen}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Notifications</Text>
-        {notifications.some((n) => !n.read) && (
-          <TouchableOpacity onPress={markAllAsRead}>
-            <Text style={styles.markAll}>Tout marquer comme lu</Text>
-          </TouchableOpacity>
+        {notifications.length > 0 && (
+          <>
+            <TouchableOpacity
+              onPress={markAllAsRead}
+              style={styles.actionLeft}
+            >
+              <Ionicons
+                name="checkmark-done-outline"
+                size={18}
+                color={theme.colors.accent.default}
+              />
+              <Text style={styles.actionTextPrimary}>Tout lu</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={handleDeleteAll}
+              style={styles.actionRight}
+            >
+              <Ionicons
+                name="trash-outline"
+                size={18}
+                color={theme.colors.status.danger}
+              />
+              <Text style={styles.actionTextDanger}>Tout supprimer</Text>
+            </TouchableOpacity>
+          </>
         )}
       </View>
 
@@ -50,43 +103,58 @@ export const NotificationsScreen: React.FC = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <Text style={styles.empty}>
-            Tu n’as aucune notification pour l’instant.
+            Tu n'as aucune notification pour l'instant.
           </Text>
         }
         renderItem={({ item }) => (
-          <TouchableOpacity
-            style={[styles.item, !item.read && styles.itemUnread]}
-            onPress={() => handlePressNotification(item)}
-          >
-            <View style={styles.itemIcon}>
+          <View style={[styles.item, !item.read && styles.itemUnread]}>
+            <TouchableOpacity
+              style={styles.itemContent}
+              onPress={() => handlePressNotification(item)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.itemIcon}>
+                <Ionicons
+                  name={
+                    item.type === "success"
+                      ? "checkmark-circle-outline"
+                      : item.type === "error"
+                      ? "close-circle-outline"
+                      : item.type === "warning"
+                      ? "alert-circle-outline"
+                      : "information-circle-outline"
+                  }
+                  size={20}
+                  color={
+                    item.read
+                      ? theme.colors.text.secondary
+                      : theme.colors.accent.default
+                  }
+                />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemTitle}>{item.title}</Text>
+                <Text style={styles.itemMessage} numberOfLines={2}>
+                  {item.message}
+                </Text>
+              </View>
+
+              {!item.read && <View style={styles.unreadDot} />}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.deleteButton}
+              onPress={() => handleDeleteNotification(item)}
+              hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
+            >
               <Ionicons
-                name={
-                  item.type === "success"
-                    ? "checkmark-circle-outline"
-                    : item.type === "error"
-                    ? "close-circle-outline"
-                    : item.type === "warning"
-                    ? "alert-circle-outline"
-                    : "information-circle-outline"
-                }
-                size={20}
-                color={
-                  item.read
-                    ? theme.colors.text.secondary
-                    : theme.colors.accent.default
-                }
+                name="trash-outline"
+                size={18}
+                color={theme.colors.status.danger}
               />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.itemTitle}>{item.title}</Text>
-              <Text style={styles.itemMessage} numberOfLines={2}>
-                {item.message}
-              </Text>
-            </View>
-
-            {!item.read && <View style={styles.unreadDot} />}
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         )}
       />
     </View>
@@ -97,6 +165,7 @@ const createStyles = (theme: Theme) =>
   StyleSheet.create({
     screen: {
       flex: 1,
+      paddingBottom: "25%",
       backgroundColor: theme.colors.bg.surface,
     },
     headerRow: {
@@ -107,15 +176,25 @@ const createStyles = (theme: Theme) =>
       paddingTop: 12,
       paddingBottom: 8,
     },
-    title: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: theme.colors.text.primary,
+    actionLeft: {
+      flexDirection: "row",
+      alignItems: "center",
     },
-    markAll: {
-      fontSize: 13,
+    actionRight: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    actionTextPrimary: {
+      marginLeft: 4,
+      fontSize: 15,              // ↑ au lieu de 13
       color: theme.colors.accent.default,
-      fontWeight: "600",
+      fontWeight: "700",         // plus bold
+    },
+    actionTextDanger: {
+      marginLeft: 4,
+      fontSize: 13,
+      color: theme.colors.status.danger,
+      fontWeight: "500",
     },
     listContent: {
       paddingHorizontal: 12,
@@ -129,6 +208,7 @@ const createStyles = (theme: Theme) =>
     item: {
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "space-between",
       paddingVertical: 10,
       paddingHorizontal: 10,
       borderRadius: 12,
@@ -140,6 +220,11 @@ const createStyles = (theme: Theme) =>
     itemUnread: {
       backgroundColor: theme.colors.bg.elevated ?? theme.colors.bg.surface,
       borderColor: theme.colors.accent.default + "55",
+    },
+    itemContent: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexShrink: 1,
     },
     itemIcon: {
       marginRight: 10,
@@ -160,5 +245,11 @@ const createStyles = (theme: Theme) =>
       borderRadius: 4,
       backgroundColor: theme.colors.accent.default,
       marginLeft: 8,
+    },
+    deleteButton: {
+      marginLeft: 8,
+      padding: 8,
+      justifyContent: "center",
+      alignItems: "center",
     },
   });

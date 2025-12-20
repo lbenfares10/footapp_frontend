@@ -5,11 +5,17 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useRef,
 } from "react";
 import { notificationService } from "../api";
 import { mapToInAppNotifications } from "../../../shared/utils/notificationMapper";
 import { InAppNotification } from "../../../data/types/InAppNotification";
 import { NotificationContextValue } from "../../../data/types/NotificationContextValue";
+import { Client } from "@stomp/stompjs";
+import {
+  createNotificationsClient,
+  attachNotificationsHandlers,
+} from "./notificationsWsClient";
 import { useAuth } from "../../auth/provider/AuthProvider";
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(
@@ -21,11 +27,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
   const [loading, setLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const userId = user?.id;
-
   // moment où le provider est monté = ouverture de session/app
   const [openedAt] = useState(() => Date.now());
+
+  const stompClientRef = useRef<Client | null>(null);
 
   //console.log("NOTIFICATIONS STATE:", notifications);
 
@@ -81,19 +88,75 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     [userId, loadFromBackend]
   );
 
+  const deleteNotification = useCallback(
+    async (id: string) => {
+      if (!userId) return;
+  
+      try {
+        await notificationService.delete(parseInt(id, 10), userId);
+        await loadFromBackend(); 
+      } catch (error) {
+        console.error("Erreur delete notification:", error);
+      }
+    },
+    [userId, loadFromBackend]
+  );
+  
+  const deleteAllNotifications = useCallback(
+    async () => {
+      if (!userId) return;
+  
+      try {
+        await notificationService.deleteAll(userId);
+        await loadFromBackend(); 
+      } catch (error) {
+        console.error("Erreur delete all notifications:", error);
+      }
+    },
+    [userId]
+  );
+  
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  // Connexion WebSocket notifications
   useEffect(() => {
-    if (userId) {
-      loadFromBackend();
-
-      const interval = setInterval(() => {
-        loadFromBackend();
-      }, 30000);
-
-      return () => clearInterval(interval);
-    }
-  }, [userId, loadFromBackend]);
+    if (!userId || !token) return;
+  
+    const client = createNotificationsClient(token);
+  
+    attachNotificationsHandlers(client, (newNotifs) => {
+      setNotifications((prev) => {
+        const merged = [...newNotifs, ...prev];
+  
+        // Auto-hide bannières après 5s (sans toucher à read)
+        newNotifs.forEach((n) => {
+          setTimeout(() => {
+            setNotifications((innerPrev) =>
+              innerPrev.map((notif) =>
+                notif.id === n.id ? { ...notif, bannerVisible: false } : notif
+              )
+            );
+          }, 4000);
+        });
+  
+        return merged;
+      });
+    });
+  
+    console.log("[WS NOTIF] Activation du client STOMP");
+    client.activate(); // 👈 IMPORTANT
+  
+    stompClientRef.current = client;
+  
+    return () => {
+      if (stompClientRef.current) {
+        console.log("[WS NOTIF] Deactivate STOMP client");
+        stompClientRef.current.deactivate();
+        stompClientRef.current = null;
+      }
+    };
+  }, [userId, token]);
+  
 
   return (
     <NotificationContext.Provider
@@ -106,6 +169,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         markAllAsRead,
         loadFromBackend,
         openedAt,
+        deleteNotification, 
+        deleteAllNotifications
       }}
     >
       {children}
@@ -122,3 +187,4 @@ export const useNotifications = () => {
   }
   return ctx;
 };
+

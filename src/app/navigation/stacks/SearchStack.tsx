@@ -35,10 +35,9 @@ export default function SearchStack() {
         component={SearchHome}
         options={({ navigation }) => ({
           title: "Rechercher",
-          headerRight: () => <NotificationsBell navigation={navigation} />,
         })}
       />
-
+      
       <Stack.Screen
         name="SearchResults"
         component={SearchResults}
@@ -57,11 +56,6 @@ export default function SearchStack() {
         options={{ title: t.profil.userProfile.title }}
       />
 
-      <Stack.Screen
-        name="Notifications"
-        component={NotificationsScreen}
-        options={{ title: "Notifications" }}
-      />
     </Stack.Navigator>
   );
 }

@@ -13,6 +13,7 @@ export type CreateMatchBody = {
   terrain: Omit<Terrain, 'id'>;               // ✅ Utilise le type Terrain
 };
 
+export type UpdateMatchBody = CreateMatchBody;
 
 // ✅ Créer un match
 export async function createMatch(
@@ -98,5 +99,19 @@ export async function deleteTerrain(id: number): Promise<void> {
   } catch (error: any) {
     console.error(`Erreur lors de la suppression du terrain ${id}:`, error);
     throw new Error(getHttpErrorMessage(error, "Impossible de supprimer ce terrain"));
+  }
+}
+
+export async function updateMatch(
+  matchId: number,
+  body: UpdateMatchBody,
+  params: { createurId: number }
+) {
+  try {
+    const { data } = await http.put(`/api/matches/${matchId}`, body, { params });
+    return data;
+  } catch (error: any) {
+    console.error("Erreur lors de la modification du match:", error);
+    throw new Error(getHttpErrorMessage(error, "Impossible de modifier le match"));
   }
 }
