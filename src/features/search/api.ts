@@ -19,6 +19,7 @@ export async function fetchMatchesList(params: {
   try {
   if (ville && formattedDate) {
     const loc = await geocodeCityByName(ville);
+    //console.log("Geocoded location for city", ville, ":", loc);
     if (loc) {
       return await fetchMatchesByRadius({
         lat: loc.latitude,
@@ -190,4 +191,32 @@ export async function annulerDemande(matchId: number, userId: number): Promise<M
     params: { userId }
   });
   return data;
+}
+
+export async function updatePushToken(userId: number, expoPushToken: string) {
+  const apiURL = `/api/users/${userId}/push-token`;
+  try {
+    await http.put(apiURL, { userId, expoPushToken });
+  } catch (e) {
+    console.log("⚠️ Impossible d enregistrer le push token, on continue quand même", e);
+  }
+}
+
+export async function proposeBall(matchId: number, userId: number): Promise<Match> {
+    const res = await http.post<Match>(
+      `/api/matches/${matchId}/proposer-ballon`, // 👈 retiré le slash final
+      null,
+      { params: { userId } }
+    );
+  
+    return res.data;
+  }
+
+
+export async function participateInMatch(matchId: number, userId: number): Promise<"pending" | "accepted"> {
+    const res = await http.post(`/api/matches/${matchId}/participer/${userId}`);
+    const updated = res.data;
+
+    // Convention d’API existante: autoAccept === false => en attente
+    return updated?.autoAccept === false ? "pending" : "accepted";
 }

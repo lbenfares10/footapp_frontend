@@ -9,3 +9,13 @@ export async function updateUserAPI(userId: number, patch: Partial<any>) {
     throw new Error(getHttpErrorMessage(err, "Impossible de mettre à jour le profil"));
   }
 }
+
+
+export async function updatePushToken(userId: number, expoPushToken: string) {
+  const apiURL = `/api/users/${userId}/push-token`;
+  try {
+    await http.put(apiURL, { userId, expoPushToken });
+  } catch (e) {
+    console.log("⚠️ Impossible d enregistrer le push token, on continue quand même", e);
+  }
+}

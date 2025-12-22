@@ -3,11 +3,11 @@ import { http } from "../../shared/lib/http";
 
 export const notificationService = {
   getNotifications: async (userId: number): Promise<NotificationDto[]> => {
-    console.log("Fetching notifications for userId:", userId);
+    //console.log("Fetching notifications for userId:", userId);
     const response = await http.get('/api/notifications', {
       params: { userId }
     });
-    console.log("Fetched notifications:", response.data);
+    //console.log("Fetched notifications:", response.data);
     return response.data;
   },
 
@@ -27,6 +27,18 @@ export const notificationService = {
   markAllAsRead: async (userId: number): Promise<void> => {
     await http.post('/api/notifications/mark-all-read', null, {
       params: { userId }
+    });
+  },
+
+  delete: async (id: number, userId: number): Promise<void> => {
+    await http.delete(`/api/notifications/${id}`, {
+      params: { userId },
+    });
+  },
+
+  deleteAll: async (userId: number): Promise<void> => {
+    await http.delete("/api/notifications", {
+      params: { userId },
     });
   },
 };

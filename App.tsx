@@ -1,5 +1,4 @@
-// React
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -22,6 +21,7 @@ import { ToastContainer } from "./src/shared/toast/ToastContainer";
 import ErrorBoundary from "./src/shared/ui/errors/ErrorBoundary";
 import NetworkStatusBanner from "./src/shared/ui/errors/NetworkStatusBanner";
 import { navigationRef } from "./src/app/navigation/navigationRef";
+import usePushNotifications from "./src/features/notifications/hooks/usePushNotifications";
 
 
 const AppContent = () => {
@@ -39,6 +39,8 @@ const AppContent = () => {
     },
     fonts: DefaultTheme.fonts,
   }), [theme, mode]);
+
+  const pushToken = usePushNotifications();
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

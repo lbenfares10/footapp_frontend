@@ -241,6 +241,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   React.useEffect(() => {
     setVille(terrainData.ville);
     setNomTerrain(terrainData.nom);
+    setNomTerrain(terrainData.nom);
     setAdresse(terrainData.adresse);
   }, [terrainData]);
 
@@ -400,7 +401,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
           ville,
           adresse,
           latitude: terrainData.latitude,
-          longitude: terrainData.longitude,
+          longitude: terrainData.longitude
         },
       };
 
@@ -552,9 +553,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               onPress={() => {
                 const num = parseInt(nbJoueursMax) || 0;
                 const minPlayers = format ? FORMAT_CONFIG[format] : 10;
-                if (num > minPlayers) {
-                  setNbJoueursMax((num - 1).toString());
-                }
+                if (num > minPlayers) setNbJoueursMax(String(num - 1));
               }}
             >
               <Text style={styles.counterButtonText}>−</Text>
@@ -569,9 +568,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               onChangeText={(text) => {
                 const num = parseInt(text) || 0;
                 const minPlayers = format ? FORMAT_CONFIG[format] : 10;
-                if (num >= minPlayers) {
-                  setNbJoueursMax(text);
-                }
+                if (num >= minPlayers) setNbJoueursMax(text);
               }}
               placeholderTextColor={theme.colors.text.secondary}
               onFocus={onFormFocus}
@@ -582,7 +579,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               style={styles.counterButton}
               onPress={() => {
                 const num = parseInt(nbJoueursMax) || 0;
-                setNbJoueursMax((num + 1).toString());
+                setNbJoueursMax(String(num + 1));
               }}
             >
               <Text style={styles.counterButtonText}>+</Text>

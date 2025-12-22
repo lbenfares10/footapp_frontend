@@ -9,4 +9,5 @@ export type InAppNotification = {
     screen: string;
     params?: any;
   };
+  bannerVisible: boolean;
 };

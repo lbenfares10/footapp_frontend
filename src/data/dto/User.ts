@@ -9,4 +9,5 @@ export interface User {
     positionPreferee?: number; // ID numérique (1: Gardien, 2: Défenseur, 3: Milieu, 4: Attaquant)
     photoUrl?: string;
     mvpCount?: number;
+    expoPushToken?: string | null; // Token pour notifications push (optionnel)
 }

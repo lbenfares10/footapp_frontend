@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { View, Text, Switch, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { getBool, setSetting, SETTINGS_KEYS } from "../services/settings";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
+import { useAuth } from "../../auth/provider/AuthProvider";
+import usePushNotifications from "../../notifications/hooks/usePushNotifications";
+import { updatePushToken } from "../api"; // adapte le chemin
 import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
 
@@ -13,11 +16,12 @@ export default function Settings() {
   const { theme, mode, setMode } = useTheme();
   const { t, language, setLanguage } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
+  const { expoPushToken, requestPermissions } = usePushNotifications();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [notifications, setNotifications] = useState<boolean>(false);
 
-  // Affiche l'état du thème actuel (suit le système par défaut, ou la préférence utilisateur)
   const isDarkMode = theme.isDark;
 
   useEffect(() => {
@@ -32,17 +36,37 @@ export default function Settings() {
     })();
   }, [t]);
 
-  const toggleNotifications = async (val: boolean) => {
+  const toggleNotifications = useCallback(async (val: boolean) => {
     setNotifications(val);
+
+    if (val && user?.id) {
+      // Activer : demander permissions + token
+      try {
+        const token = await requestPermissions();
+        if (token) {
+          await updatePushToken(user.id, token);
+          console.log('✅ Token push enregistré');
+        } else {
+          Alert.alert('Notifications', 'Permissions nécessaires pour les notifications');
+          setNotifications(false); // Remettre à false si échec
+          return;
+        }
+      } catch (error) {
+        console.error('Erreur activation notifs:', error);
+        Alert.alert('Erreur', 'Impossible d\'activer les notifications');
+        setNotifications(false);
+        return;
+      }
+    }
+
     try {
       await setSetting(SETTINGS_KEYS.notifications, val);
     } catch {
       toast.error(t.profil.settings.errors.saveFailed);
     }
-  };
+  }, [user?.id, requestPermissions, t]);
 
   const toggleDarkMode = (val: boolean) => {
-    // Change le mode du thème global via le ThemeProvider
     setMode(val ? "dark" : "light");
   };
 
@@ -56,7 +80,6 @@ export default function Settings() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t.profil.settings.preferences}</Text>
 
@@ -110,7 +133,6 @@ export default function Settings() {
           </TouchableOpacity>
         </View>
       </View>
-
     </ScrollView>
   );
 }

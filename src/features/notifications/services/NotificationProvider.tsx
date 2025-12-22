@@ -1,24 +1,41 @@
-// src/features/notifications/screens/NotificationProvider.tsx
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+// src/features/notifications/services/NotificationProvider.tsx
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
 import { notificationService } from "../api";
 import { mapToInAppNotifications } from "../../../shared/utils/notificationMapper";
 import { InAppNotification } from "../../../data/types/InAppNotification";
 import { NotificationContextValue } from "../../../data/types/NotificationContextValue";
-import { useAuth } from "../../auth/provider/AuthProvider"; // ➕ AJOUTÉ
+import { Client } from "@stomp/stompjs";
+import {
+  createNotificationsClient,
+  attachNotificationsHandlers,
+} from "./notificationsWsClient";
+import { useAuth } from "../../auth/provider/AuthProvider";
 
-const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
+const NotificationContext = createContext<NotificationContextValue | undefined>(
+  undefined
+);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
   const [loading, setLoading] = useState(false);
-  const { user } = useAuth(); // ➕ Récupère userId
-  const userId = user?.id; // ➕
+  const { user, token } = useAuth();
+  const userId = user?.id;
+  // moment où le provider est monté = ouverture de session/app
+  const [openedAt] = useState(() => Date.now());
 
-  console.log("NOTIFICATIONS STATE:", notifications);
+  const stompClientRef = useRef<Client | null>(null);
 
-  // ➕ CORRIGÉ : utilise userId
+  //console.log("NOTIFICATIONS STATE:", notifications);
+
   const loadFromBackend = useCallback(async () => {
     if (!userId) {
       console.log("Pas d'utilisateur connecté, skip notifications");
@@ -31,62 +48,115 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       const backendNotifications = mapToInAppNotifications(dtos);
       setNotifications(backendNotifications);
     } catch (error) {
-      console.error('Erreur chargement notifications backend:', error);
+      console.error("Erreur chargement notifications backend:", error);
     } finally {
       setLoading(false);
     }
-  }, [userId]); // ➕ dépendance userId
+  }, [userId]);
 
-  // Ta logique existante showNotification (in-app uniquement)
-  const showNotification: NotificationContextValue["showNotification"] = useCallback((n) => {
-    setNotifications((prev) => [
-      {
-        ...n,
-        read: false,
-        createdAt: Date.now(),
-      },
-      ...prev,
-    ]);
-  }, []);
-
-  // ➕ CORRIGÉ : utilise userId
-  const markAsRead = useCallback(async (id: string) => {
-    if (!userId) return;
-    
-    try {
-      await notificationService.markAsRead(parseInt(id), userId);
+  // ici, showNotification ne crée rien, il peut juste forcer un refresh si tu veux
+  const showNotification: NotificationContextValue["showNotification"] =
+    useCallback(async () => {
       await loadFromBackend();
-    } catch (error) {
-      console.error('Erreur mark as read:', error);
-    }
-  }, [userId, loadFromBackend]);
+    }, [loadFromBackend]);
 
-  // ➕ CORRIGÉ : utilise userId
-  const markAllAsRead = useCallback(async () => {
-    if (!userId) return;
-    
-    try {
-      await notificationService.markAllAsRead(userId);
-      await loadFromBackend();
-    } catch (error) {
-      console.error('Erreur mark all:', error);
-    }
-  }, [userId, loadFromBackend]);
+  const markAsRead = useCallback(
+    async (id: string) => {
+      if (!userId) return;
 
+      try {
+        await notificationService.markAsRead(parseInt(id, 10), userId);
+        await loadFromBackend();
+      } catch (error) {
+        console.error("Erreur mark as read:", error);
+      }
+    },
+    [userId, loadFromBackend]
+  );
+
+  const markAllAsRead = useCallback(
+    async () => {
+      if (!userId) return;
+
+      try {
+        await notificationService.markAllAsRead(userId);
+        await loadFromBackend();
+      } catch (error) {
+        console.error("Erreur mark all:", error);
+      }
+    },
+    [userId, loadFromBackend]
+  );
+
+  const deleteNotification = useCallback(
+    async (id: string) => {
+      if (!userId) return;
+  
+      try {
+        await notificationService.delete(parseInt(id, 10), userId);
+        await loadFromBackend(); 
+      } catch (error) {
+        console.error("Erreur delete notification:", error);
+      }
+    },
+    [userId, loadFromBackend]
+  );
+  
+  const deleteAllNotifications = useCallback(
+    async () => {
+      if (!userId) return;
+  
+      try {
+        await notificationService.deleteAll(userId);
+        await loadFromBackend(); 
+      } catch (error) {
+        console.error("Erreur delete all notifications:", error);
+      }
+    },
+    [userId]
+  );
+  
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // ➕ CORRIGÉ : load seulement si userId dispo
+  // Connexion WebSocket notifications
   useEffect(() => {
-    if (userId) {
-      loadFromBackend();
-      
-      const interval = setInterval(() => {
-        loadFromBackend();
-      }, 30000);
-
-      return () => clearInterval(interval);
-    }
-  }, [userId, loadFromBackend]); // ➕ dépendance userId
+    if (!userId || !token) return;
+  
+    const client = createNotificationsClient(token);
+  
+    attachNotificationsHandlers(client, (newNotifs) => {
+      setNotifications((prev) => {
+        const merged = [...newNotifs, ...prev];
+  
+        // Auto-hide bannières après 5s (sans toucher à read)
+        newNotifs.forEach((n) => {
+          setTimeout(() => {
+            setNotifications((innerPrev) =>
+              innerPrev.map((notif) =>
+                notif.id === n.id ? { ...notif, bannerVisible: false } : notif
+              )
+            );
+          }, 4000);
+        });
+  
+        return merged;
+      });
+    });
+  
+    console.log("[WS NOTIF] Activation du client STOMP");
+    client.activate(); // 👈 IMPORTANT
+  
+    stompClientRef.current = client;
+  
+    return () => {
+      if (stompClientRef.current) {
+        console.log("[WS NOTIF] Deactivate STOMP client");
+        stompClientRef.current.deactivate();
+        stompClientRef.current = null;
+      }
+    };
+  }, [userId, token]);
+  
 
   return (
     <NotificationContext.Provider
@@ -98,6 +168,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         markAsRead,
         markAllAsRead,
         loadFromBackend,
+        openedAt,
+        deleteNotification, 
+        deleteAllNotifications
       }}
     >
       {children}
@@ -114,3 +187,4 @@ export const useNotifications = () => {
   }
   return ctx;
 };
+
