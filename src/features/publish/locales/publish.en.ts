@@ -4,6 +4,7 @@ import type { PublishTranslations } from "./publish.types";
 export const publishEn: PublishTranslations = {
     modal: {
         title: "Publish a Match",
+        editTitle: "Edit Match",
     },
     form: {
         sections: {
@@ -37,6 +38,7 @@ export const publishEn: PublishTranslations = {
         },
         buttons: {
             publish: "Publish",
+            update: "Save",
         },
         validation: {
             cityRequired: "Please enter the city!",
@@ -49,6 +51,7 @@ export const publishEn: PublishTranslations = {
         },
         success: {
             matchCreated: "Match created successfully",
+            matchUpdated: "Match updated successfully",
         },
         errors: {
             generic: "Error: ",

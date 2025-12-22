@@ -3,6 +3,7 @@
 export interface PublishTranslations {
     modal: {
         title: string;
+        editTitle: string;
     };
     form: {
         sections: {
@@ -36,6 +37,7 @@ export interface PublishTranslations {
         };
         buttons: {
             publish: string;
+            update: string;
         };
         validation: {
             cityRequired: string;
@@ -48,6 +50,7 @@ export interface PublishTranslations {
         };
         success: {
             matchCreated: string;
+            matchUpdated: string;
         };
         errors: {
             generic: string;

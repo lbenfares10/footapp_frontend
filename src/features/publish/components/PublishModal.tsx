@@ -24,6 +24,7 @@ import MatchForm from "./MatchForm";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { EditMatchParams } from "../../../data/types/EditMatchParams";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -54,6 +55,8 @@ const SNAP_POINTS = {
  * Props du composant PublishModal
  */
 type PublishModalProps = {
+    /** Données du match initial (optionnel) */
+    initialMatch?: EditMatchParams;
     /** Valeur animée de translation verticale du modal (gérée par react-native-reanimated) */
     translateY: any;
     /** Callback appelé quand un champ du formulaire reçoit le focus */
@@ -88,6 +91,7 @@ type PublishModalProps = {
  * @returns Le composant PublishModal rendu
  */
 export default function PublishModal({
+    initialMatch,
     translateY,
     onFormFocus,
     onSuccess,
@@ -95,6 +99,8 @@ export default function PublishModal({
     progress,
     onProgressUpdate
 }: PublishModalProps) {
+    const isEditMode = !!initialMatch;
+
     // Valeur partagée pour mémoriser la position de départ du geste
     const startY = useSharedValue(0);
 
@@ -212,7 +218,7 @@ export default function PublishModal({
                         <View style={styles.headerTop}>
                             <View style={styles.titleContainer}>
                                 <Ionicons name="football" size={24} color={theme.colors.accent.default} />
-                                <Text style={styles.title}>{t.publish.modal.title}</Text>
+                                <Text style={styles.title}>{isEditMode ? t.publish.modal.editTitle : t.publish.modal.title}</Text>
                             </View>
                             <View style={styles.progressContainer}>
                                 <Text style={styles.progressText}>
@@ -238,6 +244,7 @@ export default function PublishModal({
 
             {/* Formulaire de création de match */}
             <MatchForm
+                initialMatch={initialMatch}
                 terrainData={terrainData || defaultTerrain}
                 onSuccess={onSuccess}
                 onFormFocus={onFormFocus}

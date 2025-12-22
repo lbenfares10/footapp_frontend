@@ -4,6 +4,7 @@ import type { PublishTranslations } from "./publish.types";
 export const publishAr: PublishTranslations = {
     modal: {
         title: "نشر مباراة",
+        editTitle: "تعديل مباراة",
     },
     form: {
         sections: {
@@ -37,6 +38,7 @@ export const publishAr: PublishTranslations = {
         },
         buttons: {
             publish: "نشر",
+            update: "حفظ",
         },
         validation: {
             cityRequired: "يرجى إدخال المدينة!",
@@ -49,6 +51,7 @@ export const publishAr: PublishTranslations = {
         },
         success: {
             matchCreated: "تم إنشاء المباراة بنجاح",
+            matchUpdated: "تم تحديث المباراة بنجاح",
         },
         errors: {
             generic: "خطأ: ",

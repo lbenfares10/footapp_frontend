@@ -3,17 +3,10 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   View,
   StyleSheet,
+  Alert,
   StatusBar,
   Dimensions,
 } from "react-native";
-import * as Location from "expo-location";
-import {
-  GestureHandlerRootView,
-  GestureDetector,
-  Gesture,
-} from "react-native-gesture-handler";
-import Animated, {
-  useAnimatedStyle,
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   useSharedValue,
@@ -29,11 +22,10 @@ import TerrainMap from "../components/TerrainMap";
 import PublishModal from "../components/PublishModal";
 
 // Theme
-import { Terrain } from "../../../data/dto/Terrain";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
-import { useTranslation } from "../../../shared/locales/provider";
-import { useToast } from "../../../shared/toast/ToastProvider";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { SearchStackParamList } from "../../../app/navigation/types";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -42,10 +34,7 @@ import { useToast } from "../../../shared/toast/ToastProvider";
 /**
  * Dimensions de l'écran pour les calculs de positionnement du modal
  */
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { SearchStackParamList } from "../../../app/navigation/types";
-
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 /**
  * Points d'accrochage pour le modal (en pourcentage de la hauteur d'écran)
@@ -56,6 +45,8 @@ const SNAP_POINTS = {
   DEFAULT: SCREEN_HEIGHT * 0.4,  // Position par défaut d'ouverture
   MAX: SCREEN_HEIGHT * 0.95,     // Position maximale (modal complètement ouvert)
 } as const;
+
+type Props = NativeStackScreenProps<SearchStackParamList, "Publish">;
 
 /* -------------------------------------------------------------------------- */
 /*                            Composant Principal                             */
@@ -78,19 +69,18 @@ const SNAP_POINTS = {
  * @returns Le composant Publish rendu
  */
 
-type Props = NativeStackScreenProps<SearchStackParamList, "Publish">;
 
-export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUTE navigation
-  const initialMatch = route.params?.initialMatch; // ⬅️ présent en mode édition
-  const isEditMode = !!initialMatch;
 
+export default function Publish({ route, navigation }: Props) {
   /* ---------------------------------------------------------------------- */
   /*                           État local                                   */
   /* ---------------------------------------------------------------------- */
+  // Initial match
+  const initialMatch = route.params?.initialMatch;
+  const isEditMode = !!initialMatch;
 
   // Localisation actuelle de l'utilisateur pour centrer la carte
-  const [userLocation, setUserLocation] =
-    useState<{ latitude: number; longitude: number } | null>(null);
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
 
   // Mode d'ajout de terrain (affichage des contrôles sur la carte)
   const [addMode, setAddMode] = useState(false);
@@ -98,26 +88,22 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
   // État de progression du formulaire dans le modal
   const [progress, setProgress] = useState({ completed: 0, total: 8 });
 
-  // Données du terrain sélectionné sur la carte
-  const [terrainData, setTerrainData] = useState<Omit<Terrain, 'id'> | null>(null);
-  // terrainData utilisé par MatchForm (Terrain sans id)
-  const [terrainData, setTerrainData] = useState<Omit<Terrain, "id"> | null>(
+  // Données du terrain sélectionné sur la carte et l'initialiser si on est en mode édition
+  const [terrainData, setTerrainData] = useState<Omit<Terrain, 'id'> | null>(
     initialMatch?.terrain ? {
-      nom: initialMatch.terrain!.nom,
-      ville: initialMatch.terrain!.ville,
-      adresse: initialMatch.terrain!.adresse,
-      latitude: initialMatch.terrain!.latitude!,
-      longitude: initialMatch.terrain!.longitude!,
+      nom: initialMatch.terrain.nom,
+      ville: initialMatch.terrain.ville,
+      adresse: initialMatch.terrain.adresse,
+      latitude: initialMatch.terrain.latitude,
+      longitude: initialMatch.terrain.longitude,
     } : null
-  );
+  )
 
   // Valeur animée pour la position verticale du modal (gestion des gestes)
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
 
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
-  const { t } = useTranslation();
-  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
@@ -133,18 +119,18 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
       // Demande la permission d'accès à la localisation
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        toast.error(t.publish.map.alerts.locationDenied.title);
+        Alert.alert(
+          "Permission refusée",
+          "Active la localisation pour utiliser cette fonctionnalité."
+        );
         return;
       }
 
       // Récupère la position GPS actuelle
       const loc = await Location.getCurrentPositionAsync({});
       const curr = {
-
         latitude: loc.coords.latitude,
-
         longitude: loc.coords.longitude
-        ,
       };
       setUserLocation(curr);
     })();
@@ -163,11 +149,7 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
    * @param coords - Coordonnées GPS du point sélectionné
    */
   const onSelectMarker = useCallback(
-    async (
-      terrain: any,
-      details?: any,
-      coords?: { latitude: number; longitude: number }
-    ) => {
+    async (terrain: any, details?: any, coords?: { latitude: number; longitude: number }) => {
       if (coords && details) {
         // Construction de l'objet Terrain avec les données récupérées
         setTerrainData({
@@ -190,10 +172,10 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
    */
   const resetForm = () => {
     if (isEditMode) {
-      // après modification, on revient à l’écran précédent (ex: MatchDetails)
+      // Si on est en mode édition, on retourne à la page de recherche
       navigation.goBack();
     } else {
-      // création : on reset comme avant
+      // Sinon, on remet les états à zéro
       setTerrainData(null);  // Suppression des données de terrain
       setAddMode(false);     // Désactivation du mode ajout
       // Animation du modal vers la position par défaut avec ressort
@@ -216,68 +198,6 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
   /* ---------------------------------------------------------------------- */
   /*                           Rendu JSX                                   */
   /* ---------------------------------------------------------------------- */
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
-      startY.value = translateY.value;
-    })
-    .onUpdate((event) => {
-      const newY = startY.value + event.translationY;
-      if (
-        newY >= SCREEN_HEIGHT - SNAP_POINTS.MAX &&
-        newY <= SCREEN_HEIGHT - SNAP_POINTS.MIN
-      ) {
-        translateY.value = newY;
-      }
-    })
-    .onEnd((event) => {
-      const velocityY = event.velocityY;
-      const currentY = translateY.value;
-
-      let snapTo = SNAP_POINTS.DEFAULT;
-
-      const distToMin = Math.abs(
-        currentY - (SCREEN_HEIGHT - SNAP_POINTS.MIN)
-      );
-      const distToDefault = Math.abs(
-        currentY - (SCREEN_HEIGHT - SNAP_POINTS.DEFAULT)
-      );
-      const distToMax = Math.abs(
-        currentY - (SCREEN_HEIGHT - SNAP_POINTS.MAX)
-      );
-
-      if (Math.abs(velocityY) > 500) {
-        if (velocityY > 0) {
-          snapTo = SNAP_POINTS.MIN;
-        } else {
-          snapTo = SNAP_POINTS.MAX;
-        }
-      } else {
-        if (distToMin <= distToDefault && distToMin <= distToMax) {
-          snapTo = SNAP_POINTS.MIN;
-        } else if (distToMax <= distToDefault && distToMax <= distToMin) {
-          snapTo = SNAP_POINTS.MAX;
-        } else {
-          snapTo = SNAP_POINTS.DEFAULT;
-        }
-      }
-
-      translateY.value = withSpring(SCREEN_HEIGHT - snapTo, {
-        damping: 20,
-        stiffness: 90,
-      });
-    });
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  const defaultTerrain: Omit<Terrain, "id"> = {
-    nom: "",
-    ville: "",
-    adresse: "",
-    latitude: undefined as any,
-    longitude: undefined as any,
-  };
 
   return (
     // Conteneur racine pour les gestes (nécessaire pour react-native-gesture-handler)
@@ -332,6 +252,7 @@ export default function Publish({ route, navigation }: Props) {  // ⬅️ AJOUT
           - onProgressUpdate : Callback pour mettre à jour la progression
         */}
         <PublishModal
+          initialMatch={initialMatch}
           translateY={translateY}
           onFormFocus={expandToMax}
           onSuccess={resetForm}

@@ -1,5 +1,5 @@
 // React
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   View,
   TextInput,
@@ -16,7 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 
 // API
-import { createMatch, CreateMatchBody } from "../api";
+import { createMatch, CreateMatchBody, updateMatch, UpdateMatchBody } from "../api";
 
 // DTO
 import { Terrain } from "../../../data/dto/Terrain";
@@ -33,6 +33,7 @@ import { formatDateTimeForDisplay } from "../../../shared/utils/date";
 // UI
 import { AppCard } from "../../../shared/ui/AppCard";
 import { useToast } from "../../../shared/toast/ToastProvider";
+import { EditMatchParams } from "../../../data/types/EditMatchParams";
 
 /* -------------------------------------------------------------------------- */
 /*                               Types                                       */
@@ -42,6 +43,8 @@ import { useToast } from "../../../shared/toast/ToastProvider";
  * Props du composant MatchForm
  */
 type Props = {
+  /** Données du match initial (optionnel) */
+  initialMatch?: EditMatchParams;
   /** Données du terrain sélectionné sur la carte */
   terrainData: Omit<Terrain, 'id'>;
   /** Callback appelé après soumission réussie du formulaire */
@@ -130,10 +133,12 @@ const CardHeader: React.FC<CardHeaderProps> = ({ icon, text }) => {
  * @returns Le composant MatchForm rendu
  */
 
-export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgressUpdate }: Props) {
+export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgressUpdate, initialMatch }: Props) {
   /* ---------------------------------------------------------------------- */
   /*                           État local                                   */
   /* ---------------------------------------------------------------------- */
+  // mode édition
+  const isEditMode = !!initialMatch;
 
   // Informations du terrain
   const [ville, setVille] = useState(terrainData.ville);           // Ville du terrain
@@ -141,27 +146,43 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   const [adresse, setAdresse] = useState(terrainData.adresse);     // Adresse complète
 
   // Configuration temporelle
-  const [date, setDate] = useState(new Date());                    // Date et heure du match
+  const [date, setDate] = useState(
+    isEditMode ? new Date(initialMatch.dateHeure) : new Date()
+  );
   const [showDate, setShowDate] = useState(false);                 // Affichage du DatePicker iOS
 
   // Configuration du match
-  const [format, setFormat] = useState<"" | "5v5" | "6v6" | "7v7" | "11v11">(""); // Format sélectionné
-  const [nbJoueursMax, setNbJoueursMax] = useState("10");          // Nombre maximum de joueurs
+  const [format, setFormat] = useState<"" | "5v5" | "6v6" | "7v7" | "11v11">(
+    isEditMode ? initialMatch.format : ""
+  ); // Format sélectionné
+  const [nbJoueursMax, setNbJoueursMax] = useState(
+    isEditMode ? String(initialMatch.nbJoueursMax) : "10"
+  );          // Nombre maximum de joueurs
 
   // Configuration financière
-  const [isPaid, setIsPaid] = useState(false);                     // Match payant ou gratuit
-  const [pricePerPerson, setPricePerPerson] = useState("");        // Prix par personne
+  const [isPaid, setIsPaid] = useState(
+    (initialMatch?.prixParPersonne ?? 0) > 0
+  ); // Match payant ou gratuit
+  const [pricePerPerson, setPricePerPerson] = useState(
+    initialMatch?.prixParPersonne && initialMatch.prixParPersonne > 0
+      ? String(initialMatch.prixParPersonne)
+      : ""
+  ); // Prix par personne
 
   // Configuration équipement
-  const [hasBall, setHasBall] = useState(false);                   // Créateur a un ballon
-  const [needsBallFromPlayers, setNeedsBallFromPlayers] = useState(true); // Demander aux participants
+  const [hasBall, setHasBall] = useState(
+    initialMatch?.hasBallon ?? false
+  );                   // Créateur a un ballon
+  const [needsBallFromPlayers, setNeedsBallFromPlayers] = useState(!initialMatch?.hasBallon); // Demander aux participants
 
   // Détails supplémentaires
-  const [description, setDescription] = useState("");              // Description du match
+  const [description, setDescription] = useState(initialMatch?.description ?? "");              // Description du match
 
   // Préférences de participation
-  const [autoAccept, setAutoAccept] = useState(true);              // Accepter automatiquement les demandes
-  const [participe, setParticipe] = useState(true);                // Créateur participe au match
+  const [autoAccept, setAutoAccept] = useState(initialMatch?.autoAccept ?? true);              // Accepter automatiquement les demandes
+  const [participe, setParticipe] = useState(
+    isEditMode ? initialMatch.participeCreateur : true
+  );                // Créateur participe au match
 
   // État UI
   const [loading, setLoading] = useState(false);                   // État de chargement lors de soumission
@@ -226,7 +247,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Se déclenche à chaque changement de valeur dans le formulaire
    * Notifie le composant parent (PublishModal) pour mettre à jour l'affichage
    */
-  React.useEffect(() => {
+  useEffect(() => {
     if (onProgressUpdate) {
       const progress = calculateProgress();
       onProgressUpdate(progress);
@@ -238,9 +259,8 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Synchronise l'état local avec les données reçues en props
    * Se déclenche quand terrainData change (nouveau terrain sélectionné)
    */
-  React.useEffect(() => {
+  useEffect(() => {
     setVille(terrainData.ville);
-    setNomTerrain(terrainData.nom);
     setNomTerrain(terrainData.nom);
     setAdresse(terrainData.adresse);
   }, [terrainData]);
@@ -405,15 +425,17 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         },
       };
 
-      // Appel API avec authentification et préférences
-      await createMatch(body, {
-        createurId,
-        autoAccept,
-        participe
-      });
-
-      // Succès : notification utilisateur
-      toast.success(t.publish.form.success.matchCreated);
+      if (isEditMode) {
+        await updateMatch(initialMatch.id, body as UpdateMatchBody, { createurId });
+        toast.success(t.publish.form.success.matchUpdated);
+      } else {
+        await createMatch(body, {
+          createurId,
+          autoAccept,
+          participe
+        });
+        toast.success(t.publish.form.success.matchCreated);
+      }
       onSuccess(); // Callback de succès (fermeture modal, reset, etc.)
 
     } catch (e: any) {
@@ -428,7 +450,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
     // Dépendances pour useCallback - toutes les valeurs utilisées dans la fonction
     ville, adresse, format, nbJoueursMax, isPaid, pricePerPerson,
     hasBall, needsBallFromPlayers, description, date, nomTerrain,
-    autoAccept, participe, terrainData, onSuccess, createurId
+    autoAccept, participe, terrainData, onSuccess, createurId, initialMatch
   ]);
 
   /* ---------------------------------------------------------------------- */
@@ -727,7 +749,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             <ActivityIndicator color={theme.colors.bg.surface} />
           ) : (
             // Texte du bouton
-            <Text style={styles.ctaText}>{t.publish.form.buttons.publish}</Text>
+            <Text style={styles.ctaText}>{isEditMode ? t.publish.form.buttons.update : t.publish.form.buttons.publish}</Text>
           )}
         </TouchableOpacity>
       </ScrollView>
