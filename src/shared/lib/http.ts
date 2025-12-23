@@ -21,7 +21,7 @@ const RETRY_CONFIG = {
 };
 
 const DEFAULT_BASE_URL =  process.env.EXPO_PUBLIC_API_URL ||
-   "http://10.0.2.2:8081";   //"";http://192.168.1.157:8081  // si tu utilises pas un émulateur Android
+   "http://10.0.2.2:8080";   //"";http://192.168.1.157:8081  // si tu utilises pas un émulateur Android
 
 export const http = axios.create({
     baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !

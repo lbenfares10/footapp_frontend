@@ -17,18 +17,17 @@ export default function NetworkStatusBanner() {
     const { t } = useTranslation();
 
     useEffect(() => {
-        // Écouter les changements de statut réseau
         const unsubscribe = NetInfo.addEventListener((state) => {
-            setIsConnected(state.isConnected ?? true);
+          setIsConnected(state.isConnected ?? true);
         });
-
-        // Vérifier le statut initial
+      
         NetInfo.fetch().then((state) => {
-            setIsConnected(state.isConnected ?? true);
+          setIsConnected(state.isConnected ?? true);
         });
-
+      
         return unsubscribe;
-    }, []);
+      }, []);
+      
 
     // Ne rien afficher si connecté
     if (isConnected) {
