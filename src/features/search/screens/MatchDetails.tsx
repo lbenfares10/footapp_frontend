@@ -29,6 +29,7 @@ import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
 // Composants
 import PendingRequests from "../components/PendingRequests";
 import UserMatchAction from "../components/UserMatchAction";
+import EditMatchAction from "../components/EditMatchAction";
 
 // Provider / hooks
 import { useAuth } from "../../auth/provider/AuthProvider";
@@ -596,26 +597,15 @@ export default function MatchDetails({ route }: any) {
           onCancelRequest={handleCancelRequest}
         />
 
-        {/* ✅ BOUTON MODIFIER (vers Publish) */}
+        {/* ✅ BOUTON MODIFIER (vers Publish) - composant indépendant */}
         {isOwner && !isFinished && (
-          <View style={styles.card}>
-            <TouchableOpacity
-              style={[styles.ctaButton, styles.editButton]}
-              onPress={() =>
-                navigation.navigate("Publish", {
-                  initialMatch: mapMatchToEditParams(data)
-                })
-              }
-              activeOpacity={0.8}
-            >
-              <Ionicons
-                name="create-outline"
-                size={20}
-                color={theme.colors.accent.onAccent}
-              />
-              <Text style={styles.ctaButtonText}>Modifier ce match</Text>
-            </TouchableOpacity>
-          </View>
+          <EditMatchAction
+            onPress={() =>
+              navigation.navigate("Publish", {
+                initialMatch: mapMatchToEditParams(data)
+              })
+            }
+          />
         )}
 
       </ScrollView>
@@ -937,7 +927,7 @@ const createStyles = (theme: Theme) =>
       fontWeight: "600",
     },
 
-    // ✅ CTA édition
+    // Anciens styles (conservés pour compatibilité)
     ctaButton: {
       flexDirection: "row",
       alignItems: "center",
@@ -947,10 +937,6 @@ const createStyles = (theme: Theme) =>
       borderRadius: 12,
       backgroundColor: theme.colors.accent.default,
       marginTop: 12,
-    },
-
-    editButton: {
-      backgroundColor: theme.colors.status.warning,
     },
 
     ctaButtonText: {
