@@ -11,14 +11,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../shared/theme/provider';
 import { useMessages } from '../../../features/messages/provider/MessageProvider';
 import { useNotifications } from '../../../features/notifications/services/NotificationProvider';
+import Badge from '../../../shared/ui/Badge';
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const { theme } = useTheme();
     const insets = useSafeAreaInsets();
-    const { unreadTotal } = useMessages();
-    const { unreadCount } = useNotifications();
+    const { unreadTotal: unreadMessagesCount } = useMessages();
+    const { unreadCount: unreadNotificationsCount } = useNotifications();
 
     const getIconName = (routeName: string, focused: boolean): keyof typeof Ionicons.glyphMap => {
         switch (routeName) {
@@ -134,10 +135,8 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                     });
 
                     // Afficher le badge seulement pour l'onglet Chat et s'il y a des messages non lus
-                    const showUnreadBadge = route.name === 'Chat' && unreadTotal > 0;
-
-                    const isBig = unreadCount > 9;
-                    const badgeSize = isBig ? 22 : 18;
+                    const showUnreadBadge = route.name === 'Chat' && unreadMessagesCount > 0;
+                    const showUnreadNotificationBadge = route.name === 'Profile' && unreadNotificationsCount > 0;
 
 
                     return (
@@ -158,40 +157,10 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                                     color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
                                 />
                                 {showUnreadBadge && (
-                                    <View style={styles.unreadBadge}>
-                                        <Text style={styles.unreadText}>
-                                            {unreadTotal > 99 ? '99+' : unreadTotal}
-                                        </Text>
-                                    </View>
+                                    <Badge count={unreadMessagesCount} />
                                 )}
-                                {route.name === "Profile" && unreadCount > 0 && (
-                                    <View
-                                        style={{
-                                            position: "absolute",
-                                            top: -10,
-                                            right: -8,
-                                            minWidth: unreadCount > 9 ? 26 : 18,
-                                            height: unreadCount > 9 ? 26 : 18,
-                                            borderRadius: unreadCount > 9 ? 13 : 9,
-                                            paddingHorizontal: unreadCount > 9 ? 4 : 0,
-                                            backgroundColor: "#E53935",
-                                            justifyContent: "center",
-                                            alignItems: "center",
-                                            borderWidth: 1.5,
-                                            borderColor: theme.colors.bg.elevated,
-                                            zIndex: 20,
-                                        }}
-                                    >
-                                        <Text
-                                            style={{
-                                                color: "#FFFFFF",
-                                                fontSize: unreadCount > 9 ? 11 : 12,
-                                                fontWeight: "700",
-                                            }}
-                                        >
-                                            {unreadCount > 9 ? "9+" : unreadCount}
-                                        </Text>
-                                    </View>
+                                {showUnreadNotificationBadge && (
+                                    <Badge count={unreadNotificationsCount} />
                                 )}
 
                             </Animated.View>
@@ -254,24 +223,5 @@ const styles = StyleSheet.create({
         fontSize: 10.5,
         marginTop: 3,
         letterSpacing: 0.2,
-    },
-    unreadBadge: {
-        position: 'absolute',
-        top: -5,
-        right: -5,
-        backgroundColor: '#E53935', // Rouge comme dans NotificationBell
-        borderRadius: 10,
-        minWidth: 20,
-        height: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 4,
-        borderWidth: 2,
-        borderColor: '#FFFFFF', // Blanc pour contraster avec la TabBar
-    },
-    unreadText: {
-        color: '#FFFFFF',
-        fontSize: 10,
-        fontWeight: 'bold',
     },
 });

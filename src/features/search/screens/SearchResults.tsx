@@ -13,11 +13,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SearchStackParamList } from "../../../app/navigation/types";
 import { Match } from "../../../data/dto/Match";
 import {
-  fetchMatchesList,
-  annulerParticipation,
-  annulerDemande,
-  participateInMatch,
-  proposeBall,
+  fetchMatchesList
 } from "../api";
 import { Section } from "../../../data/dto/Section";
 import MatchCard from "../components/MatchCard";
@@ -27,7 +23,6 @@ import type { Theme } from "../../../shared/theme/types";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { MatchesFilterBottomSheet } from "../components/MatchesFilterBottomSheet";
 import { Ionicons } from "@expo/vector-icons";
-import { useNotifications } from "../../notifications/services/NotificationProvider";
 import { useMatchActions } from "../hooks/useMatchActions";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "SearchResults">;
@@ -43,7 +38,6 @@ export default function SearchResults({ route, navigation }: Props) {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [minFreeSpots, setMinFreeSpots] = useState<number | null>(null);
   const [radiusKm, setRadiusKm] = useState<number>(50);
-  const { showNotification } = useNotifications();
 
   const [formatFilter, setFormatFilter] = useState<
     "ALL" | "5v5" | "6v6" | "7v7" | "11v11"
@@ -246,7 +240,7 @@ const createStyles = (theme: Theme) =>
     },
     listContent: {
       padding: 12,
-      paddingTop: 0, 
+      paddingTop: 0,
       paddingBottom: 24,
       backgroundColor: theme.colors.bg.surface,
     },

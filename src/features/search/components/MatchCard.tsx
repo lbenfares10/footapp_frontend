@@ -53,14 +53,14 @@ export default function MatchCard({
   const statusColor = full
     ? theme.colors.status.warning
     : ratio >= 0.7
-    ? theme.colors.status.success
-    : theme.colors.text.inverse; // texte sur header vert
+      ? theme.colors.status.success
+      : theme.colors.text.inverse; // texte sur header vert
 
   const statusLabel = full
     ? "Complet"
     : remaining === 1
-    ? "1 place restante"
-    : `${remaining} places dispo`;
+      ? "1 place restante"
+      : `${remaining} places dispo`;
 
   const priceLabel =
     item.prixParPersonne === 0 || item.prixParPersonne == null

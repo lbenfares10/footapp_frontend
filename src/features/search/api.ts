@@ -17,28 +17,27 @@ export async function fetchMatchesList(params: {
 
   const formattedDate = dateIso ? toLocalDateTimeString(dateIso) : undefined;
   try {
-  if (ville && formattedDate) {
-    const loc = await geocodeCityByName(ville);
-    //console.log("Geocoded location for city", ville, ":", loc);
-    if (loc) {
-      return await fetchMatchesByRadius({
-        lat: loc.latitude,
-        lon: loc.longitude,
-        fromDate: formattedDate,
-        radiusKm: radiusKm ?? 50,
-        maxPrice,
-        minFreeSpots,
-      });
+    if (ville && formattedDate) {
+      const loc = await geocodeCityByName(ville);
+      if (loc) {
+        return await fetchMatchesByRadius({
+          lat: loc.latitude,
+          lon: loc.longitude,
+          fromDate: formattedDate,
+          radiusKm: radiusKm ?? 50,
+          maxPrice,
+          minFreeSpots,
+        });
+      }
     }
-  }
 
-  const url = buildMatchesUrl(params);
-  console.log("Fetching matches from URL:", url);
-  const { data } = await http.get<Match[]>(url);
-  return data ?? [];
-} catch (err) {
-  throw new Error(getHttpErrorMessage(err, "Impossible de charger les matchs"));
-}
+    const url = buildMatchesUrl(params);
+    console.log("Fetching matches from URL:", url);
+    const { data } = await http.get<Match[]>(url);
+    return data ?? [];
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible de charger les matchs"));
+  }
 }
 
 
@@ -167,8 +166,8 @@ async function fetchMatchesByRadius(params: {
 
 /** ➕ NOUVEAU : Modifier un match (créateur uniquement) */
 export async function modifierMatch(
-  matchId: number, 
-  updatedMatch: Partial<Match>, 
+  matchId: number,
+  updatedMatch: Partial<Match>,
   createurId: number
 ): Promise<Match> {
   const { data } = await http.put(`/api/matches/${matchId}`, updatedMatch, {
@@ -203,20 +202,20 @@ export async function updatePushToken(userId: number, expoPushToken: string) {
 }
 
 export async function proposeBall(matchId: number, userId: number): Promise<Match> {
-    const res = await http.post<Match>(
-      `/api/matches/${matchId}/proposer-ballon`, // 👈 retiré le slash final
-      null,
-      { params: { userId } }
-    );
-  
-    return res.data;
-  }
+  const res = await http.post<Match>(
+    `/api/matches/${matchId}/proposer-ballon`, // 👈 retiré le slash final
+    null,
+    { params: { userId } }
+  );
+
+  return res.data;
+}
 
 
 export async function participateInMatch(matchId: number, userId: number): Promise<"pending" | "accepted"> {
-    const res = await http.post(`/api/matches/${matchId}/participer/${userId}`);
-    const updated = res.data;
+  const res = await http.post(`/api/matches/${matchId}/participer/${userId}`);
+  const updated = res.data;
 
-    // Convention d’API existante: autoAccept === false => en attente
-    return updated?.autoAccept === false ? "pending" : "accepted";
+  // Convention d’API existante: autoAccept === false => en attente
+  return updated?.autoAccept === false ? "pending" : "accepted";
 }
