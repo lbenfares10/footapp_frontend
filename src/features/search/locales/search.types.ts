@@ -83,6 +83,16 @@ export interface SearchTranslations {
             cancel: string;
             success: string;
             error: string;
+            // Système de vote MVP (immédiat après match terminé)
+            voted: {
+                title: string;
+                subtitle: string;
+            };
+            closed: {
+                title: string;
+                winner: string;
+                noWinner: string;
+            };
         };
         pendingRequests: {
             title: string;

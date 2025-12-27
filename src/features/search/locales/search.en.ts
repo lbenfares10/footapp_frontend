@@ -84,6 +84,16 @@ export const searchEn: SearchTranslations = {
             cancel: "Cancel",
             success: "Vote recorded!",
             error: "Vote failed",
+            // MVP voting system (immediate after match ends)
+            voted: {
+                title: "Vote Recorded",
+                subtitle: "You have voted. Results will be announced automatically 24h after the match.",
+            },
+            closed: {
+                title: "MVP Determined",
+                winner: "🎉 {name} is the MVP with {votes} vote(s)!",
+                noWinner: "No votes were recorded.",
+            },
         },
         pendingRequests: {
             title: "Pending requests",

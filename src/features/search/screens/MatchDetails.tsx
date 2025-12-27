@@ -9,7 +9,6 @@ import {
   Image,
   TouchableOpacity,
   Linking,
-  Modal,
 } from "react-native";
 
 // Navigation
@@ -30,6 +29,7 @@ import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
 import PendingRequests from "../components/PendingRequests";
 import UserMatchAction from "../components/UserMatchAction";
 import EditMatchAction from "../components/EditMatchAction";
+import MvpVoteSection from "../components/MvpVoteSection";
 
 // Provider / hooks
 import { useAuth } from "../../auth/provider/AuthProvider";
@@ -65,8 +65,6 @@ export default function MatchDetails({ route }: any) {
   const [data, setData] = useState<Match | null>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
-  const [showVoteModal, setShowVoteModal] = useState(false);
-  const [voting, setVoting] = useState(false);
 
   // --- charge les données du match ---
   const loadMatch = useCallback(async () => {
@@ -127,15 +125,11 @@ export default function MatchDetails({ route }: any) {
     async (targetId: number) => {
       try {
         if (userId == null) throw new Error(t.search.details.errors.sessionRequired);
-        setVoting(true);
         await voteForMvp(id, userId, targetId);
         toast.success(t.search.details.mvp.success);
-        setShowVoteModal(false);
         await loadMatch();
       } catch (e: any) {
         toast.error(e?.message || t.search.details.mvp.error);
-      } finally {
-        setVoting(false);
       }
     },
     [id, userId, loadMatch, t]
@@ -194,13 +188,30 @@ export default function MatchDetails({ route }: any) {
 
   const isFinished = d.getTime() < Date.now();
   const isParticipant = participants.some((p: any) => p.id === userId);
-  const canVote = isFinished && isParticipant;
+
+  // Système de vote MVP (immédiat après match terminé, finalisation automatique 24h après)
+  const userHasVoted = data.userHasVoted ?? false; // Considérer undefined comme pas voté
+  const mvpFinalizedFromBackend = data.mvpAwarded ?? false;
+
+  // Considérer un match comme finalisé s'il est terminé depuis plus de 24h
+  // même si le backend ne l'a pas encore marqué comme tel
+  const hoursSinceMatch = (Date.now() - d.getTime()) / (1000 * 60 * 60);
+  const isOldMatch = hoursSinceMatch > 24;
+  const mvpFinalized = mvpFinalizedFromBackend || isOldMatch;
+
+  const canVote = isFinished && isParticipant && !userHasVoted && !mvpFinalized;
+  const hasVoted = isFinished && isParticipant && userHasVoted;
   const voteCandidates = participants.filter((p: any) => p.id !== userId);
 
   const participantsEnrichis = participants.map((p: any) => ({
     ...p,
     hasOfferedBall: offresBallons.some((o: any) => o.id === p.id),
   }));
+
+  // Afficher la section MVP pour tous les matchs terminés
+  const showMvpSection = isFinished;
+
+
 
   const demandesEnrichies = demandes.map((u: any) => ({
     ...u,
@@ -249,6 +260,17 @@ export default function MatchDetails({ route }: any) {
             />
           </View>
         </View>
+
+        {/* === VOTE MVP === */}
+        <MvpVoteSection
+          data={data}
+          canVote={canVote}
+          hasVoted={hasVoted ?? false}
+          mvpFinalized={mvpFinalized ?? false}
+          voteCandidates={voteCandidates}
+          onVote={handleVote}
+          showAlways={showMvpSection}
+        />
 
         {/* === INFOS PRINCIPALES === */}
         <View style={styles.card}>
@@ -474,28 +496,6 @@ export default function MatchDetails({ route }: any) {
           </View>
         )}
 
-        {/* === VOTE MVP === */}
-        {canVote && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.search.details.mvp.title}</Text>
-            <Text style={styles.sub}>
-              {t.search.details.mvp.subtitle}
-            </Text>
-            <TouchableOpacity
-              style={styles.voteButton}
-              onPress={() => setShowVoteModal(true)}
-              activeOpacity={0.8}
-            >
-              <Ionicons
-                name="trophy-outline"
-                size={20}
-                color={theme.colors.accent.onAccent}
-              />
-              <Text style={styles.voteButtonText}>{t.search.details.mvp.voteButton}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
         {/* === DEMANDES EN ATTENTE (créateur) === */}
         {needsApproval && demandes.length >= 0 && (
           <View style={styles.card}>
@@ -611,65 +611,6 @@ export default function MatchDetails({ route }: any) {
         )}
 
       </ScrollView>
-
-      {/* Modal de vote */}
-      <Modal
-        visible={showVoteModal}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowVoteModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>{t.search.details.mvp.voteModalTitle}</Text>
-
-            <ScrollView style={{ maxHeight: 300 }}>
-              {voteCandidates.map((p: any) => (
-                <TouchableOpacity
-                  key={p.id}
-                  style={styles.candidateRow}
-                  onPress={() => handleVote(p.id)}
-                  disabled={voting}
-                >
-                  <View style={styles.avatarWrapper}>
-                    {p.photoUrl ? (
-                      <Image
-                        source={{ uri: p.photoUrl }}
-                        style={styles.avatarSmall}
-                      />
-                    ) : (
-                      <View style={[styles.avatarSmall, styles.avatarFallback]}>
-                        <MaterialIcons
-                          name="person"
-                          size={20}
-                          color={theme.colors.text.inverse}
-                        />
-                      </View>
-                    )}
-                  </View>
-
-                  <Text style={styles.candidateName}>
-                    {p.prenom} {p.nom}
-                  </Text>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={20}
-                    color={theme.colors.text.muted}
-                  />
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setShowVoteModal(false)}
-            >
-              <Text style={styles.closeButtonText}>{t.search.details.mvp.cancel}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -864,6 +805,45 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.accent.onAccent,
       fontWeight: "600",
       marginLeft: 8,
+    },
+
+
+
+    votedIndicator: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 12,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      backgroundColor: theme.colors.status.success,
+      borderRadius: 12,
+    },
+
+    votedText: {
+      color: theme.colors.bg.surface,
+      fontWeight: "600",
+      marginLeft: 8,
+    },
+
+    winnerContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginTop: 12,
+      padding: 16,
+      backgroundColor: theme.colors.status.success,
+      borderRadius: 12,
+    },
+
+    winnerInfo: {
+      flex: 1,
+      marginLeft: 12,
+    },
+
+    winnerText: {
+      color: theme.colors.bg.surface,
+      fontSize: 16,
+      fontWeight: "600",
     },
 
     modalOverlay: {

@@ -84,6 +84,16 @@ export const searchAr: SearchTranslations = {
             cancel: "إلغاء",
             success: "تم تسجيل التصويت!",
             error: "فشل في التصويت",
+            // نظام تصويت أفضل لاعب (فوري بعد انتهاء المباراة)
+            voted: {
+                title: "تم تسجيل التصويت",
+                subtitle: "لقد صوتت. سيتم الإعلان عن النتائج تلقائياً بعد 24 ساعة من المباراة.",
+            },
+            closed: {
+                title: "تم تحديد أفضل لاعب",
+                winner: "🎉 {name} هو أفضل لاعب بـ {votes} صوت(أصوات)!",
+                noWinner: "لم يتم تسجيل أي أصوات.",
+            },
         },
         pendingRequests: {
             title: "الطلبات المعلقة",
