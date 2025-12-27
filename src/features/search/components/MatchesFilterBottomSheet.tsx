@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, forwardRef } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
@@ -28,6 +29,7 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const snapPoints = useMemo(() => ["70%"], []);
     const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -43,10 +45,10 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
         enablePanDownToClose // swipe vers le bas => fermeture (index -1)
       >
         <BottomSheetView style={styles.content}>
-          <Text style={styles.title}>Filtres avancés</Text>
+          <Text style={styles.title}>{t.search.filters.title}</Text>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Rayon de recherche</Text>
+            <Text style={styles.label}>{t.search.filters.radius}</Text>
             <View style={styles.chipsRow}>
               {[3, 10, 25, 50].map((value) => {
                 const isSelected = radiusKm === value;
@@ -62,7 +64,7 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
                         isSelected && styles.chipTextSelected,
                       ]}
                     >
-                      {value} km
+                      {value}{t.search.filters.km}
                     </Text>
                   </Pressable>
                 );
@@ -71,16 +73,16 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Prix max par personne</Text>
+            <Text style={styles.label}>{t.search.filters.maxPrice}</Text>
             <View style={styles.chipsRow}>
               {[null, 0, 5, 10, 20].map((value, idx) => {
                 const isSelected = maxPrice === value;
                 const label =
                   value === null
-                    ? "Tous"
+                    ? t.search.filters.allPrices
                     : value === 0
-                    ? "Gratuit"
-                    : `${value} €`;
+                      ? t.search.filters.free
+                      : `${value}${t.search.filters.euro}`;
                 return (
                   <Pressable
                     key={idx}
@@ -102,11 +104,11 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Places minimum disponibles</Text>
+            <Text style={styles.label}>{t.search.filters.minSpots}</Text>
             <View style={styles.chipsRow}>
               {[null, 1, 2, 4].map((value, idx) => {
                 const isSelected = minFreeSpots === value;
-                const label = value === null ? "Peu importe" : `≥ ${value}`;
+                const label = value === null ? t.search.filters.anySpots : `${t.search.filters.atLeast} ${value}`;
                 return (
                   <Pressable
                     key={idx}
@@ -128,7 +130,7 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
           </View>
 
           <Pressable style={styles.applyBtn} onPress={handleApply}>
-            <Text style={styles.applyText}>Appliquer</Text>
+            <Text style={styles.applyText}>{t.search.filters.apply}</Text>
           </Pressable>
         </BottomSheetView>
       </BottomSheet>

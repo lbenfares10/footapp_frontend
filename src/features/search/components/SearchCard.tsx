@@ -16,6 +16,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 // Thème & constantes
 import { MATCH_FORMATS, MatchFormat } from "../../../shared/constants";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 type Props = {
@@ -43,6 +44,7 @@ export default function SearchCard({
   disabled,
 }: Props) {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [showPicker, setShowPicker] = useState(false);
 
@@ -62,10 +64,10 @@ export default function SearchCard({
     >
       {/* === Ville === */}
       <View style={styles.row}>
-        <Text style={styles.label}>Ville</Text>
+        <Text style={styles.label}>{t.search.searchCard.city}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Saisir une ville"
+          placeholder={t.search.searchCard.cityPlaceholder}
           placeholderTextColor="rgba(255,255,255,0.7)"
           value={ville}
           onChangeText={onVilleChange}
@@ -76,7 +78,7 @@ export default function SearchCard({
 
       {/* === Date === */}
       <View style={styles.row}>
-        <Text style={styles.label}>Date</Text>
+        <Text style={styles.label}>{t.search.searchCard.date}</Text>
         <TouchableOpacity
           style={styles.input}
           onPress={() => setShowPicker(true)}
@@ -100,7 +102,7 @@ export default function SearchCard({
 
       {/* === Format === */}
       <View style={styles.row}>
-        <Text style={styles.label}>Format de match</Text>
+        <Text style={styles.label}>{t.search.searchCard.format}</Text>
         <View style={styles.grid}>
           {MATCH_FORMATS.map((f) => (
             <TouchableOpacity
@@ -130,7 +132,7 @@ export default function SearchCard({
         accessibilityLabel="Rechercher des matches"
         accessibilityState={{ disabled: !!disabled }}
       >
-        <Text style={styles.ctaText}>Rechercher</Text>
+        <Text style={styles.ctaText}>{t.search.searchCard.searchButton}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -166,6 +168,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
 
   input: {
     backgroundColor: "rgba(255,255,255,0.14)",
+    color: theme.colors.text.inverse,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 14,

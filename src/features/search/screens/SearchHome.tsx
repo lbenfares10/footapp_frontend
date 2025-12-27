@@ -13,6 +13,7 @@ import SearchCard from "../components/SearchCard";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { useTranslation } from "../../../shared/locales/provider";
 import usePushNotifications from "../../notifications/hooks/usePushNotifications";
 import { updatePushToken } from "../api";
 
@@ -25,6 +26,7 @@ export default function SearchHome() {
   const [date, setDate] = useState(new Date());
   const [format, setFormat] = useState<MatchFormat>("");
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -44,16 +46,16 @@ export default function SearchHome() {
       Alert.alert('Skip', 'Pas userId ou token');
       return;
     }
-    
+
     if (user?.expoPushToken === expoPushToken) {
       Alert.alert('Token', `Identique: ${expoPushToken.slice(0, 20)}...`);
       return;
     }
-    
+
     Alert.alert('Update', `Nouveau: ${expoPushToken.slice(0, 20)}...`);
     updatePushToken(userId, expoPushToken);
   }, [userId, expoPushToken, user?.expoPushToken]);
-  
+
 
   // Hauteur écran (fallback universel, pas besoin de safe-area/hooks)
   const SCREEN_H = Dimensions.get("window").height;
@@ -79,7 +81,7 @@ export default function SearchHome() {
         <View style={styles.content}>
           {/* Titre au-dessus de la carte, comme demandé */}
           <Text style={styles.heroTitle} accessibilityRole="header">
-            Trouver un match
+            {t.search.home.title}
           </Text>
 
           {/* Carte posée SUR l'image */}

@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Theme } from "../../../shared/theme/types";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 
 type Props = {
     onPress: () => void;
@@ -10,6 +11,7 @@ type Props = {
 
 export default function EditMatchAction({ onPress }: Props) {
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const styles = createStyles(theme);
 
     return (
@@ -19,7 +21,7 @@ export default function EditMatchAction({ onPress }: Props) {
             activeOpacity={0.8}
         >
             <Ionicons name="create-outline" size={20} color={theme.colors.status.onWarning} />
-            <Text style={styles.buttonText}>Modifier ce match</Text>
+            <Text style={styles.buttonText}>{t.search.editMatch.buttonText}</Text>
         </TouchableOpacity>
     );
 }

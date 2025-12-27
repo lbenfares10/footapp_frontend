@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 type UserLite = {
@@ -24,6 +25,7 @@ export default function PendingRequests({
   onReject,
 }: Props) {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
@@ -31,7 +33,7 @@ export default function PendingRequests({
       {(
         demandes.map((u) => {
           const displayName =
-            u.nom && u.prenom ? `${u.prenom} ${u.nom}` : "Inconnu";
+            u.nom && u.prenom ? `${u.prenom} ${u.nom}` : t.search.pendingRequests.unknownUser;
           const initials =
             (u.prenom?.[0] ?? "?") + (u.nom?.[0] ?? "").toUpperCase();
 
@@ -47,7 +49,7 @@ export default function PendingRequests({
                 <View style={styles.userInfo}>
                   <Text style={styles.userName}>{displayName}</Text>
                   {u.hasOfferedBall && (
-                    <Text style={styles.badgeBall}>A proposé un ballon</Text>
+                    <Text style={styles.badgeBall}>{t.search.pendingRequests.offeredBall}</Text>
                   )}
                 </View>
               </View>
@@ -60,7 +62,7 @@ export default function PendingRequests({
                   disabled={disabled}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.chipText}>Accepter</Text>
+                  <Text style={styles.chipText}>{t.search.pendingRequests.accept}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -69,7 +71,7 @@ export default function PendingRequests({
                   disabled={disabled}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.chipText}>Refuser</Text>
+                  <Text style={styles.chipText}>{t.search.pendingRequests.reject}</Text>
                 </TouchableOpacity>
               </View>
             </View>

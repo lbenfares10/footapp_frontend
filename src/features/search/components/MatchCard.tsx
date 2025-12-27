@@ -9,6 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Match } from "../../../data/dto/Match";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 
 const CARD_WIDTH = Dimensions.get("window").width - 32;
@@ -31,6 +32,7 @@ export default function MatchCard({
   onCancelRequest,
 }: Props) {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const d = new Date(item.dateHeure);
@@ -57,15 +59,15 @@ export default function MatchCard({
       : theme.colors.text.inverse; // texte sur header vert
 
   const statusLabel = full
-    ? "Complet"
+    ? t.search.matchCard.status.full
     : remaining === 1
-      ? "1 place restante"
-      : `${remaining} places dispo`;
+      ? t.search.matchCard.status.oneSpotLeft
+      : `${remaining} ${t.search.matchCard.status.spotsAvailable}`;
 
   const priceLabel =
     item.prixParPersonne === 0 || item.prixParPersonne == null
-      ? "Gratuit"
-      : `${item.prixParPersonne} € / pers`;
+      ? t.search.matchCard.pricing.free
+      : `${item.prixParPersonne}${t.search.matchCard.pricing.perPerson}`;
   const priceIsFree =
     item.prixParPersonne === 0 || item.prixParPersonne == null;
 
@@ -201,8 +203,8 @@ export default function MatchCard({
             ]}
           >
             {item.hasBallon
-              ? "Ballon fourni par un joueur"
-              : "Aucun ballon prévu pour l'instant"}
+              ? t.search.matchCard.ball.provided
+              : t.search.matchCard.ball.notProvided}
           </Text>
         </View>
 
@@ -218,7 +220,7 @@ export default function MatchCard({
               size={18}
               color={theme.colors.accent.onAccent}
             />
-            <Text style={styles.primaryBtnText}>Détails</Text>
+            <Text style={styles.primaryBtnText}>{t.search.matchCard.actions.details}</Text>
           </TouchableOpacity>
 
           {userIsParticipant ? (
@@ -232,7 +234,7 @@ export default function MatchCard({
                 size={18}
                 color={theme.colors.status.onDanger}
               />
-              <Text style={styles.cancelParticipationText}>Annuler</Text>
+              <Text style={styles.cancelParticipationText}>{t.search.matchCard.actions.cancel}</Text>
             </TouchableOpacity>
           ) : userIsInPending ? (
             <TouchableOpacity
@@ -245,7 +247,7 @@ export default function MatchCard({
                 size={18}
                 color={theme.colors.accent.default}
               />
-              <Text style={styles.secondaryBtnText}>Annuler demande</Text>
+              <Text style={styles.secondaryBtnText}>{t.search.matchCard.actions.cancelRequest}</Text>
             </TouchableOpacity>
           ) : full ? (
             <TouchableOpacity
@@ -264,7 +266,7 @@ export default function MatchCard({
                   { color: theme.colors.status.warning },
                 ]}
               >
-                Complet
+                {t.search.matchCard.status.full}
               </Text>
             </TouchableOpacity>
           ) : (
@@ -278,7 +280,7 @@ export default function MatchCard({
                 size={18}
                 color={theme.colors.accent.default}
               />
-              <Text style={styles.secondaryBtnText}>Participer</Text>
+              <Text style={styles.secondaryBtnText}>{t.search.matchCard.actions.participate}</Text>
             </TouchableOpacity>
           )}
         </View>

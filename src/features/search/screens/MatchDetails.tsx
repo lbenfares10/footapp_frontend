@@ -34,6 +34,7 @@ import EditMatchAction from "../components/EditMatchAction";
 // Provider / hooks
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
 import { useMatchActions } from "../hooks/useMatchActions";
@@ -47,6 +48,7 @@ export default function MatchDetails({ route }: any) {
   const userId = user?.id ?? null;
 
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -72,11 +74,11 @@ export default function MatchDetails({ route }: any) {
       const res = await getMatchById(id);
       setData(res);
     } catch (e: any) {
-      toast.error(e?.message ?? "Chargement échoué");
+      toast.error(e?.message ?? t.search.results.errors.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   const { handleParticipate, handleCancelParticipation, handleCancelRequest } =
     useMatchActions(userId, loadMatch);
@@ -91,67 +93,67 @@ export default function MatchDetails({ route }: any) {
   const accept = useCallback(
     async (pendingUserId: number) => {
       try {
-        if (userId == null) throw new Error("Session requise");
+        if (userId == null) throw new Error(t.search.details.errors.sessionRequired);
         setActing(pendingUserId);
         await acceptPending(id, pendingUserId, userId);
         await loadMatch();
       } catch (e: any) {
-        toast.error(e?.response?.data || e?.message || "Action échouée");
+        toast.error(e?.response?.data || e?.message || t.search.details.errors.actionFailed);
       } finally {
         setActing(null);
       }
     },
-    [id, userId, loadMatch]
+    [id, userId, loadMatch, t]
   );
 
   const reject = useCallback(
     async (pendingUserId: number) => {
       try {
-        if (userId == null) throw new Error("Session requise");
+        if (userId == null) throw new Error(t.search.details.errors.sessionRequired);
         setActing(pendingUserId);
         await rejectPending(id, pendingUserId, userId);
         await loadMatch();
       } catch (e: any) {
-        toast.error(e?.response?.data || e?.message || "Action échouée");
+        toast.error(e?.response?.data || e?.message || t.search.details.errors.actionFailed);
       } finally {
         setActing(null);
       }
     },
-    [id, userId, loadMatch]
+    [id, userId, loadMatch, t]
   );
 
   // --- vote MVP ---
   const handleVote = useCallback(
     async (targetId: number) => {
       try {
-        if (userId == null) throw new Error("Session requise");
+        if (userId == null) throw new Error(t.search.details.errors.sessionRequired);
         setVoting(true);
         await voteForMvp(id, userId, targetId);
-        toast.success("Vote enregistré !");
+        toast.success(t.search.details.mvp.success);
         setShowVoteModal(false);
         await loadMatch();
       } catch (e: any) {
-        toast.error(e?.message || "Vote échoué");
+        toast.error(e?.message || t.search.details.mvp.error);
       } finally {
         setVoting(false);
       }
     },
-    [id, userId, loadMatch]
+    [id, userId, loadMatch, t]
   );
 
   // --- ouvre Google Maps avec lat/lon ---
   const openInMaps = (lat: number, lon: number, label?: string) => {
-    const placeLabel = encodeURIComponent(label || "Terrain");
+    const placeLabel = encodeURIComponent(label || t.search.details.sections.terrain);
     const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}&query_place_id=${placeLabel}`;
     Linking.openURL(url).catch(() =>
-      toast.error("Impossible d’ouvrir la carte.")
+      toast.error(t.search.details.errors.mapsError)
     );
   };
 
   const openInWaze = (lat: number, lon: number) => {
     const url = `https://waze.com/ul?ll=${lat},${lon}&navigate=yes`;
     Linking.openURL(url).catch(() =>
-      toast.error("Impossible d’ouvrir Waze.")
+      toast.error(t.search.details.errors.wazeError)
     );
   };
 
@@ -160,7 +162,7 @@ export default function MatchDetails({ route }: any) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.colors.accent.default} />
-        <Text style={styles.loaderText}>Chargement du match…</Text>
+        <Text style={styles.loaderText}>{t.search.details.loading}</Text>
       </View>
     );
   }
@@ -173,9 +175,9 @@ export default function MatchDetails({ route }: any) {
           size={64}
           color={theme.colors.text.secondary}
         />
-        <Text style={styles.errorTitle}>Match introuvable</Text>
+        <Text style={styles.errorTitle}>{t.search.details.notFound.title}</Text>
         <Text style={styles.errorText}>
-          Ce match n’existe plus ou a été supprimé.
+          {t.search.details.notFound.message}
         </Text>
       </View>
     );
@@ -250,7 +252,7 @@ export default function MatchDetails({ route }: any) {
 
         {/* === INFOS PRINCIPALES === */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Détails du match</Text>
+          <Text style={styles.cardTitle}>{t.search.details.sections.matchDetails}</Text>
 
           <View style={styles.row}>
             <Ionicons
@@ -259,9 +261,9 @@ export default function MatchDetails({ route }: any) {
               color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Participants</Text>
+              <Text style={styles.label}>{t.search.details.sections.participants}</Text>
               <Text style={styles.value}>
-                {participants.length}/{data.nbJoueursMax} joueurs
+                {participants.length}/{data.nbJoueursMax} {t.search.details.sections.players}
               </Text>
             </View>
           </View>
@@ -273,7 +275,7 @@ export default function MatchDetails({ route }: any) {
               color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Terrain</Text>
+              <Text style={styles.label}>{t.search.details.sections.terrain}</Text>
               <Text style={styles.value}>{data.terrain?.nom ?? "-"}</Text>
             </View>
           </View>
@@ -285,7 +287,7 @@ export default function MatchDetails({ route }: any) {
               color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Adresse</Text>
+              <Text style={styles.label}>{t.search.details.sections.address}</Text>
               <Text style={styles.value}>{data.terrain?.adresse ?? "-"}</Text>
             </View>
           </View>
@@ -297,7 +299,7 @@ export default function MatchDetails({ route }: any) {
               color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Ville</Text>
+              <Text style={styles.label}>{t.search.details.sections.city}</Text>
               <Text style={styles.value}>{data.terrain?.ville ?? "-"}</Text>
             </View>
           </View>
@@ -309,7 +311,7 @@ export default function MatchDetails({ route }: any) {
               color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Organisateur</Text>
+              <Text style={styles.label}>{t.search.details.sections.organizer}</Text>
               <Text style={styles.value}>
                 {data.createur?.prenom} {data.createur?.nom ?? data.createur?.email}
               </Text>
@@ -319,7 +321,7 @@ export default function MatchDetails({ route }: any) {
 
         {/* === INFOS COMPLÉMENTAIRES === */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Informations</Text>
+          <Text style={styles.cardTitle}>{t.search.details.sections.information}</Text>
 
           {data.description ? (
             <View style={styles.row}>
@@ -329,7 +331,7 @@ export default function MatchDetails({ route }: any) {
                 color={theme.colors.accent.default}
               />
               <View style={styles.rowText}>
-                <Text style={styles.label}>Description</Text>
+                <Text style={styles.label}>{t.search.details.sections.description}</Text>
                 <Text style={styles.value}>{data.description}</Text>
               </View>
             </View>
@@ -346,7 +348,7 @@ export default function MatchDetails({ route }: any) {
               }
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Tarif</Text>
+              <Text style={styles.label}>{t.search.details.sections.pricing}</Text>
               <Text
                 style={[
                   styles.value,
@@ -359,8 +361,8 @@ export default function MatchDetails({ route }: any) {
                 ]}
               >
                 {data.prixParPersonne === 0
-                  ? "Gratuit"
-                  : `${data.prixParPersonne} € par personne`}
+                  ? t.search.details.sections.free
+                  : `${data.prixParPersonne}${t.search.details.sections.perPerson}`}
               </Text>
             </View>
           </View>
@@ -380,7 +382,7 @@ export default function MatchDetails({ route }: any) {
               }
             />
             <View style={styles.rowText}>
-              <Text style={styles.label}>Ballon</Text>
+              <Text style={styles.label}>{t.search.details.sections.ball}</Text>
               <Text
                 style={[
                   styles.value,
@@ -392,8 +394,8 @@ export default function MatchDetails({ route }: any) {
                 ]}
               >
                 {data.hasBallon
-                  ? "Ballon fourni par l’organisateur"
-                  : "Ballon à apporter"}
+                  ? t.search.details.sections.ballProvided
+                  : t.search.details.sections.bringBall}
               </Text>
             </View>
           </View>
@@ -406,14 +408,14 @@ export default function MatchDetails({ route }: any) {
                 color={theme.colors.status.warning}
               />
               <View style={styles.rowText}>
-                <Text style={styles.label}>Demandes</Text>
+                <Text style={styles.label}>{t.search.details.sections.pending}</Text>
                 <Text
                   style={[
                     styles.value,
                     { color: theme.colors.status.warning },
                   ]}
                 >
-                  {demandes.length} joueur(s) en attente
+                  {demandes.length} {t.search.details.sections.pendingRequests}
                 </Text>
               </View>
             </View>
@@ -424,7 +426,7 @@ export default function MatchDetails({ route }: any) {
         {participantsEnrichis.length > 0 && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>
-              Participants ({participantsEnrichis.length})
+              {t.search.details.sections.participants} ({participantsEnrichis.length})
             </Text>
 
             <ScrollView
@@ -475,9 +477,9 @@ export default function MatchDetails({ route }: any) {
         {/* === VOTE MVP === */}
         {canVote && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Élire le MVP</Text>
+            <Text style={styles.cardTitle}>{t.search.details.mvp.title}</Text>
             <Text style={styles.sub}>
-              Le match est terminé. Qui a été le meilleur joueur ?
+              {t.search.details.mvp.subtitle}
             </Text>
             <TouchableOpacity
               style={styles.voteButton}
@@ -489,7 +491,7 @@ export default function MatchDetails({ route }: any) {
                 size={20}
                 color={theme.colors.accent.onAccent}
               />
-              <Text style={styles.voteButtonText}>Voter pour le MVP</Text>
+              <Text style={styles.voteButtonText}>{t.search.details.mvp.voteButton}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -498,11 +500,11 @@ export default function MatchDetails({ route }: any) {
         {needsApproval && demandes.length >= 0 && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>
-              Demandes en attente ({demandes.length})
+              {t.search.details.pendingRequests.title} ({demandes.length})
             </Text>
 
             {demandes.length === 0 ? (
-              <Text style={styles.sub}>Aucune demande.</Text>
+              <Text style={styles.sub}>{t.search.details.pendingRequests.noRequests}</Text>
             ) : (
               <PendingRequests
                 demandes={demandesEnrichies}
@@ -528,8 +530,8 @@ export default function MatchDetails({ route }: any) {
                 color={theme.colors.accent.default}
               />
               <View style={styles.rowText}>
-                <Text style={styles.label}>Navigation</Text>
-                <Text style={styles.value}>Ouvrir dans Google Maps</Text>
+                <Text style={styles.label}>{t.search.details.sections.navigation}</Text>
+                <Text style={styles.value}>{t.search.details.sections.openGoogleMaps}</Text>
               </View>
               <Ionicons
                 name="chevron-forward"
@@ -549,8 +551,8 @@ export default function MatchDetails({ route }: any) {
                 color={theme.colors.accent.default}
               />
               <View style={styles.rowText}>
-                <Text style={styles.label}>Navigation</Text>
-                <Text style={styles.value}>Ouvrir dans Waze</Text>
+                <Text style={styles.label}>{t.search.details.sections.navigation}</Text>
+                <Text style={styles.value}>{t.search.details.sections.openWaze}</Text>
               </View>
               <Ionicons
                 name="chevron-forward"
@@ -619,7 +621,7 @@ export default function MatchDetails({ route }: any) {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Voter pour le MVP</Text>
+            <Text style={styles.modalTitle}>{t.search.details.mvp.voteModalTitle}</Text>
 
             <ScrollView style={{ maxHeight: 300 }}>
               {voteCandidates.map((p: any) => (
@@ -663,7 +665,7 @@ export default function MatchDetails({ route }: any) {
               style={styles.closeButton}
               onPress={() => setShowVoteModal(false)}
             >
-              <Text style={styles.closeButtonText}>Annuler</Text>
+              <Text style={styles.closeButtonText}>{t.search.details.mvp.cancel}</Text>
             </TouchableOpacity>
           </View>
         </View>

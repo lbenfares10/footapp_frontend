@@ -160,12 +160,12 @@ export const Toast: React.FC<ToastProps> = ({ toast }) => {
      */
     const backgroundColor =
         toast.type === "success"
-            ? "#2E7D32" // Vert foncé
+            ? theme.colors.status.success
             : toast.type === "error"
-                ? "#C62828" // Rouge foncé
+                ? theme.colors.status.danger
                 : toast.type === "warning"
-                    ? "#EF6C00" // Orange foncé
-                    : "#1565C0"; // Bleu foncé
+                    ? theme.colors.status.warning
+                    : theme.colors.status.info;
 
     /* ---------------------------------------------------------------------- */
     /*                           Rendu JSX                                   */
@@ -180,7 +180,7 @@ export const Toast: React.FC<ToastProps> = ({ toast }) => {
                     onPress={handleDismiss}
                 >
                     {/* Icône du toast */}
-                    <Ionicons name={iconName as any} size={22} color="#FFFFFF" style={styles.icon} />
+                    <Ionicons name={iconName as any} size={22} color={theme.colors.status.onSuccess} style={styles.icon} />
 
                     {/* Message du toast */}
                     <Text style={styles.message} numberOfLines={2}>
@@ -217,7 +217,7 @@ const createStyles = (theme: Theme) =>
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 12,
-            shadowColor: "#000",
+            shadowColor: theme.colors.shadow.default,
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.3,
             shadowRadius: 8,
@@ -232,7 +232,7 @@ const createStyles = (theme: Theme) =>
         /* Message du toast */
         message: {
             flex: 1,
-            color: "#FFFFFF",
+            color: theme.colors.status.onSuccess,
             fontSize: 14,
             fontWeight: "600",
             lineHeight: 20,
