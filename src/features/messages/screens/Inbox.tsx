@@ -192,7 +192,8 @@ export default function Inbox() {
    *    - Si la conversation existe déjà → retourne la conversation existante
    *    - Sinon → crée une nouvelle conversation avec tous les participants
    * 2. Marque la conversation comme lue (remet le compteur à zéro)
-   * 3. Navigation vers l'écran Messages avec l'ID de conversation
+   * 3. Met à jour le cache des conversations pour reclasser automatiquement
+   * 4. Navigation vers l'écran Messages avec l'ID de conversation
    *
    * @param match Le match sélectionné par l'utilisateur
    */
@@ -203,6 +204,10 @@ export default function Inbox() {
 
       // Marque la conversation comme lue pour remettre le compteur à zéro
       await markConversationAsRead(conversation.id);
+
+      // Met à jour le cache des conversations pour reclasser automatiquement
+      // la nouvelle conversation dans la section "Conversations actives"
+      await refreshConversations();
 
       // Navigation vers l'écran de chat avec la conversation
       navigation.navigate("Messages", { conversationId: conversation.id.toString() });

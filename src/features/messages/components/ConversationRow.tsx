@@ -81,7 +81,7 @@ export default function ConversationRow({
           </Text>
 
           {/* Aperçu du dernier message */}
-          <Text numberOfLines={2} style={[
+          <Text numberOfLines={1} style={[
             styles.message,
             unreadCount > 0 && styles.unreadMessage
           ]}>
