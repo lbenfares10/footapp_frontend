@@ -28,6 +28,9 @@ import { publishAr } from "../../features/publish/locales/publish.ar";
 import { searchFr } from "../../features/search/locales/search.fr";
 import { searchEn } from "../../features/search/locales/search.en";
 import { searchAr } from "../../features/search/locales/search.ar";
+import { notificationsFr } from "../../features/notifications/locales/notifications.fr";
+import { notificationsEn } from "../../features/notifications/locales/notifications.en";
+import { notificationsAr } from "../../features/notifications/locales/notifications.ar";
 import type { AuthTranslations } from "../../features/auth/locales/auth.types";
 import type { ProfilTranslations } from "../../features/profil/locales/profil.types";
 import type { ReviewsTranslations } from "../../features/reviews/locales/reviews.types";
@@ -35,6 +38,7 @@ import type { MyMatchesTranslations } from "../../features/myMatches/locales/myM
 import type { MessagesTranslations } from "../../features/messages/locales/messages.types";
 import type { PublishTranslations } from "../../features/publish/locales/publish.types";
 import type { SearchTranslations } from "../../features/search/locales/search.types";
+import type { NotificationsTranslations } from "../../features/notifications/locales/notifications.types";
 
 // Clé de stockage pour la langue
 const LOCALE_STORAGE_KEY = "language";
@@ -48,6 +52,7 @@ export interface Translations extends CommonTranslations {
     messages: MessagesTranslations;
     publish: PublishTranslations;
     search: SearchTranslations;
+    notifications: NotificationsTranslations;
 }
 
 // Toutes les traductions disponibles par langue
@@ -61,6 +66,7 @@ const translations: Record<LanguageCode, Translations> = {
         messages: messagesFr,
         publish: publishFr,
         search: searchFr,
+        notifications: notificationsFr,
     },
     en: {
         ...commonEn,
@@ -71,6 +77,7 @@ const translations: Record<LanguageCode, Translations> = {
         messages: messagesEn,
         publish: publishEn,
         search: searchEn,
+        notifications: notificationsEn,
     },
     ar: {
         ...commonAr,
@@ -81,6 +88,7 @@ const translations: Record<LanguageCode, Translations> = {
         messages: messagesAr,
         publish: publishAr,
         search: searchAr,
+        notifications: notificationsAr,
     },
 };
 

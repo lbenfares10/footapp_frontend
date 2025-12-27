@@ -28,7 +28,7 @@ export type AuthStackParamList = {
 /** ----- Tabs ----- */
 export type MainTabParamList = {
   Search: NavigatorScreenParams<SearchStackParamList>;
-  Publish: undefined;
+  Publish: { initialMatch?: EditMatchParams } | undefined;
   MyMatches: NavigatorScreenParams<MyMatchesStackParamList>;
   Chat: NavigatorScreenParams<ChatStackParamList>;
   Profile: NavigatorScreenParams<ProfileStackParamList>;
@@ -45,9 +45,9 @@ export type SearchStackParamList = {
   MatchDetails: { id: number };  // Param requis pour ID du match
   UserProfile: { user: User };   // Param requis pour afficher le profil d'un utilisateur
   Notifications: undefined;      // Écran des notifications
-  Publish: {           
+  Publish: {
     initialMatch?: EditMatchParams;
-  };  
+  };
 };
 
 export type MyMatchesStackParamList = {

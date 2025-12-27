@@ -24,8 +24,8 @@ import PublishModal from "../components/PublishModal";
 // Theme
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SearchStackParamList } from "../../../app/navigation/types";
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import { MainTabParamList } from "../../../app/navigation/types";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -46,7 +46,7 @@ const SNAP_POINTS = {
   MAX: SCREEN_HEIGHT * 0.95,     // Position maximale (modal complètement ouvert)
 } as const;
 
-type Props = NativeStackScreenProps<SearchStackParamList, "Publish">;
+type Props = BottomTabScreenProps<MainTabParamList, "Publish">;
 
 /* -------------------------------------------------------------------------- */
 /*                            Composant Principal                             */

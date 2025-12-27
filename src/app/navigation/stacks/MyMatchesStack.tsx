@@ -20,7 +20,7 @@ export default function MyMatchesStack() {
       }}
     >
       <Stack.Screen name="MyMatchesHome" component={MyMatches} options={{ title: t.myMatches.title }} />
-      <Stack.Screen name="MatchDetails" component={MatchDetails} options={{ title: "Détails du match" }} />
+      <Stack.Screen name="MatchDetails" component={MatchDetails} options={{ title: t.search.navigation.matchDetails }} />
       <Stack.Screen name="UserProfile" component={UserProfileOverview} options={{ title: t.profil.userProfile.title }} />
     </Stack.Navigator>
   );
