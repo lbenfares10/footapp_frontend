@@ -15,6 +15,18 @@ import React, { createContext, useContext, useState, useCallback } from "react";
 export type ToastType = "success" | "error" | "warning" | "info";
 
 /**
+ * Action d'un toast
+ */
+export interface ToastAction {
+    /** Texte du bouton d'action */
+    label: string;
+    /** Fonction appelée lors du clic */
+    onPress: () => void;
+    /** Variante du bouton (optionnel) */
+    variant?: 'primary' | 'secondary';
+}
+
+/**
  * Configuration d'un toast
  */
 export interface ToastConfig {
@@ -24,6 +36,8 @@ export interface ToastConfig {
     type: ToastType;
     /** Durée d'affichage en millisecondes (défaut: 3000ms) */
     duration?: number;
+    /** Actions disponibles pour ce toast (optionnel) */
+    actions?: ToastAction[];
 }
 
 /**
@@ -48,6 +62,8 @@ interface ToastContextValue {
     warning: (message: string, duration?: number) => void;
     /** Afficher un toast d'information */
     info: (message: string, duration?: number) => void;
+    /** Afficher un toast avec actions */
+    showActionToast: (config: Omit<ToastConfig, 'duration'> & { actions: ToastAction[] }) => void;
     /** Supprimer un toast par son ID */
     removeToast: (id: string) => void;
 }
@@ -98,7 +114,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     /**
      * Ajoute un nouveau toast à la queue
-     * Configure un timer pour le supprimer automatiquement
+     * Configure un timer pour le supprimer automatiquement (sauf si actions présentes)
      *
      * @param config - Configuration du toast
      */
@@ -109,16 +125,19 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const newToast: ToastItem = {
             ...config,
             id,
-            duration: config.duration || 3000, // Durée par défaut : 3 secondes
+            duration: config.duration || 6000, // Durée par défaut : 6 secondes
         };
 
         // Ajoute le toast à la liste
         setToasts((prev) => [...prev, newToast]);
 
         // Configure le timer pour supprimer automatiquement le toast
-        setTimeout(() => {
-            setToasts((prev) => prev.filter((t) => t.id !== id));
-        }, newToast.duration);
+        // seulement si pas d'actions (les toasts avec actions restent jusqu'à interaction)
+        if (!config.actions || config.actions.length === 0) {
+            setTimeout(() => {
+                setToasts((prev) => prev.filter((t) => t.id !== id));
+            }, newToast.duration);
+        }
     }, []);
 
     /**
@@ -182,6 +201,18 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         [addToast]
     );
 
+    /**
+     * Affiche un toast avec actions
+     *
+     * @param config - Configuration du toast avec actions
+     */
+    const showActionToast = useCallback(
+        (config: Omit<ToastConfig, 'duration'> & { actions: ToastAction[] }) => {
+            addToast(config);
+        },
+        [addToast]
+    );
+
     /* ---------------------------------------------------------------------- */
     /*                           Rendu                                       */
     /* ---------------------------------------------------------------------- */
@@ -194,6 +225,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 error,
                 warning,
                 info,
+                showActionToast,
                 removeToast,
             }}
         >
@@ -215,15 +247,25 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
  * @example
  * ```tsx
  * const toast = useToast();
- * 
+ *
  * // Afficher un toast de succès
  * toast.success("Match créé avec succès!");
- * 
+ *
  * // Afficher un toast d'erreur
  * toast.error("Erreur de connexion");
- * 
+ *
  * // Afficher un toast avec durée personnalisée
  * toast.info("Nouvelle fonctionnalité", 5000);
+ *
+ * // Afficher un toast avec actions
+ * toast.showActionToast({
+ *   message: "Voulez-vous sauvegarder les changements ?",
+ *   type: "warning",
+ *   actions: [
+ *     { label: "Annuler", onPress: () => console.log("Annulé"), variant: "secondary" },
+ *     { label: "Sauvegarder", onPress: () => saveChanges() }
+ *   ]
+ * });
  * ```
  */
 export const useToast = () => {

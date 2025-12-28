@@ -10,5 +10,6 @@ export const notificationsAr: NotificationsTranslations = {
         deleteAllMessage: "هذا الإجراء نهائي. المتابعة؟",
         deleteAllCancel: "إلغاء",
         deleteAllConfirm: "حذف الكل",
+        deleteAllSuccess: "تم حذف جميع الإشعارات",
     },
 };

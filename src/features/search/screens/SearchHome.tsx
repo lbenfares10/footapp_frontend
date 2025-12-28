@@ -16,6 +16,7 @@ import type { Theme } from "../../../shared/theme/types";
 import { useTranslation } from "../../../shared/locales/provider";
 import usePushNotifications from "../../notifications/hooks/usePushNotifications";
 import { updatePushToken } from "../api";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 type SearchNav = NativeStackNavigationProp<SearchStackParamList>;
 
@@ -27,6 +28,7 @@ export default function SearchHome() {
   const [format, setFormat] = useState<MatchFormat>("");
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -43,16 +45,16 @@ export default function SearchHome() {
 
   useEffect(() => {
     if (!userId || !expoPushToken) {
-      Alert.alert('Skip', 'Pas userId ou token');
+      toast.error('Pas userId ou token');
       return;
     }
 
     if (user?.expoPushToken === expoPushToken) {
-      Alert.alert('Token', `Identique: ${expoPushToken.slice(0, 20)}...`);
+      toast.info(`Token Identique: ${expoPushToken.slice(0, 20)}...`);
       return;
     }
 
-    Alert.alert('Update', `Nouveau: ${expoPushToken.slice(0, 20)}...`);
+    toast.info(`Nouveau: ${expoPushToken.slice(0, 20)}...`);
     updatePushToken(userId, expoPushToken);
   }, [userId, expoPushToken, user?.expoPushToken]);
 

@@ -67,14 +67,23 @@ export default function HelpSupport() {
   const toggleFAQ = (id: number) => setExpanded(expanded === id ? null : id);
 
   const contactSupport = () => {
-    Alert.alert(
-      "Support",
-      t.profil.help.description,
-      [
-        { text: t.common.open, onPress: () => toast.error("Oups : Pas de support pour le moment") },
-        { text: "OK" },
+    toast.showActionToast({
+      message: "Contacter le support technique ?",
+      type: "info",
+      actions: [
+        {
+          label: "Plus tard",
+          onPress: () => toast.success("Demande reportée"),
+          variant: "secondary"
+        },
+        {
+          label: "Contacter",
+          onPress: () => {
+            toast.error("Oups : Service de support temporairement indisponible");
+          }
+        }
       ]
-    );
+    });
   };
 
   return (

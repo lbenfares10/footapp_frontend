@@ -79,18 +79,19 @@ export default function EditProfile() {
       const updatedUser = await updateUserAPI(user!.id, patch);
       updateUser(updatedUser);
 
-      Alert.alert(t.profil.editProfile.successTitle, t.profil.editProfile.successMessage, [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      toast.showActionToast({
+        message: t.profil.editProfile.successMessage,
+        type: "success",
+        actions: [
+          {
+            label: "OK",
+            onPress: () => navigation.goBack(),
+            variant: "primary"
+          }
+        ]
+      });
     } catch (error: any) {
-      console.error('Update error:', error);
-      if (error?.response?.status === 403) {
-        Alert.alert(t.profil.editProfile.sessionExpired, t.profil.editProfile.sessionExpiredMessage, [
-          { text: 'OK', onPress: signOut },
-        ]);
-      } else {
-        toast.error(error?.message || t.profil.editProfile.errors.updateFailed);
-      }
+      toast.error('Update error:' + error);
     } finally {
       setLoading(false);
     }

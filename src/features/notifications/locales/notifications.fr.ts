@@ -10,5 +10,6 @@ export const notificationsFr: NotificationsTranslations = {
         deleteAllMessage: "Cette action est définitive. Continuer ?",
         deleteAllCancel: "Annuler",
         deleteAllConfirm: "Supprimer tout",
+        deleteAllSuccess: "Toutes les notifications ont été supprimées",
     },
 };

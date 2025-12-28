@@ -27,6 +27,7 @@ import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../../../app/navigation/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -106,6 +107,7 @@ export default function Publish({ route, navigation }: Props) {
   // Thème de l'application pour les styles dynamiques
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const toast = useToast();
 
   /* ---------------------------------------------------------------------- */
   /*                           Effets                                       */
@@ -133,10 +135,17 @@ export default function Publish({ route, navigation }: Props) {
       // Demande la permission d'accès à la localisation
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permission refusée",
-          "Active la localisation pour utiliser cette fonctionnalité."
-        );
+        toast.showActionToast({
+          message: "Permission refusée : Active la localisation pour utiliser cette fonctionnalité.",
+          type: "warning",
+          actions: [
+            {
+              label: "OK",
+              onPress: () => { },
+              variant: "secondary"
+            }
+          ]
+        });
         return;
       }
 

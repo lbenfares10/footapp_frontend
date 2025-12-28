@@ -17,6 +17,7 @@ import {
   attachNotificationsHandlers,
 } from "./notificationsWsClient";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(
   undefined
@@ -33,6 +34,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   const [openedAt] = useState(() => Date.now());
 
   const stompClientRef = useRef<Client | null>(null);
+  const toast = useToast();
 
   //console.log("NOTIFICATIONS STATE:", notifications);
 
@@ -48,7 +50,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       const backendNotifications = mapToInAppNotifications(dtos);
       setNotifications(backendNotifications);
     } catch (error) {
-      console.error("Erreur chargement notifications backend:", error);
+      toast.error("Erreur chargement notifications backend:" + error);
     } finally {
       setLoading(false);
     }
@@ -75,7 +77,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.markAsRead(parseInt(id, 10), userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur mark as read:", error);
+        toast.error("Erreur mark as read:" + error);
       }
     },
     [userId, loadFromBackend]
@@ -89,7 +91,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.markAllAsRead(userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur mark all:", error);
+        toast.error("Erreur mark all:" + error);
       }
     },
     [userId, loadFromBackend]
@@ -103,7 +105,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.delete(parseInt(id, 10), userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur delete notification:", error);
+        toast.error("Erreur delete notification:" + error);
       }
     },
     [userId, loadFromBackend]
@@ -117,7 +119,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.deleteAll(userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur delete all notifications:", error);
+        toast.error("Erreur delete all notifications:" + error);
       }
     },
     [userId]

@@ -94,9 +94,17 @@ export default function Register() {
         positionPreferee: values.positionPreferee as any,
       });
 
-      Alert.alert(t.auth.register.successTitle, t.auth.register.successMessage, [
-        { text: "OK", onPress: () => navigation.replace("Login") },
-      ]);
+      toast.showActionToast({
+        message: t.auth.register.successTitle,
+        type: "success",
+        actions: [
+          {
+            label: "OK",
+            onPress: () => navigation.replace("Login"),
+            variant: "secondary"
+          }
+        ]
+      });
 
     } catch (err: any) {
       if (err instanceof yup.ValidationError) {

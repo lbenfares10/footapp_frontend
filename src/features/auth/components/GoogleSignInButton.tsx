@@ -45,7 +45,7 @@ export default function GoogleSignInButton() {
         }
       }
     } catch (error: any) {
-      console.error("Sign-In Error:", error);
+      toast.error("Sign-In Error:", error);
 
       if (isErrorWithCode(error)) {
         switch (error.code) {

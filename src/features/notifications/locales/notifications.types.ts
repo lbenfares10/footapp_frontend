@@ -9,5 +9,6 @@ export interface NotificationsTranslations {
         deleteAllMessage: string;
         deleteAllCancel: string;
         deleteAllConfirm: string;
+        deleteAllSuccess: string;
     };
 }

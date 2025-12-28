@@ -24,6 +24,7 @@ import { useMessages } from "../provider/MessageProvider";
 import { fetchMyMatches } from "../../myMatches/api";
 import { Match } from "../../../data/dto/Match";
 import ConversationRow from "../components/ConversationRow";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /**
  * ============================================================================
@@ -49,6 +50,7 @@ export default function Inbox() {
   const navigation = useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser } = useAuth();
   const { conversations, refreshConversations, markConversationAsRead } = useMessages();
@@ -141,7 +143,7 @@ export default function Inbox() {
 
       setMatches(unique);
     } catch (error) {
-      console.error("Erreur chargement matchs:", error);
+      toast.error("Erreur chargement matchs:" + error);
     } finally {
       // Ne pas mettre loading à false ici car on peut être appelé depuis l'initialisation
       // qui gère plusieurs appels en parallèle
@@ -212,7 +214,7 @@ export default function Inbox() {
       // Navigation vers l'écran de chat avec la conversation
       navigation.navigate("Messages", { conversationId: conversation.id.toString() });
     } catch (error) {
-      console.error("Erreur création conversation:", error);
+      toast.error("Erreur création conversation:" + error);
     }
   };
 

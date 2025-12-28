@@ -25,6 +25,7 @@ import { useAuth } from "../../auth/provider/AuthProvider";
 import { useMessages } from "../provider/MessageProvider";
 import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
 import { Message } from "../../../data/dto/Message";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 type MessagesRouteProp = RouteProp<ChatStackParamList, "Messages">;
 
@@ -58,6 +59,7 @@ export default function Messages() {
   const { conversationId } = route.params || {};
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser, token } = useAuth();
   const { conversations, markConversationAsRead } = useMessages();
@@ -96,7 +98,7 @@ export default function Messages() {
         setHasMore(!response.last);
         setPage(0);
       } catch (error) {
-        console.error("Erreur chargement messages:", error);
+        toast.error("Erreur chargement messages:" + error);
       } finally {
         setLoading(false);
       }
@@ -129,7 +131,7 @@ export default function Messages() {
       setHasMore(!response.last);
       setPage(nextPage);
     } catch (error) {
-      console.error("Erreur chargement plus de messages:", error);
+      toast.error("Erreur chargement plus de messages:" + error);
     } finally {
       setLoadingMore(false);
     }
@@ -200,7 +202,7 @@ export default function Messages() {
               return [newMessage, ...prev];
             });
           } catch (error) {
-            console.error('❌ [Messages] Erreur parsing message WebSocket:', error);
+            toast.error('❌ [Messages] Erreur parsing message WebSocket:' + error);
           }
         }
       });
@@ -210,8 +212,8 @@ export default function Messages() {
 
     // Gestion des erreurs
     client.onStompError = (frame: IFrame) => {
-      console.error('❌ [Messages] Erreur STOMP:', frame.headers['message']);
-      console.error('📄 Body:', frame.body);
+      toast.error('❌ [Messages] Erreur STOMP:' + frame.headers['message']);
+      toast.error('📄 Body:' + frame.body);
     };
 
     client.onDisconnect = () => {
@@ -219,7 +221,7 @@ export default function Messages() {
     };
 
     client.onWebSocketError = (event: any) => {
-      console.error('❌ [Messages] Erreur WebSocket:', event);
+      toast.error('❌ [Messages] Erreur WebSocket:' + event);
     };
 
     client.onWebSocketClose = (event: any) => {
@@ -233,7 +235,7 @@ export default function Messages() {
       stompClient.current = client;
       console.log('✅ [Messages] Client activé');
     } catch (error) {
-      console.error('❌ [Messages] Erreur activation:', error);
+      toast.error('❌ [Messages] Erreur activation:' + error);
     }
 
     // Nettoyage
@@ -343,7 +345,7 @@ export default function Messages() {
       setMessages((prev) => [newMessage, ...prev]);
       setInputText("");
     } catch (error) {
-      console.error("Erreur envoi message:", error);
+      toast.error("Erreur envoi message:" + error);
     } finally {
       setSending(false);
     }

@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     /* Conteneur principal positionné en bas de l'écran */
     container: {
         position: "absolute",
-        bottom: 80, // Au-dessus de la navigation bar (hauteur ~60px + marge)
+        bottom: 120, // Au-dessus de la navigation bar (hauteur ~60px + marge)
         left: 0,
         right: 0,
         zIndex: 9999, // Au-dessus de tout le contenu

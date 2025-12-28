@@ -16,12 +16,13 @@ import type { Theme } from '../../../shared/theme/types';
 import ReviewsList from '../../reviews/components/ReviewsList';
 import ProfileHeader from '../components/ProfileHeader';
 import MenuSection, { type MenuItem } from '../components/MenuSection';
-
+import { useToast } from '../../../shared/toast/ToastProvider';
 
 
 export default function ProfileOverview() {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const toast = useToast();
     const { user, signOut } = useAuth();
     const navigation = useNavigation<any>();
     const styles = createStyles(theme);
@@ -52,14 +53,22 @@ export default function ProfileOverview() {
     };
 
     const handleLogout = () => {
-        Alert.alert(
-            t.profil.profile.logoutConfirmTitle,
-            t.profil.profile.logoutConfirmMessage,
-            [
-                { text: t.profil.profile.cancel, style: 'cancel' },
-                { text: t.profil.profile.logout, style: 'destructive', onPress: signOut },
+        toast.showActionToast({
+            message: t.profil.profile.logoutConfirmMessage,
+            type: "warning",
+            actions: [
+                {
+                    label: t.profil.profile.cancel,
+                    onPress: () => { },
+                    variant: "secondary"
+                },
+                {
+                    label: t.profil.profile.logout,
+                    onPress: signOut,
+                    variant: "primary"
+                }
             ]
-        );
+        });
     };
 
     const accountMenuItems: MenuItem[] = [

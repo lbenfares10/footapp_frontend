@@ -5,12 +5,13 @@ import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
-
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 export default function PrivacyPolicy() {
   const navigation = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const goBack = () => navigation.goBack();
@@ -48,7 +49,7 @@ export default function PrivacyPolicy() {
         <Text style={styles.text}>
           {t.profil.privacy.section5Content}
         </Text>
-        <TouchableOpacity style={styles.mailBtn} onPress={() => Alert.alert("Oups !", "Pas de support pour le moment")}>
+        <TouchableOpacity style={styles.mailBtn} onPress={() => toast.error("Pas de support pour le moment")}>
           <Text style={styles.mailBtnText}>{t.profil.privacy.section5Button}</Text>
         </TouchableOpacity>
 

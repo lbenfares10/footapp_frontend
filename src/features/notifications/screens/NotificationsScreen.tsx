@@ -5,7 +5,6 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
-  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -15,6 +14,7 @@ import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { InAppNotification } from "../../../data/types/InAppNotification";
+import { useToast } from "../../../shared/toast/ToastProvider";
 export const NotificationsScreen: React.FC = () => {
   const {
     notifications,
@@ -27,6 +27,7 @@ export const NotificationsScreen: React.FC = () => {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const handlePressNotification = useCallback(
@@ -51,21 +52,26 @@ export const NotificationsScreen: React.FC = () => {
 
   const handleDeleteAll = useCallback(() => {
     if (!notifications.length) return;
-    Alert.alert(
-      t.notifications.screen.deleteAllTitle,
-      t.notifications.screen.deleteAllMessage,
-      [
-        { text: t.notifications.screen.deleteAllCancel, style: "cancel" },
+
+    toast.showActionToast({
+      message: t.notifications.screen.deleteAllMessage,
+      type: "warning",
+      actions: [
         {
-          text: t.notifications.screen.deleteAllConfirm,
-          style: "destructive",
+          label: t.notifications.screen.deleteAllCancel,
+          onPress: () => { },
+          variant: "secondary"
+        },
+        {
+          label: t.notifications.screen.deleteAllConfirm,
           onPress: () => {
             deleteAllNotifications();
-          },
-        },
+            toast.success(t.notifications.screen.deleteAllSuccess);
+          }
+        }
       ]
-    );
-  }, [notifications.length, deleteAllNotifications, t]);
+    });
+  }, [notifications.length, deleteAllNotifications, t, toast]);
 
   return (
     <View style={styles.screen}>

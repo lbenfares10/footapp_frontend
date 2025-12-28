@@ -39,6 +39,7 @@ import type { MessagesTranslations } from "../../features/messages/locales/messa
 import type { PublishTranslations } from "../../features/publish/locales/publish.types";
 import type { SearchTranslations } from "../../features/search/locales/search.types";
 import type { NotificationsTranslations } from "../../features/notifications/locales/notifications.types";
+import { useToast } from "../toast/ToastProvider";
 
 // Clé de stockage pour la langue
 const LOCALE_STORAGE_KEY = "language";
@@ -127,24 +128,29 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const setLanguage = async (lang: LanguageCode) => {
         const previousIsRTL = isRTLLanguage(language);
         const newIsRTL = isRTLLanguage(lang);
-
+        const toast = useToast();
         setLanguageState(lang);
         await AsyncStorage.setItem(LOCALE_STORAGE_KEY, lang);
 
         // Si changement de RTL → demander redémarrage
         if (previousIsRTL !== newIsRTL) {
             const currentTranslations = translations[lang]; // Utiliser les traductions de la nouvelle langue
-            Alert.alert(
-                currentTranslations.restart.title,
-                currentTranslations.restart.message,
-                [
-                    { text: currentTranslations.common.cancel, style: 'cancel' },
+            toast.showActionToast({
+                message: currentTranslations.restart.message,
+                type: "warning",
+                actions: [
                     {
-                        text: currentTranslations.common.confirm,
-                        onPress: () => RNRestart.Restart()
+                        label: currentTranslations.common.cancel,
+                        onPress: () => { },
+                        variant: "secondary"
+                    },
+                    {
+                        label: currentTranslations.common.confirm,
+                        onPress: () => RNRestart.Restart(),
+                        variant: "primary"
                     }
                 ]
-            );
+            });
         }
     };
 

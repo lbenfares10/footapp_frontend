@@ -30,7 +30,6 @@ export default function Settings() {
         const notifs = await getBool(SETTINGS_KEYS.notifications, false);
         setNotifications(notifs);
       } catch (e) {
-        console.error(e);
         toast.error(t.profil.settings.errors.loadFailed);
       }
     })();
@@ -45,15 +44,14 @@ export default function Settings() {
         const token = await requestPermissions();
         if (token) {
           await updatePushToken(user.id, token);
-          console.log('✅ Token push enregistré');
+          toast.success('✅ Token push enregistré');
         } else {
-          Alert.alert('Notifications', 'Permissions nécessaires pour les notifications');
+          toast.error('Permissions nécessaires pour les notifications');
           setNotifications(false); // Remettre à false si échec
           return;
         }
       } catch (error) {
-        console.error('Erreur activation notifs:', error);
-        Alert.alert('Erreur', 'Impossible d\'activer les notifications');
+        toast.error('Erreur activation notifs:' + error);
         setNotifications(false);
         return;
       }

@@ -65,15 +65,11 @@ export default function AddReviewModal({
                 comment: comment.trim() || undefined,
             };
 
-            console.log('Sending review request:', request); // Debug
-
             await createReview(request);
             toast.success(t.reviews.addReview.success.message);
             handleClose();
             onSuccess();
         } catch (error: any) {
-            console.error('Error creating review:', error); // Debug
-            // Essayer d'extraire le message d'erreur du backend
             const message = error?.message || t.reviews.addReview.alerts.genericError;
             toast.error(message);
         } finally {

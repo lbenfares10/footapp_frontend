@@ -25,6 +25,7 @@ import BottomSheet from "@gorhom/bottom-sheet";
 import { MatchesFilterBottomSheet } from "../components/MatchesFilterBottomSheet";
 import { Ionicons } from "@expo/vector-icons";
 import { useMatchActions } from "../hooks/useMatchActions";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "SearchResults">;
 
@@ -51,6 +52,7 @@ export default function SearchResults({ route, navigation }: Props) {
   const userId = user?.id ?? null;
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const fetchMatches = useCallback(async () => {
@@ -73,7 +75,7 @@ export default function SearchResults({ route, navigation }: Props) {
         e?.message ??
         t.search.results.errors.loadFailed;
       setError(String(msg));
-      Alert.alert(t.search.results.errors.generic, String(msg));
+      toast.error(t.search.results.errors.generic + String(msg));
     } finally {
       setLoading(false);
     }
