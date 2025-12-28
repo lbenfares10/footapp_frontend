@@ -32,5 +32,9 @@ export const myMatchesAr: MyMatchesTranslations = {
         availablePlaces: "أماكن متاحة",
         past: "انتهت",
         moreDetails: "تفاصيل أكثر",
+        winners: "الفائزون",
+        noWinner: "لا يوجد فائز",
+        voteDone: "تم التصويت : نتيجة في 24 ساعة",
+        voteInProgress: "التصويت في انتظار",
     },
 };

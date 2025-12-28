@@ -32,5 +32,9 @@ export const myMatchesFr: MyMatchesTranslations = {
         availablePlaces: "places disponibles",
         past: "PASSÉ",
         moreDetails: "Plus de détails",
+        winners: "gagnants",
+        noWinner: "Aucun gagnant",
+        voteDone: "Vote effectué : Résultat dans 24h",
+        voteInProgress: "Vote en cours",
     },
 };

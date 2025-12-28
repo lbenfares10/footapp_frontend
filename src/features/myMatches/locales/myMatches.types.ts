@@ -30,5 +30,9 @@ export interface MyMatchesTranslations {
         availablePlaces: string;
         past: string;
         moreDetails: string;
+        winners: string;
+        noWinner: string;
+        voteDone: string;
+        voteInProgress: string;
     };
 }
