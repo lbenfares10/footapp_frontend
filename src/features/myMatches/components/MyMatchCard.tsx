@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, memo } from "react";
 import {
   View,
   Text,
@@ -16,48 +16,73 @@ const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 32; // 16px de marge de chaque côté
 
 type Props = {
-  item: Match;
+  item: Match & {
+    computed?: {
+      participants: number;
+      remainingPlaces: number;
+      isFull: boolean;
+      isPast: boolean;
+      userHasVoted: boolean;
+      mvpFinalized: boolean;
+      formattedDate: string;
+      formattedTime: string;
+    };
+  };
   onDetails: (id: number) => void;
 };
 
-export default function MyMatchCard({ item, onDetails }: Props) {
+const MyMatchCardComponent = ({ item, onDetails }: Props) => {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = createStyles(theme);
 
-  const d = new Date(item.dateHeure);
-  const participants = item.participants?.length ?? 0;
-  const remainingPlaces = item.nbJoueursMax - participants;
-  const isFull = remainingPlaces <= 0;
-  const isPast = d < new Date();
+  // Utiliser les valeurs pré-calculées si disponibles, sinon calculer
+  const computedValues = useMemo(() => {
+    if (item.computed) {
+      return item.computed;
+    }
 
-  // Variables MVP pour les matches passés
-  const userHasVoted = item.userHasVoted ?? false;
-  const mvpFinalizedFromBackend = item.mvpAwarded ?? false;
-  const hoursSinceMatch = (Date.now() - d.getTime()) / (1000 * 60 * 60);
-  const isOldMatch = hoursSinceMatch > 24;
-  const mvpFinalized = mvpFinalizedFromBackend || isOldMatch;
+    // Fallback : calculer si pas de valeurs pré-calculées
+    const d = new Date(item.dateHeure);
+    const participants = item.participants?.length ?? 0;
+    const remainingPlaces = item.nbJoueursMax - participants;
+    const isFull = remainingPlaces <= 0;
+    const isPast = d < new Date();
 
-  // Formatage de la date
-  const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const formattedTime = d.toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+    const userHasVoted = item.userHasVoted ?? false;
+    const mvpFinalizedFromBackend = item.mvpAwarded ?? false;
+    const hoursSinceMatch = (Date.now() - d.getTime()) / (1000 * 60 * 60);
+    const isOldMatch = hoursSinceMatch > 24;
+    const mvpFinalized = mvpFinalizedFromBackend || isOldMatch;
 
+    const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const formattedTime = d.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
-  // Couleur du statut selon le nombre de places
-  const getStatusColor = () => {
-    if (isFull) return theme.colors.status.danger;
-    if (remainingPlaces <= 2) return theme.colors.status.warning;
-    return theme.colors.accent.default;
-  };
+    return {
+      participants,
+      remainingPlaces,
+      isFull,
+      isPast,
+      userHasVoted,
+      mvpFinalized,
+      formattedDate,
+      formattedTime,
+    };
+  }, [item]);
 
-  const getStatusText = () => {
-    if (isFull) return t.myMatches.matchCard.full;
-    if (remainingPlaces <= 2) return `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`;
-    return `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`;
-  };
+  const { participants, remainingPlaces, isFull, isPast, userHasVoted, mvpFinalized, formattedDate, formattedTime } = computedValues;
+
+  // Calculer les valeurs de statut de façon simple
+  const statusColor = isFull ? theme.colors.status.danger : (remainingPlaces <= 2 ? theme.colors.status.warning : theme.colors.accent.default);
+  const statusText = isFull
+    ? t.myMatches.matchCard.full
+    : (remainingPlaces <= 2
+      ? `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`
+      : `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`
+    );
 
   return (
     <TouchableOpacity
@@ -222,8 +247,8 @@ export default function MyMatchCard({ item, onDetails }: Props) {
                   </View>
                 </View>
 
-                <View style={[styles.statusCapsule, { backgroundColor: getStatusColor() }]}>
-                  <Text style={styles.statusCapsuleText}>{getStatusText()}</Text>
+                <View style={[styles.statusCapsule, { backgroundColor: statusColor }]}>
+                  <Text style={styles.statusCapsuleText}>{statusText}</Text>
                 </View>
               </View>
             </View>
@@ -247,6 +272,8 @@ export default function MyMatchCard({ item, onDetails }: Props) {
     </TouchableOpacity>
   );
 }
+
+export default memo(MyMatchCardComponent);
 
 const createStyles = (theme: Theme) => StyleSheet.create({
   // === CARD PRINCIPALE ===
