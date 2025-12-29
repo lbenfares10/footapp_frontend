@@ -24,12 +24,12 @@ const DEFAULT_BASE_URL =  process.env.EXPO_PUBLIC_API_URL ||
    "http://157.173.127.193";   //"";http://192.168.1.157:8081  // si tu utilises pas un émulateur Android
 
 export const http = axios.create({
-    baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !
-    timeout: 15_000,
-  });
-  
+  baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !
+  timeout: 15_000,
+});
 
-  // 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
+
+// 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
 http.interceptors.request.use(async (config) => {
   const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
   console.log("📡 Requête →", fullUrl);
@@ -37,7 +37,7 @@ http.interceptors.request.use(async (config) => {
     // ⛔ NE PAS AJOUTER DE TOKEN POUR /api/auth/*
     const url = config.url ?? "";
     if (url.startsWith("/api/auth")) {
-  
+
       return config; // on sort avant d'ajouter le header
     }
 

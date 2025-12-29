@@ -13,6 +13,7 @@ import {
   withSpring,
 } from "react-native-reanimated";
 import * as Location from "expo-location";
+import { useFocusEffect } from "@react-navigation/native";
 
 // DTO
 import { Terrain } from "../../../data/dto/Terrain";
@@ -24,8 +25,9 @@ import PublishModal from "../components/PublishModal";
 // Theme
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SearchStackParamList } from "../../../app/navigation/types";
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import { MainTabParamList } from "../../../app/navigation/types";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                               Constantes                                   */
@@ -46,7 +48,7 @@ const SNAP_POINTS = {
   MAX: SCREEN_HEIGHT * 0.95,     // Position maximale (modal complètement ouvert)
 } as const;
 
-type Props = NativeStackScreenProps<SearchStackParamList, "Publish">;
+type Props = BottomTabScreenProps<MainTabParamList, "Publish">;
 
 /* -------------------------------------------------------------------------- */
 /*                            Composant Principal                             */
@@ -103,12 +105,26 @@ export default function Publish({ route, navigation }: Props) {
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
 
   // Thème de l'application pour les styles dynamiques
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const toast = useToast();
 
   /* ---------------------------------------------------------------------- */
   /*                           Effets                                       */
   /* ---------------------------------------------------------------------- */
+
+  /**
+   * Effet pour configurer le status bar en mode sombre seulement sur cet écran
+   */
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setBarStyle('dark-content');
+      return () => {
+        // Remettre le status bar selon le thème quand on quitte l'écran
+        StatusBar.setBarStyle(mode === "dark" ? "dark-content" : "light-content");
+      };
+    }, [mode])
+  );
 
   /**
    * Effet d'initialisation : demande la permission de géolocalisation
@@ -119,10 +135,17 @@ export default function Publish({ route, navigation }: Props) {
       // Demande la permission d'accès à la localisation
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permission refusée",
-          "Active la localisation pour utiliser cette fonctionnalité."
-        );
+        toast.showActionToast({
+          message: "Permission refusée : Active la localisation pour utiliser cette fonctionnalité.",
+          type: "warning",
+          actions: [
+            {
+              label: "OK",
+              onPress: () => { },
+              variant: "secondary"
+            }
+          ]
+        });
         return;
       }
 
@@ -202,8 +225,6 @@ export default function Publish({ route, navigation }: Props) {
   return (
     // Conteneur racine pour les gestes (nécessaire pour react-native-gesture-handler)
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {/* Configuration de la barre d'état (status bar) */}
-      <StatusBar barStyle="dark-content" />
 
       {/* Conteneur principal de l'écran */}
       <View style={styles.root}>

@@ -159,21 +159,19 @@ export const formatMessageDate = (dateString: string, dateTranslations: {
 
     const messageDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-    let datePart: string;
-    if (messageDate.getTime() === today.getTime()) {
-      datePart = dateTranslations.today;
-    } else if (messageDate.getTime() === yesterday.getTime()) {
-      datePart = dateTranslations.yesterday;
-    } else {
-      // Pour les autres dates, utiliser le format localisé
-      datePart = date.toLocaleDateString();
-    }
-
     // Formater l'heure en format 24h
     const timePart = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
-    // Utiliser le format spécifié dans les traductions
-    return dateTranslations.format.replace('%s', datePart).replace('%s', timePart);
+    // Pour aujourd'hui et hier, retourner directement sans "Le"
+    if (messageDate.getTime() === today.getTime()) {
+      return `${dateTranslations.today} à ${timePart}`;
+    } else if (messageDate.getTime() === yesterday.getTime()) {
+      return `${dateTranslations.yesterday} à ${timePart}`;
+    } else {
+      // Pour les autres dates, utiliser le format avec "Le"
+      const datePart = date.toLocaleDateString();
+      return dateTranslations.format.replace('%s', datePart).replace('%s', timePart);
+    }
   } catch (error) {
     console.error('Error formatting message date:', error);
     return 'Date invalide';

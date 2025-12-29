@@ -69,4 +69,11 @@ export const commonEn: CommonTranslations = {
         title: "Restart required",
         message: "The application must restart to apply the language change. Restart now?",
     },
+    navigation: {
+        search: "Search",
+        publish: "Publish",
+        myMatches: "My matches",
+        messages: "Messages",
+        profile: "Profile",
+    },
 };

@@ -8,16 +8,19 @@ import type { Theme } from "../../../shared/theme/types";
 type Props = {
   value: FilterKind;
   onChange: (f: FilterKind) => void;
+  counts: Record<FilterKind, number>;
 };
 
-export default function FilterTabs({ value, onChange }: Props) {
+export default function FilterTabs({ value, onChange, counts }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const Tab = ({ id, label }: { id: FilterKind; label: string }) => (
     <TouchableOpacity onPress={() => onChange(id)} style={[styles.tab, value === id && styles.tabActive]}>
-      <Text style={[styles.tabText, value === id && styles.tabTextActive]}>{label}</Text>
+      <Text style={[styles.tabText, value === id && styles.tabTextActive]}>
+        {label} {counts[id] > 0 ? `(${counts[id]})` : ""}
+      </Text>
     </TouchableOpacity>
   );
   return (

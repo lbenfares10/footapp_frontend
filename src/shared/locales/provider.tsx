@@ -25,12 +25,21 @@ import { messagesAr } from "../../features/messages/locales/messages.ar";
 import { publishFr } from "../../features/publish/locales/publish.fr";
 import { publishEn } from "../../features/publish/locales/publish.en";
 import { publishAr } from "../../features/publish/locales/publish.ar";
+import { searchFr } from "../../features/search/locales/search.fr";
+import { searchEn } from "../../features/search/locales/search.en";
+import { searchAr } from "../../features/search/locales/search.ar";
+import { notificationsFr } from "../../features/notifications/locales/notifications.fr";
+import { notificationsEn } from "../../features/notifications/locales/notifications.en";
+import { notificationsAr } from "../../features/notifications/locales/notifications.ar";
 import type { AuthTranslations } from "../../features/auth/locales/auth.types";
 import type { ProfilTranslations } from "../../features/profil/locales/profil.types";
 import type { ReviewsTranslations } from "../../features/reviews/locales/reviews.types";
 import type { MyMatchesTranslations } from "../../features/myMatches/locales/myMatches.types";
 import type { MessagesTranslations } from "../../features/messages/locales/messages.types";
 import type { PublishTranslations } from "../../features/publish/locales/publish.types";
+import type { SearchTranslations } from "../../features/search/locales/search.types";
+import type { NotificationsTranslations } from "../../features/notifications/locales/notifications.types";
+import { useToast } from "../toast/ToastProvider";
 
 // Clé de stockage pour la langue
 const LOCALE_STORAGE_KEY = "language";
@@ -43,6 +52,8 @@ export interface Translations extends CommonTranslations {
     myMatches: MyMatchesTranslations;
     messages: MessagesTranslations;
     publish: PublishTranslations;
+    search: SearchTranslations;
+    notifications: NotificationsTranslations;
 }
 
 // Toutes les traductions disponibles par langue
@@ -55,6 +66,8 @@ const translations: Record<LanguageCode, Translations> = {
         myMatches: myMatchesFr,
         messages: messagesFr,
         publish: publishFr,
+        search: searchFr,
+        notifications: notificationsFr,
     },
     en: {
         ...commonEn,
@@ -64,6 +77,8 @@ const translations: Record<LanguageCode, Translations> = {
         myMatches: myMatchesEn,
         messages: messagesEn,
         publish: publishEn,
+        search: searchEn,
+        notifications: notificationsEn,
     },
     ar: {
         ...commonAr,
@@ -73,6 +88,8 @@ const translations: Record<LanguageCode, Translations> = {
         myMatches: myMatchesAr,
         messages: messagesAr,
         publish: publishAr,
+        search: searchAr,
+        notifications: notificationsAr,
     },
 };
 
@@ -111,24 +128,29 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const setLanguage = async (lang: LanguageCode) => {
         const previousIsRTL = isRTLLanguage(language);
         const newIsRTL = isRTLLanguage(lang);
-
+        const toast = useToast();
         setLanguageState(lang);
         await AsyncStorage.setItem(LOCALE_STORAGE_KEY, lang);
 
         // Si changement de RTL → demander redémarrage
         if (previousIsRTL !== newIsRTL) {
             const currentTranslations = translations[lang]; // Utiliser les traductions de la nouvelle langue
-            Alert.alert(
-                currentTranslations.restart.title,
-                currentTranslations.restart.message,
-                [
-                    { text: currentTranslations.common.cancel, style: 'cancel' },
+            toast.showActionToast({
+                message: currentTranslations.restart.message,
+                type: "warning",
+                actions: [
                     {
-                        text: currentTranslations.common.confirm,
-                        onPress: () => RNRestart.Restart()
+                        label: currentTranslations.common.cancel,
+                        onPress: () => { },
+                        variant: "secondary"
+                    },
+                    {
+                        label: currentTranslations.common.confirm,
+                        onPress: () => RNRestart.Restart(),
+                        variant: "primary"
                     }
                 ]
-            );
+            });
         }
     };
 

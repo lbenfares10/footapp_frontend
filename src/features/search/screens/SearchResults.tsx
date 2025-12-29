@@ -13,22 +13,19 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SearchStackParamList } from "../../../app/navigation/types";
 import { Match } from "../../../data/dto/Match";
 import {
-  fetchMatchesList,
-  annulerParticipation,
-  annulerDemande,
-  participateInMatch,
-  proposeBall,
+  fetchMatchesList
 } from "../api";
 import { Section } from "../../../data/dto/Section";
 import MatchCard from "../components/MatchCard";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { MatchesFilterBottomSheet } from "../components/MatchesFilterBottomSheet";
 import { Ionicons } from "@expo/vector-icons";
-import { useNotifications } from "../../notifications/services/NotificationProvider";
 import { useMatchActions } from "../hooks/useMatchActions";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "SearchResults">;
 
@@ -43,7 +40,6 @@ export default function SearchResults({ route, navigation }: Props) {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [minFreeSpots, setMinFreeSpots] = useState<number | null>(null);
   const [radiusKm, setRadiusKm] = useState<number>(50);
-  const { showNotification } = useNotifications();
 
   const [formatFilter, setFormatFilter] = useState<
     "ALL" | "5v5" | "6v6" | "7v7" | "11v11"
@@ -55,6 +51,8 @@ export default function SearchResults({ route, navigation }: Props) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const { theme } = useTheme();
+  const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const fetchMatches = useCallback(async () => {
@@ -75,9 +73,9 @@ export default function SearchResults({ route, navigation }: Props) {
         e?.response?.data?.message ??
         (typeof e?.response?.data === "string" ? e.response.data : null) ??
         e?.message ??
-        "Chargement échoué";
+        t.search.results.errors.loadFailed;
       setError(String(msg));
-      Alert.alert("Erreur", String(msg));
+      toast.error(t.search.results.errors.generic + String(msg));
     } finally {
       setLoading(false);
     }
@@ -98,11 +96,11 @@ export default function SearchResults({ route, navigation }: Props) {
   const sections: Section[] = useMemo(
     () => [
       {
-        title: visibleMatches.length ? "" : "Aucun match trouvé",
+        title: visibleMatches.length ? "" : t.search.results.noMatches,
         data: visibleMatches,
       },
     ],
-    [visibleMatches]
+    [visibleMatches, t]
   );
 
   const renderItem = useCallback(
@@ -175,11 +173,11 @@ export default function SearchResults({ route, navigation }: Props) {
           contentContainerStyle={styles.formatScrollContent}
         >
           <View style={styles.formatRow}>
-            {renderFormatChip("Tout", "ALL")}
-            {renderFormatChip("5v5", "5v5")}
-            {renderFormatChip("6v6", "6v6")}
-            {renderFormatChip("7v7", "7v7")}
-            {renderFormatChip("11v11", "11v11")}
+            {renderFormatChip(t.search.results.allFormats, "ALL")}
+            {renderFormatChip(t.search.results.formats["5v5"], "5v5")}
+            {renderFormatChip(t.search.results.formats["6v6"], "6v6")}
+            {renderFormatChip(t.search.results.formats["7v7"], "7v7")}
+            {renderFormatChip(t.search.results.formats["11v11"], "11v11")}
           </View>
         </ScrollView>
 
@@ -195,7 +193,7 @@ export default function SearchResults({ route, navigation }: Props) {
             size={18}
             color={theme.colors.accent.default}
           />
-          <Text style={styles.filterButton}>Filtres</Text>
+          <Text style={styles.filterButton}>{t.search.results.filterButton}</Text>
         </Pressable>
       </View>
 
@@ -246,7 +244,7 @@ const createStyles = (theme: Theme) =>
     },
     listContent: {
       padding: 12,
-      paddingTop: 0, 
+      paddingTop: 0,
       paddingBottom: 24,
       backgroundColor: theme.colors.bg.surface,
     },
@@ -274,8 +272,6 @@ const createStyles = (theme: Theme) =>
       alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 12,
-      paddingTop: 8,
-      paddingBottom: 0,
       backgroundColor: theme.colors.bg.surface,
     },
     formatScrollContent: {
@@ -284,6 +280,7 @@ const createStyles = (theme: Theme) =>
     formatRow: {
       flexDirection: "row",
       alignItems: "center",
+      paddingVertical: 5,
     },
     formatChip: {
       paddingHorizontal: 8,

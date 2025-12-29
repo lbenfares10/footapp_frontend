@@ -5,6 +5,7 @@ import { getTokenFromStorage, getUserFromStorage, setUserAtStorage, setTokenAtSt
 import { jwtDecode } from "jwt-decode";
 import { getUserById, login, loginWithApple, loginWithGoogle, requestPasswordReset } from "../api";
 import { AuthResponse } from "../types/AuthResponse";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 type JwtPayload = {
   sub: string;  // c’est le "subject", ici = email
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
+  const toast = useToast();
 
   // ---- helper commun pour consolider la session ----
   async function finalizeLogin(authResponse: AuthResponse) {
@@ -74,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } catch (err) {
-        console.error("Error loading auth data:", err);
+        toast.error("Error loading auth data:" + err);
       } finally {
         setIsLoading(false);
       }
@@ -87,7 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const authResponse = await login({ email, password }, { signal: opts?.signal });
       await finalizeLogin(authResponse);
     } catch (error) {
-      console.error('Login failed:', error);
+      toast.error("Login failed:" + error);
       throw error;
     }
   }
@@ -109,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await requestPasswordReset(email); // ex: envoie un email avec un lien
     } catch (error) {
-      console.error("Reset password failed:", error);
+      toast.error("Reset password failed:" + error);
       throw error;
     }
   }

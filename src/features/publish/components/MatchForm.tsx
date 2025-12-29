@@ -266,6 +266,31 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   }, [terrainData]);
 
   /**
+   * Effet d'initialisation des données du match
+   * Synchronise l'état local avec les données reçues en props
+   * Se déclenche quand initialMatch change (nouveau match sélectionné)
+   */
+  useEffect(() => {
+    if (!initialMatch) return;
+
+    setDate(new Date(initialMatch.dateHeure));
+    setFormat(initialMatch.format);
+    setNbJoueursMax(String(initialMatch.nbJoueursMax));
+    setAutoAccept(initialMatch.autoAccept);
+    setParticipe(initialMatch.participeCreateur);
+
+    const prix = initialMatch.prixParPersonne ?? 0;
+    const paid = prix > 0;
+    setIsPaid(paid);
+    setPricePerPerson(paid ? String(prix) : "");
+
+    setHasBall(initialMatch.hasBallon);
+    setNeedsBallFromPlayers(!initialMatch.hasBallon);
+
+    setDescription(initialMatch.description ?? "");
+  }, [initialMatch]);
+
+  /**
    * Gestionnaire de changement de format de match
    * Met à jour le format sélectionné et ajuste automatiquement le nombre minimum de joueurs
    *

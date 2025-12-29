@@ -9,6 +9,7 @@ import { useTheme } from '../../../shared/theme/provider';
 import type { Theme } from '../../../shared/theme/types';
 import { useTranslation } from '../../../shared/locales/provider';
 import { useAuth } from '../../auth/provider/AuthProvider';
+import { useToast } from '../../../shared/toast/ToastProvider';
 
 interface ReviewsListProps {
     userId: number;
@@ -18,6 +19,7 @@ interface ReviewsListProps {
 export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProps) {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const toast = useToast();
     const { user } = useAuth();
     const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -36,7 +38,7 @@ export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProp
             setReviews(reviewsData);
             setRating(ratingData);
         } catch (error) {
-            console.error('Error loading reviews:', error);
+            toast.error('Error loading reviews:' + error);
         } finally {
             setLoading(false);
         }
@@ -52,7 +54,7 @@ export default function ReviewsList({ userId, onReviewDeleted }: ReviewsListProp
             await loadData();
             onReviewDeleted?.();
         } catch (error: any) {
-            console.error('Error deleting review:', error);
+            toast.error('Error deleting review:' + error);
         }
     };
 

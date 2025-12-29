@@ -5,15 +5,16 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
-  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
 import { useNotifications } from "../services/NotificationProvider";
 import { useTheme } from "../../../shared/theme/provider";
+import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { InAppNotification } from "../../../data/types/InAppNotification";
+import { useToast } from "../../../shared/toast/ToastProvider";
 export const NotificationsScreen: React.FC = () => {
   const {
     notifications,
@@ -24,7 +25,9 @@ export const NotificationsScreen: React.FC = () => {
   } = useNotifications();
 
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const handlePressNotification = useCallback(
@@ -49,21 +52,26 @@ export const NotificationsScreen: React.FC = () => {
 
   const handleDeleteAll = useCallback(() => {
     if (!notifications.length) return;
-    Alert.alert(
-      "Supprimer toutes les notifications",
-      "Cette action est définitive. Continuer ?",
-      [
-        { text: "Annuler", style: "cancel" },
+
+    toast.showActionToast({
+      message: t.notifications.screen.deleteAllMessage,
+      type: "warning",
+      actions: [
         {
-          text: "Supprimer tout",
-          style: "destructive",
+          label: t.notifications.screen.deleteAllCancel,
+          onPress: () => { },
+          variant: "secondary"
+        },
+        {
+          label: t.notifications.screen.deleteAllConfirm,
           onPress: () => {
             deleteAllNotifications();
-          },
-        },
+            toast.success(t.notifications.screen.deleteAllSuccess);
+          }
+        }
       ]
-    );
-  }, [notifications.length, deleteAllNotifications]);
+    });
+  }, [notifications.length, deleteAllNotifications, t, toast]);
 
   return (
     <View style={styles.screen}>
@@ -79,7 +87,7 @@ export const NotificationsScreen: React.FC = () => {
                 size={18}
                 color={theme.colors.accent.default}
               />
-              <Text style={styles.actionTextPrimary}>Tout lu</Text>
+              <Text style={styles.actionTextPrimary}>{t.notifications.screen.markAllRead}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -91,7 +99,7 @@ export const NotificationsScreen: React.FC = () => {
                 size={18}
                 color={theme.colors.status.danger}
               />
-              <Text style={styles.actionTextDanger}>Tout supprimer</Text>
+              <Text style={styles.actionTextDanger}>{t.notifications.screen.deleteAll}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -103,7 +111,7 @@ export const NotificationsScreen: React.FC = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <Text style={styles.empty}>
-            Tu n'as aucune notification pour l'instant.
+            {t.notifications.screen.emptyState}
           </Text>
         }
         renderItem={({ item }) => (
@@ -119,10 +127,10 @@ export const NotificationsScreen: React.FC = () => {
                     item.type === "success"
                       ? "checkmark-circle-outline"
                       : item.type === "error"
-                      ? "close-circle-outline"
-                      : item.type === "warning"
-                      ? "alert-circle-outline"
-                      : "information-circle-outline"
+                        ? "close-circle-outline"
+                        : item.type === "warning"
+                          ? "alert-circle-outline"
+                          : "information-circle-outline"
                   }
                   size={20}
                   color={

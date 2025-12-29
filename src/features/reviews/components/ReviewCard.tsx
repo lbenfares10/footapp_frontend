@@ -7,6 +7,7 @@ import { useTheme } from '../../../shared/theme/provider';
 import type { Theme } from '../../../shared/theme/types';
 import { useTranslation } from '../../../shared/locales/provider';
 import { formatDate } from '../../../shared/utils/date';
+import { useToast } from '../../../shared/toast/ToastProvider';
 
 const defaultAvatar = 'https://ui-avatars.com/api/?name=User&background=4CB881&color=fff&size=256';
 
@@ -20,20 +21,25 @@ export default function ReviewCard({ review, canDelete = false, onDelete }: Revi
     const { theme } = useTheme();
     const { t } = useTranslation();
     const styles = useMemo(() => createStyles(theme), [theme]);
+    const toast = useToast();
 
     const handleDelete = () => {
-        Alert.alert(
-            t.reviews.reviewCard.delete.title,
-            t.reviews.reviewCard.delete.message,
-            [
-                { text: t.reviews.reviewCard.delete.cancel, style: 'cancel' },
+        toast.showActionToast({
+            message: t.reviews.reviewCard.delete.message,
+            type: "warning",
+            actions: [
                 {
-                    text: t.reviews.reviewCard.delete.confirm,
-                    style: 'destructive',
-                    onPress: () => onDelete?.(review.id),
+                    label: t.reviews.reviewCard.delete.cancel,
+                    onPress: () => { },
+                    variant: "secondary"
                 },
+                {
+                    label: t.reviews.reviewCard.delete.confirm,
+                    onPress: () => onDelete?.(review.id),
+                    variant: "primary"
+                }
             ]
-        );
+        });
     };
 
     return (

@@ -62,24 +62,24 @@ const AppContent = () => {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LocaleProvider>
-        <ErrorBoundary>
-          <AuthProvider>
-            <MessageProvider>
-              <KeyboardProvider>
-                <SafeAreaProvider>
-                  <NotificationProvider>
-                    <ToastProvider>
+    <ToastProvider>
+      <ThemeProvider>
+        <LocaleProvider>
+          <ErrorBoundary>
+            <AuthProvider>
+              <MessageProvider>
+                <KeyboardProvider>
+                  <SafeAreaProvider>
+                    <NotificationProvider>
                       <AppContent />
-                    </ToastProvider>
-                  </NotificationProvider>
-                </SafeAreaProvider>
-              </KeyboardProvider>
-            </MessageProvider>
-          </AuthProvider>
-        </ErrorBoundary>
-      </LocaleProvider>
-    </ThemeProvider>
+                    </NotificationProvider>
+                  </SafeAreaProvider>
+                </KeyboardProvider>
+              </MessageProvider>
+            </AuthProvider>
+          </ErrorBoundary>
+        </LocaleProvider>
+      </ThemeProvider>
+    </ToastProvider>
   );
 }

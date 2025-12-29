@@ -92,6 +92,13 @@ export interface CommonTranslations {
         title: string;
         message: string;
     };
+    navigation: {
+        search: string;
+        publish: string;
+        myMatches: string;
+        messages: string;
+        profile: string;
+    };
 }
 
 // Type pour une fonction de traduction

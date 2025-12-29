@@ -69,4 +69,11 @@ export const commonAr: CommonTranslations = {
         title: "إعادة تشغيل مطلوبة",
         message: "يجب إعادة تشغيل التطبيق لتطبيق تغيير اللغة. إعادة التشغيل الآن؟",
     },
+    navigation: {
+        search: "البحث",
+        publish: "نشر",
+        myMatches: "مبارياتي",
+        messages: "الرسائل",
+        profile: "الملف الشخصي",
+    },
 };

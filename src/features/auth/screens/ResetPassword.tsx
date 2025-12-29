@@ -75,9 +75,17 @@ export default function ResetPasswordScreen() {
       // 2. Appel API
       await confirmPasswordReset(emailFromParams, values.token, values.password);
 
-      Alert.alert(t.auth.resetPassword.successTitle, t.auth.resetPassword.successMessage, [
-        { text: "OK", onPress: () => navigation.goBack() },
-      ]);
+      toast.showActionToast({
+        message: t.auth.resetPassword.successTitle,
+        type: "success",
+        actions: [
+          {
+            label: "OK",
+            onPress: () => navigation.goBack(),
+            variant: "secondary"
+          }
+        ]
+      })
 
     } catch (err: any) {
       if (err instanceof yup.ValidationError) {

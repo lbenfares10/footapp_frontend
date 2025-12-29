@@ -83,12 +83,12 @@ export default function TerrainMap({
           const validTerrains = dbTerrains.filter(t => t.latitude != null && t.longitude != null);
           allTerrains.push(...validTerrains);
         } catch (error) {
-          console.warn("Pas de terrains DB");
+          toast.warning("Pas de terrains DB");
         }
       }
       setTerrains(filterCloseTerrains(allTerrains, 500));
     } catch (e) {
-      console.warn(e);
+      toast.error("Erreur lors du chargement des terrains : " + e);
     } finally {
       setLoading(false);
     }

@@ -69,4 +69,11 @@ export const commonFr: CommonTranslations = {
         title: "Redémarrage requis",
         message: "L'application doit redémarrer pour appliquer le changement de langue. Redémarrer maintenant ?",
     },
+    navigation: {
+        search: "Rechercher",
+        publish: "Publier",
+        myMatches: "Vos matchs",
+        messages: "Messages",
+        profile: "Profil",
+    },
 };

@@ -17,6 +17,7 @@ import {
   attachNotificationsHandlers,
 } from "./notificationsWsClient";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(
   undefined
@@ -33,6 +34,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   const [openedAt] = useState(() => Date.now());
 
   const stompClientRef = useRef<Client | null>(null);
+  const toast = useToast();
 
   //console.log("NOTIFICATIONS STATE:", notifications);
 
@@ -48,11 +50,18 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       const backendNotifications = mapToInAppNotifications(dtos);
       setNotifications(backendNotifications);
     } catch (error) {
-      console.error("Erreur chargement notifications backend:", error);
+      toast.error("Erreur chargement notifications backend:" + error);
     } finally {
       setLoading(false);
     }
   }, [userId]);
+
+  // Charge les notifications au démarrage
+  useEffect(() => {
+    if (userId) {
+      loadFromBackend();
+    }
+  }, [userId, loadFromBackend]);
 
   // ici, showNotification ne crée rien, il peut juste forcer un refresh si tu veux
   const showNotification: NotificationContextValue["showNotification"] =
@@ -68,7 +77,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.markAsRead(parseInt(id, 10), userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur mark as read:", error);
+        toast.error("Erreur mark as read:" + error);
       }
     },
     [userId, loadFromBackend]
@@ -82,7 +91,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         await notificationService.markAllAsRead(userId);
         await loadFromBackend();
       } catch (error) {
-        console.error("Erreur mark all:", error);
+        toast.error("Erreur mark all:" + error);
       }
     },
     [userId, loadFromBackend]
@@ -91,43 +100,43 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   const deleteNotification = useCallback(
     async (id: string) => {
       if (!userId) return;
-  
+
       try {
         await notificationService.delete(parseInt(id, 10), userId);
-        await loadFromBackend(); 
+        await loadFromBackend();
       } catch (error) {
-        console.error("Erreur delete notification:", error);
+        toast.error("Erreur delete notification:" + error);
       }
     },
     [userId, loadFromBackend]
   );
-  
+
   const deleteAllNotifications = useCallback(
     async () => {
       if (!userId) return;
-  
+
       try {
         await notificationService.deleteAll(userId);
-        await loadFromBackend(); 
+        await loadFromBackend();
       } catch (error) {
-        console.error("Erreur delete all notifications:", error);
+        toast.error("Erreur delete all notifications:" + error);
       }
     },
     [userId]
   );
-  
+
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   // Connexion WebSocket notifications
   useEffect(() => {
     if (!userId || !token) return;
-  
+
     const client = createNotificationsClient(token);
-  
+
     attachNotificationsHandlers(client, (newNotifs) => {
       setNotifications((prev) => {
         const merged = [...newNotifs, ...prev];
-  
+
         // Auto-hide bannières après 5s (sans toucher à read)
         newNotifs.forEach((n) => {
           setTimeout(() => {
@@ -138,16 +147,16 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
             );
           }, 4000);
         });
-  
+
         return merged;
       });
     });
-  
+
     console.log("[WS NOTIF] Activation du client STOMP");
     client.activate(); // 👈 IMPORTANT
-  
+
     stompClientRef.current = client;
-  
+
     return () => {
       if (stompClientRef.current) {
         console.log("[WS NOTIF] Deactivate STOMP client");
@@ -156,7 +165,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     };
   }, [userId, token]);
-  
+
 
   return (
     <NotificationContext.Provider
@@ -169,7 +178,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         markAllAsRead,
         loadFromBackend,
         openedAt,
-        deleteNotification, 
+        deleteNotification,
         deleteAllNotifications
       }}
     >
@@ -187,4 +196,3 @@ export const useNotifications = () => {
   }
   return ctx;
 };
-

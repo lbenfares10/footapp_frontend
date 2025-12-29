@@ -24,29 +24,28 @@ export const InAppNotificationBanner: React.FC = () => {
     current.type === "success"
       ? "checkmark-circle-outline"
       : current.type === "error"
-      ? "close-circle-outline"
-      : current.type === "warning"
-      ? "alert-circle-outline"
-      : "information-circle-outline";
+        ? "close-circle-outline"
+        : current.type === "warning"
+          ? "alert-circle-outline"
+          : "information-circle-outline";
 
-  // ⬇️ même variable, mais avec les couleurs du thème
   const backgroundColor =
     current.type === "success"
       ? theme.colors.status.success
       : current.type === "error"
-      ? theme.colors.status.danger
-      : current.type === "warning"
-      ? theme.colors.status.warning
-      : theme.colors.status.info;
+        ? theme.colors.status.danger
+        : current.type === "warning"
+          ? theme.colors.status.warning
+          : theme.colors.status.info;
 
   const textColor =
     current.type === "success"
       ? theme.colors.status.onSuccess
       : current.type === "error"
-      ? theme.colors.status.onDanger
-      : current.type === "warning"
-      ? theme.colors.status.onWarning
-      : theme.colors.status.onInfo;
+        ? theme.colors.status.onDanger
+        : current.type === "warning"
+          ? theme.colors.status.onWarning
+          : theme.colors.status.onInfo;
 
   const handlePress = () => {
     if (current.target) {
@@ -61,14 +60,14 @@ export const InAppNotificationBanner: React.FC = () => {
 
   return (
     <TouchableOpacity
-      style={[styles.container, { backgroundColor }]} // ⬅️ comme avant
+      style={[styles.container, { backgroundColor }]}
       activeOpacity={0.9}
       onPress={handlePress}
     >
       <Ionicons
         name={iconName}
         size={20}
-        color={textColor} // ⬅️ avant: "#FFFFFF"
+        color={textColor}
         style={styles.icon}
       />
       <View style={{ flex: 1 }}>
@@ -106,7 +105,7 @@ const createStyles = (theme: Theme) =>
       borderRadius: 12,
       flexDirection: "row",
       alignItems: "center",
-      shadowColor: theme.colors.shadow.default, // avant: "#000"
+      shadowColor: theme.colors.shadow.default,
       shadowOpacity: 0.18,
       shadowRadius: 10,
       shadowOffset: { width: 0, height: 6 },

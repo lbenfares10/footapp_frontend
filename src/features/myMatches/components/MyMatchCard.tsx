@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, memo } from "react";
 import {
   View,
   Text,
@@ -16,41 +16,73 @@ const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 32; // 16px de marge de chaque côté
 
 type Props = {
-  item: Match;
+  item: Match & {
+    computed?: {
+      participants: number;
+      remainingPlaces: number;
+      isFull: boolean;
+      isPast: boolean;
+      userHasVoted: boolean;
+      mvpFinalized: boolean;
+      formattedDate: string;
+      formattedTime: string;
+    };
+  };
   onDetails: (id: number) => void;
 };
 
-export default function MyMatchCard({ item, onDetails }: Props) {
+const MyMatchCardComponent = ({ item, onDetails }: Props) => {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = createStyles(theme);
 
-  const d = new Date(item.dateHeure);
-  const participants = item.participants?.length ?? 0;
-  const remainingPlaces = item.nbJoueursMax - participants;
-  const isFull = remainingPlaces <= 0;
-  const isPast = d < new Date();
+  // Utiliser les valeurs pré-calculées si disponibles, sinon calculer
+  const computedValues = useMemo(() => {
+    if (item.computed) {
+      return item.computed;
+    }
 
-  // Formatage de la date
-  const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const formattedTime = d.toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+    // Fallback : calculer si pas de valeurs pré-calculées
+    const d = new Date(item.dateHeure);
+    const participants = item.participants?.length ?? 0;
+    const remainingPlaces = item.nbJoueursMax - participants;
+    const isFull = remainingPlaces <= 0;
+    const isPast = d < new Date();
 
+    const userHasVoted = item.userHasVoted ?? false;
+    const mvpFinalizedFromBackend = item.mvpAwarded ?? false;
+    const hoursSinceMatch = (Date.now() - d.getTime()) / (1000 * 60 * 60);
+    const isOldMatch = hoursSinceMatch > 24;
+    const mvpFinalized = mvpFinalizedFromBackend || isOldMatch;
 
-  // Couleur du statut selon le nombre de places
-  const getStatusColor = () => {
-    if (isFull) return theme.colors.status.danger;
-    if (remainingPlaces <= 2) return theme.colors.status.warning;
-    return theme.colors.accent.default;
-  };
+    const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const formattedTime = d.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
-  const getStatusText = () => {
-    if (isFull) return t.myMatches.matchCard.full;
-    if (remainingPlaces <= 2) return `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`;
-    return `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`;
-  };
+    return {
+      participants,
+      remainingPlaces,
+      isFull,
+      isPast,
+      userHasVoted,
+      mvpFinalized,
+      formattedDate,
+      formattedTime,
+    };
+  }, [item]);
+
+  const { participants, remainingPlaces, isFull, isPast, userHasVoted, mvpFinalized, formattedDate, formattedTime } = computedValues;
+
+  // Calculer les valeurs de statut de façon simple
+  const statusColor = isFull ? theme.colors.status.danger : (remainingPlaces <= 2 ? theme.colors.status.warning : theme.colors.accent.default);
+  const statusText = isFull
+    ? t.myMatches.matchCard.full
+    : (remainingPlaces <= 2
+      ? `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`
+      : `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`
+    );
 
   return (
     <TouchableOpacity
@@ -83,94 +115,145 @@ export default function MyMatchCard({ item, onDetails }: Props) {
 
       {/* === CONTENU PRINCIPAL === */}
       <View style={styles.content}>
-        {/* Section 1: Terrain, Prix, Ballon - GROUPED DESIGN */}
-        <View style={styles.section1}>
-          {/* Terrain - Solo Group */}
-          <View style={styles.terrainGroup}>
-            <View style={styles.terrainItem}>
-              <Ionicons name="location" size={18} color={theme.colors.accent.default} />
-              <View style={styles.terrainTextBlock}>
-                <Text style={styles.terrainLabel}>{t.myMatches.matchCard.terrain}</Text>
-                <Text style={styles.terrainValue} numberOfLines={1}>
-                  {item.terrain?.nom ?? t.myMatches.matchCard.unknownTerrain}
-                </Text>
-                <Text style={styles.terrainSubValue}>
-                  {item.terrain?.ville ?? t.myMatches.matchCard.unknownCity}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Prix, Ballon & Organisateur - Enhanced Group */}
-          <View style={styles.detailsGroup}>
-            <View style={styles.detailContainer}>
-              <View style={styles.detailContent}>
-                <Ionicons name="cash" size={14} color={theme.colors.accent.default} />
-                <Text style={styles.detailTitle}>{t.myMatches.matchCard.price}</Text>
-                <Text style={styles.detailInfo}>
-                  {item.prixParPersonne === 0 ? t.myMatches.matchCard.free : `${item.prixParPersonne}€`}
-                </Text>
+        {isPast ? (
+          <>
+            {/* Section MVP personnalisée pour les matches passés */}
+            <View style={styles.mvpSection}>
+              <View style={styles.detailContainer}>
+                <View style={styles.detailContent}>
+                  <Ionicons name="trophy-outline" size={14} color={theme.colors.accent.default} />
+                  <Text style={styles.detailTitle}>MVP</Text>
+                  <Text style={styles.detailInfo}>
+                    {mvpFinalized
+                      ? item.mvpWinners && item.mvpWinners.length > 0
+                        ? item.mvpWinners.length === 1
+                          ? `${item.mvpWinners[0].prenom} ${item.mvpWinners[0].nom.charAt(0)}.`
+                          : `${item.mvpWinners.length} ${t.myMatches.matchCard.winners}`
+                        : t.myMatches.matchCard.noWinner
+                      : userHasVoted
+                        ? t.myMatches.matchCard.voteDone
+                        : t.myMatches.matchCard.voteInProgress
+                    }
+                  </Text>
+                </View>
               </View>
             </View>
 
-            <View style={styles.detailContainer}>
-              <View style={styles.detailContent}>
-                <Ionicons
-                  name={item.hasBallon ? "football" : "football-outline"}
-                  size={14}
-                  color={theme.colors.accent.default}
-                />
-                <Text style={styles.detailTitle}>{t.myMatches.matchCard.ball}</Text>
-                <Text style={styles.detailInfo}>
-                  {item.hasBallon ? t.myMatches.matchCard.provided : t.myMatches.matchCard.required}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.detailContainer}>
-              <View style={styles.detailContent}>
-                <Ionicons name="person" size={14} color={theme.colors.accent.default} />
-                <Text style={styles.detailTitle}>{t.myMatches.matchCard.organizer}</Text>
-                <Text style={styles.detailInfo}>
-                  {item.createur.prenom} {item.createur.nom.charAt(0)}.
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Section 2: Joueurs */}
-        <View style={styles.section2}>
-          <View style={styles.participantsRow}>
-            <View style={styles.participantsInfo}>
-              <View style={styles.participantsContainer}>
-                <View style={styles.avatarsRow}>
-                  {Array.from({ length: Math.min(participants, 3) }).map((_, index) => (
-                    <View key={index} style={[styles.avatar, { marginLeft: index > 0 ? -8 : 0 }]}>
-                      <Ionicons name="person" size={14} color={theme.colors.bg.surface} />
-                    </View>
-                  ))}
-                  {participants > 3 && (
-                    <View style={styles.moreBadge}>
-                      <Text style={styles.moreText}>+{participants - 3}</Text>
-                    </View>
-                  )}
+            {/* Section simplifiée : Organisateur + Nombre de joueurs */}
+            <View style={styles.pastMatchSection}>
+              <View style={styles.detailContainer}>
+                <View style={styles.detailContent}>
+                  <Ionicons name="person" size={14} color={theme.colors.accent.default} />
+                  <Text style={styles.detailTitle}>{t.myMatches.matchCard.organizer}</Text>
+                  <Text style={styles.detailInfo}>
+                    {item.createur.prenom} {item.createur.nom.charAt(0)}.
+                  </Text>
                 </View>
               </View>
 
-              <View style={styles.participantsText}>
-                <Text style={styles.participantsCount}>
-                  {participants}/{item.nbJoueursMax}
-                </Text>
-                <Text style={styles.participantsLabel}>{t.myMatches.matchCard.registeredPlayers}</Text>
+              <View style={styles.detailContainer}>
+                <View style={styles.detailContent}>
+                  <Ionicons name="people" size={14} color={theme.colors.accent.default} />
+                  <Text style={styles.detailTitle}>{t.myMatches.matchCard.registeredPlayers}</Text>
+                  <Text style={styles.detailInfo}>
+                    {participants}/{item.nbJoueursMax}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            {/* Section 1: Terrain, Prix, Ballon - GROUPED DESIGN */}
+            <View style={styles.section1}>
+              {/* Terrain - Solo Group */}
+              <View style={styles.terrainGroup}>
+                <View style={styles.terrainItem}>
+                  <Ionicons name="location" size={18} color={theme.colors.accent.default} />
+                  <View style={styles.terrainTextBlock}>
+                    <Text style={styles.terrainLabel}>{t.myMatches.matchCard.terrain}</Text>
+                    <Text style={styles.terrainValue} numberOfLines={1}>
+                      {item.terrain?.nom ?? t.myMatches.matchCard.unknownTerrain}
+                    </Text>
+                    <Text style={styles.terrainSubValue}>
+                      {item.terrain?.ville ?? t.myMatches.matchCard.unknownCity}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Prix, Ballon & Organisateur - Enhanced Group */}
+              <View style={styles.detailsGroup}>
+                <View style={styles.detailContainer}>
+                  <View style={styles.detailContent}>
+                    <Ionicons name="cash" size={14} color={theme.colors.accent.default} />
+                    <Text style={styles.detailTitle}>{t.myMatches.matchCard.price}</Text>
+                    <Text style={styles.detailInfo}>
+                      {item.prixParPersonne === 0 ? t.myMatches.matchCard.free : `${item.prixParPersonne}€`}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.detailContainer}>
+                  <View style={styles.detailContent}>
+                    <Ionicons
+                      name={item.hasBallon ? "football" : "football-outline"}
+                      size={14}
+                      color={theme.colors.accent.default}
+                    />
+                    <Text style={styles.detailTitle}>{t.myMatches.matchCard.ball}</Text>
+                    <Text style={styles.detailInfo}>
+                      {item.hasBallon ? t.myMatches.matchCard.provided : t.myMatches.matchCard.required}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.detailContainer}>
+                  <View style={styles.detailContent}>
+                    <Ionicons name="person" size={14} color={theme.colors.accent.default} />
+                    <Text style={styles.detailTitle}>{t.myMatches.matchCard.organizer}</Text>
+                    <Text style={styles.detailInfo}>
+                      {item.createur.prenom} {item.createur.nom.charAt(0)}.
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
 
-            <View style={[styles.statusCapsule, { backgroundColor: getStatusColor() }]}>
-              <Text style={styles.statusCapsuleText}>{getStatusText()}</Text>
+            {/* Section 2: Joueurs */}
+            <View style={styles.section2}>
+              <View style={styles.participantsRow}>
+                <View style={styles.participantsInfo}>
+                  <View style={styles.participantsContainer}>
+                    <View style={styles.avatarsRow}>
+                      {Array.from({ length: Math.min(participants, 3) }).map((_, index) => (
+                        <View key={index} style={[styles.avatar, { marginLeft: index > 0 ? -8 : 0 }]}>
+                          <Ionicons name="person" size={14} color={theme.colors.bg.surface} />
+                        </View>
+                      ))}
+                      {participants > 3 && (
+                        <View style={styles.moreBadge}>
+                          <Text style={styles.moreText}>+{participants - 3}</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  <View style={styles.participantsText}>
+                    <Text style={styles.participantsCount}>
+                      {participants}/{item.nbJoueursMax}
+                    </Text>
+                    <Text style={styles.participantsLabel}>{t.myMatches.matchCard.registeredPlayers}</Text>
+                  </View>
+                </View>
+
+                <View style={[styles.statusCapsule, { backgroundColor: statusColor }]}>
+                  <Text style={styles.statusCapsuleText}>{statusText}</Text>
+                </View>
+              </View>
             </View>
-          </View>
-        </View>
+          </>
+        )}
       </View>
 
       {/* === FOOTER - ACTIONS === */}
@@ -189,6 +272,8 @@ export default function MyMatchCard({ item, onDetails }: Props) {
     </TouchableOpacity>
   );
 }
+
+export default memo(MyMatchCardComponent);
 
 const createStyles = (theme: Theme) => StyleSheet.create({
   // === CARD PRINCIPALE ===
@@ -454,7 +539,16 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colors.text.secondary,
   },
 
-
+  // === MATCHS PASSÉS ===
+  mvpSection: {
+    margin: 0,
+    padding: 0,
+  },
+  pastMatchSection: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 5,
+  },
 
   // === DÉTAILS ===
   detailsGrid: {

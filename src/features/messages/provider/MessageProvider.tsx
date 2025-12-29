@@ -4,6 +4,7 @@ import { Message } from "../../../data/dto/Message";
 import { Conversation } from "../../../data/dto/Conversation";
 import { messagesApi, computeWsUrl } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /**
  * ============================================================================
@@ -42,6 +43,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // ==================== HOOKS ====================
     const { user: currentUser, token } = useAuth();
     const stompClient = useRef<Client | null>(null);
+    const toast = useToast();
 
     // ==================== ÉTATS ====================
     const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -76,7 +78,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
             setConversations(convs);
             setUnreadTotal(calculateUnreadTotal(convs));
         } catch (error) {
-            console.error("Erreur chargement conversations:", error);
+            toast.error("Erreur chargement conversations:" + error);
         }
     }, [currentUser, calculateUnreadTotal]);
 
@@ -102,7 +104,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 return current;
             });
         } catch (error) {
-            console.error("Erreur mark as read:", error);
+            toast.error("Erreur mark as read:" + error);
             // En cas d'erreur, recharge depuis le serveur
             await refreshConversations();
         }
@@ -180,7 +182,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
                             return updated;
                         });
                     } catch (error) {
-                        console.error('❌ [MessageProvider] Erreur parsing message WebSocket:', error);
+                        toast.error('❌ [MessageProvider] Erreur parsing message WebSocket:' + error);
                     }
                 }
             });
@@ -190,7 +192,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         // Gestion des erreurs
         client.onStompError = (frame: IFrame) => {
-            console.error('❌ [MessageProvider] Erreur STOMP:', frame.headers['message']);
+            toast.error('❌ [MessageProvider] Erreur STOMP:' + frame.headers['message']);
             setIsWsConnected(false);
         };
 
@@ -200,7 +202,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
         };
 
         client.onWebSocketError = (event: any) => {
-            console.error('❌ [MessageProvider] Erreur WebSocket:', event);
+            toast.error('❌ [MessageProvider] Erreur WebSocket:' + event);
             setIsWsConnected(false);
         };
 
@@ -215,7 +217,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
             stompClient.current = client;
             console.log('✅ [MessageProvider] Client activé');
         } catch (error) {
-            console.error('❌ [MessageProvider] Erreur activation:', error);
+            toast.error('❌ [MessageProvider] Erreur activation:' + error);
         }
 
         // Nettoyage

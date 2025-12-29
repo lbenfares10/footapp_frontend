@@ -1,78 +1,45 @@
-import React, { useMemo, useState, useCallback, useRef } from "react";
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, Alert } from "react-native";
-import { Match } from "../../../data/dto/Match";
-import { fetchMyMatches, FilterKind } from "../api";
+import React, { useMemo, useCallback } from "react";
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, RefreshControl } from "react-native";
 import MyMatchCard from "../components/MyMatchCard";
 import FilterTabs from "../components/FilterTabs";
-import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
-import { useToast } from "../../../shared/toast/ToastProvider";
+import { useMyMatchesLogic } from "../hooks/useMyMatchesLogic";
 import { useFocusEffect } from "@react-navigation/native";
 
 export default function MyMatchesHome({ navigation }: any) {
-  const [items, setItems] = useState<Match[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<FilterKind>("created");
-
-  // cache persistant entre rendus
-  const cacheRef = useRef<Record<FilterKind, Match[]>>({
-    created: [],
-    participating: [],
-    requested: [],
-  });
-
-  const { user } = useAuth();
-  const userId = user!.id;
-
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const fetchByFilter = useCallback(async () => {
-    const cache = cacheRef.current;
+  // Utiliser le hook personnalisé pour toute la logique
+  const { items, loading, loadingMore, filter, setFilter, refresh, loadMore, hasNext, counts } = useMyMatchesLogic();
 
-    // 1) si on a déjà des données pour ce filtre → les afficher instantanément
-    const cached = cache[filter];
-    if (cached && cached.length > 0) {
-      setItems(cached); // l’utilisateur voit quelque chose tout de suite
-    }
-
-    // 2) lancer quand même la requête backend pour rafraîchir
-    try {
-      setLoading(true);
-      const data = await fetchMyMatches(userId, filter);
-      setItems(data); // remplace par les données fraîches
-      cacheRef.current = { ...cache, [filter]: data }; // met à jour le cache
-    } catch (e: any) {
-      const message = e?.response?.data?.message ?? e?.message ?? t.myMatches.errors.loadingFailed;
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [userId, filter, t]);
-
+  // Gestion du focus pour rafraîchir occasionnellement
   useFocusEffect(
     useCallback(() => {
-      fetchByFilter();
-    }, [fetchByFilter])
+      // Ne rien faire au focus - le cache gère l'affichage
+    }, [])
   );
 
+  const handleDetails = useCallback((id: number) => {
+    navigation.navigate("MatchDetails", { id });
+  }, [navigation]);
+
   const renderItem = useCallback(
-    ({ item }: { item: Match }) => (
+    ({ item }: { item: any }) => (
       <MyMatchCard
         item={item}
-        onDetails={(id) => navigation.navigate("MatchDetails", { id })}
+        onDetails={handleDetails}
       />
     ),
-    [navigation]
+    [handleDetails]
   );
 
   return (
     <View style={styles.root}>
-      <FilterTabs value={filter} onChange={setFilter} />
+      <FilterTabs value={filter} onChange={setFilter} counts={counts} />
 
       {loading && (
         <View style={styles.loadingBar}>
@@ -93,11 +60,38 @@ export default function MyMatchesHome({ navigation }: any) {
             </Text>
           ) : null
         }
-        ListFooterComponent={<Text style={{ height: 100 }}>.</Text>}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={5}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={styles.loadingMore}>
+              <ActivityIndicator size="small" color={theme.colors.accent.default} />
+            </View>
+          ) : (
+            <Text style={{ height: 100 }}>.</Text>
+          )
+        }
+        onEndReached={hasNext ? loadMore : undefined}
+        onEndReachedThreshold={0.5}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={2}
         removeClippedSubviews
+        getItemLayout={(data, index) => ({
+          length: 180, // hauteur approximative d'une carte
+          offset: 180 * index + 10 * index, // + séparation
+          index,
+        })}
+        maintainVisibleContentPosition={{
+          minIndexForVisible: 0,
+          autoscrollToTopThreshold: 10,
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={refresh}
+            colors={[theme.colors.accent.default]}
+            tintColor={theme.colors.accent.default}
+          />
+        }
       />
     </View>
   );
@@ -121,6 +115,10 @@ const createStyles = (theme: Theme) =>
     },
     loadingBar: {
       paddingVertical: 8,
+      alignItems: "center",
+    },
+    loadingMore: {
+      paddingVertical: 16,
       alignItems: "center",
     },
   });

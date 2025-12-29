@@ -21,9 +21,10 @@ import type { Theme } from "../../../shared/theme/types";
 import { messagesApi } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useMessages } from "../provider/MessageProvider";
-import { fetchMyMatches } from "../../myMatches/api";
-import { Match } from "../../../data/dto/Match";
+import { fetchAllMyMatches } from "../../myMatches/api";
+import { InboxMatch } from "../../../data/dto/InboxMatch";
 import ConversationRow from "../components/ConversationRow";
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 /**
  * ============================================================================
@@ -49,6 +50,7 @@ export default function Inbox() {
   const navigation = useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { user: currentUser } = useAuth();
   const { conversations, refreshConversations, markConversationAsRead } = useMessages();
@@ -56,7 +58,7 @@ export default function Inbox() {
   // ==================== ÉTATS ====================
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [matches, setMatches] = useState<Match[]>([]);
+  const [matches, setMatches] = useState<InboxMatch[]>([]);
   const [newConversationsCollapsed, setNewConversationsCollapsed] = useState(true);
 
   // ==================== SÉPARATION DES CONVERSATIONS ====================
@@ -65,8 +67,8 @@ export default function Inbox() {
    * Trie chaque section par date décroissante.
    */
   const sectionsData = useMemo(() => {
-    const activeConversations: Match[] = [];
-    const newConversations: Match[] = [];
+    const activeConversations: InboxMatch[] = [];
+    const newConversations: InboxMatch[] = [];
 
     // Séparer les matchs selon s'ils ont des messages
     matches.forEach(match => {
@@ -81,7 +83,7 @@ export default function Inbox() {
     });
 
     // Trier chaque section par date décroissante
-    const sortByDate = (a: Match, b: Match) => {
+    const sortByDate = (a: InboxMatch, b: InboxMatch) => {
       const convA = conversations.find(conv => conv.matchId === a.id);
       const convB = conversations.find(conv => conv.matchId === b.id);
       const dateA = convA?.lastMessage?.sentAt || convA?.updatedAt || a.dateHeure;
@@ -131,8 +133,8 @@ export default function Inbox() {
     try {
       // Récupération parallèle des matchs créés et des participations
       const [created, participating] = await Promise.all([
-        fetchMyMatches(currentUser.id, "created"),
-        fetchMyMatches(currentUser.id, "participating")
+        fetchAllMyMatches(currentUser.id, "created"),
+        fetchAllMyMatches(currentUser.id, "participating")
       ]);
 
       // Fusion et déduplication (un match peut être à la fois créé et participé)
@@ -141,7 +143,7 @@ export default function Inbox() {
 
       setMatches(unique);
     } catch (error) {
-      console.error("Erreur chargement matchs:", error);
+      toast.error("Erreur chargement matchs:" + error);
     } finally {
       // Ne pas mettre loading à false ici car on peut être appelé depuis l'initialisation
       // qui gère plusieurs appels en parallèle
@@ -192,11 +194,12 @@ export default function Inbox() {
    *    - Si la conversation existe déjà → retourne la conversation existante
    *    - Sinon → crée une nouvelle conversation avec tous les participants
    * 2. Marque la conversation comme lue (remet le compteur à zéro)
-   * 3. Navigation vers l'écran Messages avec l'ID de conversation
+   * 3. Met à jour le cache des conversations pour reclasser automatiquement
+   * 4. Navigation vers l'écran Messages avec l'ID de conversation
    *
    * @param match Le match sélectionné par l'utilisateur
    */
-  const onMatchPress = async (match: Match) => {
+  const onMatchPress = async (match: InboxMatch) => {
     try {
       // Crée ou récupère la conversation associée au match
       const conversation = await messagesApi.createConversationForMatch(match.id);
@@ -204,10 +207,14 @@ export default function Inbox() {
       // Marque la conversation comme lue pour remettre le compteur à zéro
       await markConversationAsRead(conversation.id);
 
+      // Met à jour le cache des conversations pour reclasser automatiquement
+      // la nouvelle conversation dans la section "Conversations actives"
+      await refreshConversations();
+
       // Navigation vers l'écran de chat avec la conversation
       navigation.navigate("Messages", { conversationId: conversation.id.toString() });
     } catch (error) {
-      console.error("Erreur création conversation:", error);
+      toast.error("Erreur création conversation:" + error);
     }
   };
 
@@ -257,7 +264,7 @@ export default function Inbox() {
   /**
    * Rend un élément de conversation dans une section.
    */
-  const renderItem = ({ item }: { item: Match }) => {
+  const renderItem = ({ item }: { item: InboxMatch }) => {
     // Trouver la conversation associée à ce match via matchId
     const conversation = conversations.find(conv => conv.matchId === item.id);
 
