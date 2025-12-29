@@ -22,7 +22,7 @@ import { messagesApi } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useMessages } from "../provider/MessageProvider";
 import { fetchAllMyMatches } from "../../myMatches/api";
-import { Match } from "../../../data/dto/Match";
+import { InboxMatch } from "../../../data/dto/InboxMatch";
 import ConversationRow from "../components/ConversationRow";
 import { useToast } from "../../../shared/toast/ToastProvider";
 
@@ -58,7 +58,7 @@ export default function Inbox() {
   // ==================== ÉTATS ====================
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [matches, setMatches] = useState<Match[]>([]);
+  const [matches, setMatches] = useState<InboxMatch[]>([]);
   const [newConversationsCollapsed, setNewConversationsCollapsed] = useState(true);
 
   // ==================== SÉPARATION DES CONVERSATIONS ====================
@@ -67,8 +67,8 @@ export default function Inbox() {
    * Trie chaque section par date décroissante.
    */
   const sectionsData = useMemo(() => {
-    const activeConversations: Match[] = [];
-    const newConversations: Match[] = [];
+    const activeConversations: InboxMatch[] = [];
+    const newConversations: InboxMatch[] = [];
 
     // Séparer les matchs selon s'ils ont des messages
     matches.forEach(match => {
@@ -83,7 +83,7 @@ export default function Inbox() {
     });
 
     // Trier chaque section par date décroissante
-    const sortByDate = (a: Match, b: Match) => {
+    const sortByDate = (a: InboxMatch, b: InboxMatch) => {
       const convA = conversations.find(conv => conv.matchId === a.id);
       const convB = conversations.find(conv => conv.matchId === b.id);
       const dateA = convA?.lastMessage?.sentAt || convA?.updatedAt || a.dateHeure;
@@ -199,7 +199,7 @@ export default function Inbox() {
    *
    * @param match Le match sélectionné par l'utilisateur
    */
-  const onMatchPress = async (match: Match) => {
+  const onMatchPress = async (match: InboxMatch) => {
     try {
       // Crée ou récupère la conversation associée au match
       const conversation = await messagesApi.createConversationForMatch(match.id);
@@ -264,7 +264,7 @@ export default function Inbox() {
   /**
    * Rend un élément de conversation dans une section.
    */
-  const renderItem = ({ item }: { item: Match }) => {
+  const renderItem = ({ item }: { item: InboxMatch }) => {
     // Trouver la conversation associée à ce match via matchId
     const conversation = conversations.find(conv => conv.matchId === item.id);
 
