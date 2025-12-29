@@ -16,13 +16,15 @@ import type { Theme } from '../../../shared/theme/types';
 import ReviewsList from '../../reviews/components/ReviewsList';
 import ProfileHeader from '../components/ProfileHeader';
 import MenuSection, { type MenuItem } from '../components/MenuSection';
+import * as ImagePicker from "expo-image-picker";
+import { uploadUserAvatarAPI } from '../api';
 
 
 
 export default function ProfileOverview() {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const { user, signOut } = useAuth();
+    const { user, signOut, updateUser } = useAuth();
     const navigation = useNavigation<any>();
     const styles = createStyles(theme);
     const [refreshKey, setRefreshKey] = useState(0);
@@ -61,6 +63,42 @@ export default function ProfileOverview() {
             ]
         );
     };
+
+   
+    const handleChangeAvatar = async () => {
+        try {
+          if (!user?.id) return;
+      
+          const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+          if (!perm.granted) {
+            Alert.alert("Permission requise", "Autorise l’accès à la galerie.");
+            return;
+          }
+      
+          const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            allowsEditing: true,
+            aspect: [1, 1], 
+            quality: 0.9,
+          });
+      
+          if (result.canceled) return;
+      
+          const fileUri = result.assets[0].uri;
+      
+          // 1) upload -> renvoie l’URL publique créée par le backend
+          const photoUrl = await uploadUserAvatarAPI(user.id, fileUri);
+          
+          console.log("Avatar uploaded, new URL:", photoUrl);
+          // 2) met à jour user + storage via AuthProvider
+          updateUser({ photoUrl });
+      
+          Alert.alert("Succès", "Photo de profil mise à jour.");
+        } catch (e: any) {
+          Alert.alert("Erreur", e?.message ?? "Upload avatar impossible");
+        }
+      };
+      
 
     const accountMenuItems: MenuItem[] = [
         {
@@ -116,6 +154,7 @@ export default function ProfileOverview() {
                 user={user}
                 showEditButton={true}
                 onEditPress={handleEditProfile}
+                onAvatarPress={handleChangeAvatar}
             />
 
             {/* Reviews Section */}

@@ -6,38 +6,44 @@ import { useTranslation } from '../../../shared/locales/provider';
 import type { Theme } from '../../../shared/theme/types';
 import type { User } from '../../../data/dto/User';
 import UserStatsCard from './UserStatsCard';
+import { buildDefaultAvatar } from '../services/settings';
 
-const defaultAvatar =
-    'https://ui-avatars.com/api/?name=User&background=4CB881&color=fff&size=256';
 
+  
 type ProfileHeaderProps = {
     user: User | null;
     showEditButton?: boolean;
     onEditPress?: () => void;
+    onAvatarPress?: () => void; 
 };
 
 export default function ProfileHeader({
     user,
     showEditButton = false,
-    onEditPress
+    onEditPress,
+    onAvatarPress,
 }: ProfileHeaderProps) {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const styles = createStyles(theme);
-
+    console.log(" user photo url : ",user?.photoUrl );
     return (
         <View style={styles.header}>
             <View style={styles.avatarContainer}>
                 <Image
-                    source={{ uri: user?.photoUrl || defaultAvatar }}
+                    source={{ uri: user?.photoUrl || buildDefaultAvatar(user) }}
                     style={styles.avatar}
                     resizeMode="cover"
                 />
-                {showEditButton && onEditPress && (
-                    <TouchableOpacity style={styles.editAvatarButton} onPress={onEditPress}>
-                        <Ionicons name="camera" size={18} color={theme.colors.accent.onAccent} />
-                    </TouchableOpacity>
+                {showEditButton && (onAvatarPress || onEditPress) && (
+                <TouchableOpacity
+                    style={styles.editAvatarButton}
+                    onPress={onAvatarPress ?? onEditPress}
+                >
+                    <Ionicons name="camera" size={18} color={theme.colors.accent.onAccent} />
+                </TouchableOpacity>
                 )}
+
             </View>
             <Text style={styles.userName}>
                 {user?.prenom && user?.nom

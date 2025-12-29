@@ -19,3 +19,25 @@ export async function updatePushToken(userId: number, expoPushToken: string) {
     console.log("⚠️ Impossible d enregistrer le push token, on continue quand même", e);
   }
 }
+
+export async function uploadUserAvatarAPI(userId: number, fileUri: string) {
+  try {
+    const form = new FormData();
+
+    form.append("file", {
+      uri: fileUri,
+      name: "avatar.jpg",
+      type: "image/jpeg",
+    } as any);
+
+    const res = await http.post(`/api/users/${userId}/avatar`, form, {
+      // ⚠️ Important: évite de forcer un boundary custom.
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    // Ton backend renvoie une String (URL publique)
+    return res.data as string;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible d'uploader l'avatar"));
+  }
+}
