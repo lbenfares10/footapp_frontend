@@ -21,7 +21,7 @@ import type { Theme } from "../../../shared/theme/types";
 import { messagesApi } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useMessages } from "../provider/MessageProvider";
-import { fetchMyMatches } from "../../myMatches/api";
+import { fetchAllMyMatches } from "../../myMatches/api";
 import { Match } from "../../../data/dto/Match";
 import ConversationRow from "../components/ConversationRow";
 import { useToast } from "../../../shared/toast/ToastProvider";
@@ -133,8 +133,8 @@ export default function Inbox() {
     try {
       // Récupération parallèle des matchs créés et des participations
       const [created, participating] = await Promise.all([
-        fetchMyMatches(currentUser.id, "created"),
-        fetchMyMatches(currentUser.id, "participating")
+        fetchAllMyMatches(currentUser.id, "created"),
+        fetchAllMyMatches(currentUser.id, "participating")
       ]);
 
       // Fusion et déduplication (un match peut être à la fois créé et participé)

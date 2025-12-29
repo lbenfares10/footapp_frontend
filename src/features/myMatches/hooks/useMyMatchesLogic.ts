@@ -1,5 +1,6 @@
 import { useReducer, useCallback, useRef, useEffect } from "react";
 import { Match } from "../../../data/dto/Match";
+import { PaginatedResponse } from "../../../data/dto/PaginatedResponse";
 import { fetchMyMatches, FilterKind } from "../api";
 import { useAuth } from "../../auth/provider/AuthProvider";
 import { useTranslation } from "../../../shared/locales/provider";
@@ -22,16 +23,23 @@ type EnrichedMatch = Match & {
 type State = {
     items: EnrichedMatch[];
     loading: boolean;
+    loadingMore: boolean;
     filter: FilterKind;
     error: string | null;
+    hasNext: boolean;
+    currentPage: number;
+    counts: Record<FilterKind, number>;
 };
 
 type Action =
     | { type: "SET_LOADING"; payload: boolean }
+    | { type: "SET_LOADING_MORE"; payload: boolean }
     | { type: "SET_ITEMS"; payload: EnrichedMatch[] }
+    | { type: "APPEND_ITEMS"; payload: { items: EnrichedMatch[]; hasNext: boolean; page: number } }
     | { type: "SET_FILTER"; payload: FilterKind }
     | { type: "SET_ERROR"; payload: string | null }
-    | { type: "UPDATE_CACHE"; payload: { filter: FilterKind; data: EnrichedMatch[] } };
+    | { type: "SET_COUNT"; payload: { filter: FilterKind; count: number } }
+    | { type: "RESET_PAGINATION" };
 
 // Fonction d'enrichissement des données
 const enrichMatches = (matches: Match[]): EnrichedMatch[] => {
@@ -74,23 +82,48 @@ const enrichMatches = (matches: Match[]): EnrichedMatch[] => {
 const initialState: State = {
     items: [],
     loading: true,
+    loadingMore: false,
     filter: "created",
     error: null,
+    hasNext: false,
+    currentPage: 0,
+    counts: {
+        created: 0,
+        participating: 0,
+        requested: 0,
+    },
 };
 
 function reducer(state: State, action: Action): State {
     switch (action.type) {
         case "SET_LOADING":
             return { ...state, loading: action.payload };
+        case "SET_LOADING_MORE":
+            return { ...state, loadingMore: action.payload };
         case "SET_ITEMS":
-            return { ...state, items: action.payload, error: null };
+            return { ...state, items: action.payload, error: null, hasNext: false, currentPage: 0 };
+        case "APPEND_ITEMS":
+            return {
+                ...state,
+                items: [...state.items, ...action.payload.items],
+                hasNext: action.payload.hasNext,
+                currentPage: action.payload.page,
+                error: null
+            };
         case "SET_FILTER":
             return { ...state, filter: action.payload };
         case "SET_ERROR":
-            return { ...state, error: action.payload, loading: false };
-        case "UPDATE_CACHE":
-            // Ici on pourrait mettre à jour un cache global si nécessaire
-            return state;
+            return { ...state, error: action.payload, loading: false, loadingMore: false };
+        case "SET_COUNT":
+            return {
+                ...state,
+                counts: {
+                    ...state.counts,
+                    [action.payload.filter]: action.payload.count
+                }
+            };
+        case "RESET_PAGINATION":
+            return { ...state, items: [], hasNext: false, currentPage: 0 };
         default:
             return state;
     }
@@ -104,15 +137,15 @@ export function useMyMatchesLogic() {
     const { t } = useTranslation();
     const toast = useToast();
 
-    // Cache local persistant
+    // Cache local persistant par filtre (accumule toutes les pages)
     const cacheRef = useRef<Record<FilterKind, EnrichedMatch[]>>({
         created: [],
         participating: [],
         requested: [],
     });
 
-    // Fonction de chargement des données
-    const loadData = useCallback(async (forceRefresh = false) => {
+    // Fonction de chargement initial (page 0)
+    const loadInitial = useCallback(async (forceRefresh = false) => {
         const cached = cacheRef.current[state.filter];
 
         // Si on a du cache et pas de refresh forcé, afficher immédiatement
@@ -121,15 +154,22 @@ export function useMyMatchesLogic() {
             return;
         }
 
-        // Charger depuis l'API
+        // Charger la page 0 depuis l'API
         try {
             dispatch({ type: "SET_LOADING", payload: true });
-            const rawData = await fetchMyMatches(userId, state.filter);
-            const enrichedData = enrichMatches(rawData);
+            const response: PaginatedResponse<Match> = await fetchMyMatches(userId, state.filter, 0);
+            const enrichedData = enrichMatches(response.data);
 
             dispatch({ type: "SET_ITEMS", payload: enrichedData });
+            dispatch({
+                type: "APPEND_ITEMS", payload: {
+                    items: [],
+                    hasNext: response.hasNext,
+                    page: 0
+                }
+            });
+            dispatch({ type: "SET_COUNT", payload: { filter: state.filter, count: response.totalCount } });
             cacheRef.current[state.filter] = enrichedData;
-            dispatch({ type: "UPDATE_CACHE", payload: { filter: state.filter, data: enrichedData } });
         } catch (error: any) {
             const message = error?.response?.data?.message ?? error?.message ?? t.myMatches.errors.loadingFailed;
             dispatch({ type: "SET_ERROR", payload: message });
@@ -144,36 +184,65 @@ export function useMyMatchesLogic() {
         }
     }, [userId, state.filter, t, toast]);
 
+    // Fonction de chargement de plus de données (page suivante)
+    const loadMore = useCallback(async () => {
+        if (!state.hasNext || state.loadingMore) return;
+
+        try {
+            dispatch({ type: "SET_LOADING_MORE", payload: true });
+            const nextPage = state.currentPage + 1;
+            const response: PaginatedResponse<Match> = await fetchMyMatches(userId, state.filter, nextPage);
+            const enrichedData = enrichMatches(response.data);
+
+            dispatch({
+                type: "APPEND_ITEMS", payload: {
+                    items: enrichedData,
+                    hasNext: response.hasNext,
+                    page: nextPage
+                }
+            });
+
+            // Accumuler dans le cache
+            cacheRef.current[state.filter] = [...cacheRef.current[state.filter], ...enrichedData];
+        } catch (error: any) {
+            const message = error?.response?.data?.message ?? error?.message ?? t.myMatches.errors.loadingFailed;
+            dispatch({ type: "SET_ERROR", payload: message });
+            toast.error(message);
+        } finally {
+            dispatch({ type: "SET_LOADING_MORE", payload: false });
+        }
+    }, [userId, state.filter, state.hasNext, state.loadingMore, state.currentPage, t, toast]);
+
     // Changement de filtre
     const setFilter = useCallback((newFilter: FilterKind) => {
         dispatch({ type: "SET_FILTER", payload: newFilter });
+        dispatch({ type: "RESET_PAGINATION" });
     }, []);
 
-    // Rafraîchissement
+    // Rafraîchissement (reset à page 0)
     const refresh = useCallback(() => {
-        loadData(true);
-    }, [loadData]);
+        dispatch({ type: "RESET_PAGINATION" });
+        loadInitial(true);
+    }, [loadInitial]);
 
-    // Chargement initial
+    // Chargement initial au montage et changement de filtre
     useEffect(() => {
-        const cached = cacheRef.current[state.filter];
-        if (!cached || cached.length === 0) {
-            loadData();
-        } else {
-            dispatch({ type: "SET_ITEMS", payload: cached });
-        }
-    }, [state.filter, loadData]);
+        loadInitial();
+    }, [state.filter, loadInitial]);
 
     return {
         // État
         items: state.items,
         loading: state.loading,
+        loadingMore: state.loadingMore,
         filter: state.filter,
         error: state.error,
+        hasNext: state.hasNext,
+        counts: state.counts,
 
         // Actions
         setFilter,
         refresh,
-        loadData,
+        loadMore,
     };
 }

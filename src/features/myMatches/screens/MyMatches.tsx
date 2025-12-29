@@ -14,7 +14,7 @@ export default function MyMatchesHome({ navigation }: any) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // Utiliser le hook personnalisé pour toute la logique
-  const { items, loading, filter, setFilter, refresh } = useMyMatchesLogic();
+  const { items, loading, loadingMore, filter, setFilter, refresh, loadMore, hasNext, counts } = useMyMatchesLogic();
 
   // Gestion du focus pour rafraîchir occasionnellement
   useFocusEffect(
@@ -39,7 +39,7 @@ export default function MyMatchesHome({ navigation }: any) {
 
   return (
     <View style={styles.root}>
-      <FilterTabs value={filter} onChange={setFilter} />
+      <FilterTabs value={filter} onChange={setFilter} counts={counts} />
 
       {loading && (
         <View style={styles.loadingBar}>
@@ -60,7 +60,17 @@ export default function MyMatchesHome({ navigation }: any) {
             </Text>
           ) : null
         }
-        ListFooterComponent={<Text style={{ height: 100 }}>.</Text>}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={styles.loadingMore}>
+              <ActivityIndicator size="small" color={theme.colors.accent.default} />
+            </View>
+          ) : (
+            <Text style={{ height: 100 }}>.</Text>
+          )
+        }
+        onEndReached={hasNext ? loadMore : undefined}
+        onEndReachedThreshold={0.5}
         initialNumToRender={4}
         maxToRenderPerBatch={4}
         windowSize={2}
@@ -105,6 +115,10 @@ const createStyles = (theme: Theme) =>
     },
     loadingBar: {
       paddingVertical: 8,
+      alignItems: "center",
+    },
+    loadingMore: {
+      paddingVertical: 16,
       alignItems: "center",
     },
   });
