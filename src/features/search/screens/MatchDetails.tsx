@@ -587,17 +587,19 @@ export default function MatchDetails({ route }: any) {
         )}
 
         {/* === ACTION UTILISATEUR (participer / annuler etc.) === */}
-        <UserMatchAction
-          userId={userId}
-          isParticipant={userIsParticipant}
-          isPending={userIsInPending}
-          isFull={participants.length >= data.nbJoueursMax}
-          matchId={id}
-          hasBallon={data.hasBallon ?? false}
-          onParticipate={handleParticipate}
-          onCancelParticipation={handleCancelParticipation}
-          onCancelRequest={handleCancelRequest}
-        />
+        {!isOwner && !isFinished && (
+          <UserMatchAction
+            userId={userId}
+            isParticipant={userIsParticipant}
+            isPending={userIsInPending}
+            isFull={participants.length >= data.nbJoueursMax}
+            matchId={id}
+            hasBallon={data.hasBallon ?? false}
+            onParticipate={handleParticipate}
+            onCancelParticipation={handleCancelParticipation}
+            onCancelRequest={handleCancelRequest}
+          />
+        )}
 
         {/* ✅ BOUTON MODIFIER (vers Publish) - composant indépendant */}
         {isOwner && !isFinished && (

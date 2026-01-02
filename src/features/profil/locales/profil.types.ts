@@ -70,6 +70,9 @@ export interface ProfilTranslations {
         logout: string;
         logoutConfirmTitle: string;
         logoutConfirmMessage: string;
+        deleteAccount: string;
+        deleteAccountConfirmTitle: string;
+        deleteAccountConfirmMessage: string;
         cancel: string;
         version: string;
     };

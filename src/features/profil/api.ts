@@ -19,3 +19,12 @@ export async function updatePushToken(userId: number, expoPushToken: string) {
     console.log("⚠️ Impossible d enregistrer le push token, on continue quand même", e);
   }
 }
+
+// Supprimer le compte utilisateur
+export async function deleteAccountAPI(userId: number) {
+  try {
+    await http.delete(`/api/users/${userId}`);
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible de supprimer le compte"));
+  }
+}

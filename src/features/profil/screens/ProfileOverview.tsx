@@ -17,6 +17,7 @@ import ReviewsList from '../../reviews/components/ReviewsList';
 import ProfileHeader from '../components/ProfileHeader';
 import MenuSection, { type MenuItem } from '../components/MenuSection';
 import { useToast } from '../../../shared/toast/ToastProvider';
+import { deleteAccountAPI } from '../api';
 
 
 export default function ProfileOverview() {
@@ -65,6 +66,32 @@ export default function ProfileOverview() {
                 {
                     label: t.profil.profile.logout,
                     onPress: signOut,
+                    variant: "primary"
+                }
+            ]
+        });
+    };
+
+    const handleDeleteAccount = () => {
+        toast.showActionToast({
+            message: t.profil.profile.deleteAccountConfirmMessage,
+            type: "error",
+            actions: [
+                {
+                    label: t.profil.profile.cancel,
+                    onPress: () => { },
+                    variant: "secondary"
+                },
+                {
+                    label: t.profil.profile.deleteAccount,
+                    onPress: async () => {
+                        try {
+                            await deleteAccountAPI(user!.id);
+                            signOut();
+                        } catch (error) {
+                            toast.error("Erreur lors de la suppression du compte");
+                        }
+                    },
                     variant: "primary"
                 }
             ]
@@ -167,6 +194,16 @@ export default function ProfileOverview() {
                 <Text style={styles.logoutText}>{t.profil.profile.logout}</Text>
             </TouchableOpacity>
 
+            {/* Delete Account Button */}
+            <TouchableOpacity
+                style={styles.deleteAccountButton}
+                onPress={handleDeleteAccount}
+                activeOpacity={0.8}
+            >
+                <Ionicons name="trash-outline" size={22} color={theme.colors.status.danger} />
+                <Text style={styles.deleteAccountText}>{t.profil.profile.deleteAccount}</Text>
+            </TouchableOpacity>
+
             {/* App Version */}
             <Text style={styles.versionText}>{t.profil.profile.version} 1.0.0</Text>
         </ScrollView>
@@ -211,6 +248,24 @@ const createStyles = (theme: Theme) =>
             fontSize: 16,
             fontWeight: '700',
             color: theme.colors.accent.onAccent,
+            marginLeft: 8,
+        },
+        deleteAccountButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginHorizontal: 16,
+            marginTop: 16,
+            paddingVertical: 12,
+            borderRadius: 16,
+            backgroundColor: 'transparent',
+            borderWidth: 1.5,
+            borderColor: theme.colors.status.danger,
+        },
+        deleteAccountText: {
+            fontSize: 16,
+            fontWeight: '700',
+            color: theme.colors.status.danger,
             marginLeft: 8,
         },
         versionText: {
