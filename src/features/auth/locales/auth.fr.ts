@@ -13,8 +13,8 @@ export const authFr: AuthTranslations = {
         forgotPassword: "Mot de passe oublié ?",
         createAccount: "Créer un compte",
         or: "ou",
-        legalText: "En continuant, vous acceptez nos",
-        terms: "Conditions",
+        legalText: "En vous inscrivant, vous acceptez nos",
+        terms: "CGU",
         privacy: "Politique de confidentialité",
         retryIn: "Réessayez dans",
         errors: {

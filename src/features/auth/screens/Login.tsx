@@ -14,6 +14,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
+import * as WebBrowser from "expo-web-browser";
 import * as yup from "yup";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -281,12 +282,17 @@ export default function Login() {
             <View style={styles.dividerLine} />
           </View>
 
-          <GoogleSignInButton />
+          {/*<GoogleSignInButton />*/}
 
           <Text style={styles.legal}>
             {t.auth.login.legalText}{" "}
             <Text style={styles.legalLink}>{t.auth.login.terms}</Text> {t.common.or === "ou" ? "et notre" : "and our"}{" "}
-            <Text style={styles.legalLink}>{t.auth.login.privacy}</Text>.
+            <Text
+              style={styles.legalLink}
+              onPress={() => WebBrowser.openBrowserAsync("https://www.privacypolicies.com/live/fae7f8ca-b626-4d96-8e2e-04e4c5b2f291")}
+            >
+              {t.auth.login.privacy}
+            </Text>.
           </Text>
 
         </AppCard>

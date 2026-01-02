@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { useNavigation } from "@react-navigation/native";
 import { ProfileStackNavigationProp, ProfileStackParamList } from "../../../app/navigation/types";
 import { useTheme } from "../../../shared/theme/provider";
@@ -11,61 +12,24 @@ export default function PrivacyPolicy() {
   const navigation = useNavigation<ProfileStackNavigationProp<ProfileStackParamList>>();
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const goBack = () => navigation.goBack();
+  const openPrivacyPolicy = async () => {
+    await WebBrowser.openBrowserAsync("https://www.privacypolicies.com/live/fae7f8ca-b626-4d96-8e2e-04e4c5b2f291");
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      {/* Contenu */}
       <View style={styles.body}>
-        {/* 1 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section1}</Text>
+        <Text style={styles.sectionTitle}>{t.profil.privacy.title}</Text>
         <Text style={styles.text}>
-          {t.profil.privacy.section1Content}
+          {t.profil.privacy.description}
         </Text>
 
-        {/* 2 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section2}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section2Content}
-        </Text>
-
-        {/* 3 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section3}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section3Content}
-        </Text>
-
-        {/* 4 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section4}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section4Content}
-        </Text>
-
-        {/* 5 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section5}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section5Content}
-        </Text>
-        <TouchableOpacity style={styles.mailBtn} onPress={() => toast.error("Pas de support pour le moment")}>
-          <Text style={styles.mailBtnText}>{t.profil.privacy.section5Button}</Text>
+        <TouchableOpacity style={styles.openButton} onPress={openPrivacyPolicy}>
+          <Text style={styles.openButtonText}>{t.profil.privacy.openButton}</Text>
         </TouchableOpacity>
 
-        {/* 6 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section6}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section6Content}
-        </Text>
-
-        {/* 7 */}
-        <Text style={styles.sectionTitle}>{t.profil.privacy.section7}</Text>
-        <Text style={styles.text}>
-          {t.profil.privacy.section7Content}
-        </Text>
-
-        {/* Footer */}
         <Text style={styles.footer}>{t.profil.privacy.footer}</Text>
       </View>
     </ScrollView>
@@ -112,20 +76,19 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 13,
     fontStyle: "italic",
   },
-  mailBtn: {
-    backgroundColor: theme.colors.bg.elevated,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+  openButton: {
+    backgroundColor: theme.colors.accent.default,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
     borderRadius: 12,
     alignItems: "center",
-    alignSelf: 'flex-start',
-    marginVertical: 12,
-    borderWidth: 1,
-    borderColor: theme.colors.border.default,
+    justifyContent: "center",
+    marginTop: 20,
+    marginBottom: 20,
   },
-  mailBtnText: {
-    color: theme.colors.text.primary,
+  openButtonText: {
+    color: theme.colors.text.inverse,
     fontWeight: "600",
-    fontSize: 14,
+    fontSize: 16,
   },
 });

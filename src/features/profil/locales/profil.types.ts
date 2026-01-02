@@ -110,21 +110,8 @@ export interface ProfilTranslations {
     };
     privacy: {
         title: string;
-        section1: string;
-        section1Content: string;
-        section2: string;
-        section2Content: string;
-        section3: string;
-        section3Content: string;
-        section4: string;
-        section4Content: string;
-        section5: string;
-        section5Content: string;
-        section5Button: string;
-        section6: string;
-        section6Content: string;
-        section7: string;
-        section7Content: string;
+        description: string;
+        openButton: string;
         footer: string;
     };
     terms: {
