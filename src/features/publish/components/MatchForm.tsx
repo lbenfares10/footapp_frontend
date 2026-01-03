@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
+import { Picker } from "@react-native-picker/picker"; 
 
 // API
 import { createMatch, CreateMatchBody, updateMatch, UpdateMatchBody } from "../api";
@@ -29,7 +30,7 @@ import type { Theme } from "../../../shared/theme/types";
 
 // Utils
 import { formatDateTimeForDisplay } from "../../../shared/utils/date";
-
+import { SUPPORTED_CURRENCIES } from "../../../shared/utils/supportedCurrencies";
 // UI
 import { AppCard } from "../../../shared/ui/AppCard";
 import { useToast } from "../../../shared/toast/ToastProvider";
@@ -83,6 +84,9 @@ const FORMAT_CONFIG = {
   "7v7": 14,   // 7v7 nécessite minimum 14 joueurs
   "11v11": 22, // 11v11 nécessite minimum 22 joueurs
 } as const;
+
+/** code de devises les plus courants   */
+const QUICK_CURRENCIES = ["EUR", "DH", "USD"];
 
 /* -------------------------------------------------------------------------- */
 /*                            Composants Internes                            */
@@ -168,6 +172,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       ? String(initialMatch.prixParPersonne)
       : ""
   ); // Prix par personne
+
+  // Devise sélectionnée
+  const [currency, setCurrency] = useState(initialMatch?.currency || "EUR");
 
   // Configuration équipement
   const [hasBall, setHasBall] = useState(
@@ -286,6 +293,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
     setHasBall(initialMatch.hasBallon);
     setNeedsBallFromPlayers(!initialMatch.hasBallon);
+    setCurrency(initialMatch.currency || "EUR");
 
     setDescription(initialMatch.description ?? "");
   }, [initialMatch]);
@@ -415,6 +423,10 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       return;
     }
 
+    if(isPaid && currency.trim().length === 0) {
+      toast.error(t.publish.form.validation.currencyRequired);
+    }
+
     // Validation de l'équipement
     if (!hasBall && !needsBallFromPlayers) {
       toast.error(t.publish.form.validation.ballRequired);
@@ -439,6 +451,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         format,
         nbJoueursMax: Number(nbJoueursMax),
         prixParPersonne: isPaid ? Number(pricePerPerson) : 0,
+        currency: isPaid ? currency : "EUR",
         hasBallon: hasBall,
         description: description.trim(),
         terrain: {
@@ -651,18 +664,71 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             />
           </View>
 
-          {/* Champ de prix (affiché seulement si match payant) */}
-          {isPaid && (
-            <TextInput
-              style={styles.input}
-              keyboardType="decimal-pad"
-              placeholder={t.publish.form.placeholders.pricePerPerson}
-              value={pricePerPerson}
-              onChangeText={setPricePerPerson}
-              placeholderTextColor={theme.colors.text.secondary}
-              onFocus={onFormFocus}
-            />
+            {/* Champ de prix et Devise (affiché seulement si match payant) */}
+            {isPaid && (
+            <View>
+              {/* Prix */}
+              <View style={{ marginBottom: 12 }}>
+                 <TextInput
+                  style={styles.input}
+                  keyboardType="decimal-pad"
+                  placeholder={t.publish.form.placeholders.pricePerPerson}
+                  value={pricePerPerson}
+                  onChangeText={setPricePerPerson}
+                  placeholderTextColor={theme.colors.text.secondary}
+                  onFocus={onFormFocus}
+                />
+              </View>
+
+              {/* SÉLECTEUR DE DEVISE */}
+              <Text style={[styles.fieldLabel, { marginTop: 8 }]}>Devise</Text>
+              
+              {/* 1. Choix rapides (EUR, MAD, USD) */}
+              <View style={[styles.grid, { marginBottom: 4 }]}>
+                {QUICK_CURRENCIES.map((code) => (
+                  <TouchableOpacity
+                    key={code}
+                    onPress={() => setCurrency(code)}
+                    style={[
+                      styles.chip, 
+                      currency === code && styles.chipActive,
+                      { paddingVertical: 6, paddingHorizontal: 16 } // Un peu plus petit
+                    ]}
+                  >
+                    <Text style={[styles.chipText, currency === code && styles.chipTextActive]}>
+                      {code}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {/* 2. Liste complète */}
+              <View style={{ 
+                  borderWidth: 1, 
+                  borderColor: theme.colors.border.default, 
+                  borderRadius: 10, 
+                  backgroundColor: theme.colors.bg.surface,
+                  marginTop: 4 
+              }}>
+                <Picker
+                  selectedValue={currency}
+                  onValueChange={(itemValue) => setCurrency(itemValue)}
+                  style={{ color: theme.colors.text.primary }}
+                  dropdownIconColor={theme.colors.text.primary}
+                >
+                  {SUPPORTED_CURRENCIES.map((curr) => (
+                    <Picker.Item 
+                      key={curr.code} 
+                      label={`${curr.labelFr} (${curr.code})`} 
+                      value={curr.code}
+                      style={{ fontSize: 14 }} // Ajustement font Android
+                    />
+                  ))}
+                </Picker>
+              </View>
+            </View>
           )}
+
         </AppCard>
 
         {/* ------------------------------------------------------------------ */}

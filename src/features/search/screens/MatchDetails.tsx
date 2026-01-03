@@ -40,6 +40,7 @@ import { useToast } from "../../../shared/toast/ToastProvider";
 import { useMatchActions } from "../hooks/useMatchActions";
 import mapMatchToEditParams from "../../../shared/utils/mapMatchToEditParams ";
 import type { Match } from "../../../data/dto/Match";
+import { getCurrencyByCode } from "../../../shared/utils/supportedCurrencies";
 
 export default function MatchDetails({ route }: any) {
   const id = route?.params?.id as number;
@@ -237,6 +238,7 @@ export default function MatchDetails({ route }: any) {
   const userIsParticipant = participants.some((p: any) => p.id === userId);
   const userIsInPending = demandes.some((u: any) => u.id === userId);
 
+  const currencySymbol = getCurrencyByCode(data.currency || "EUR")?.symbol || "€";
 
 
   return (
@@ -384,7 +386,7 @@ export default function MatchDetails({ route }: any) {
               >
                 {data.prixParPersonne === 0
                   ? t.search.details.sections.free
-                  : `${data.prixParPersonne}${t.search.details.sections.perPerson}`}
+                  : `${data.prixParPersonne}${currencySymbol}${t.search.details.sections.perPerson}`}
               </Text>
             </View>
           </View>

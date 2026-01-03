@@ -1,4 +1,4 @@
-const USER_AGENT = "footapp/1.0 (contact@example.com)";
+import { http } from "../../shared/lib/http";
 
 export type CityLocation = {
   latitude: number;
@@ -7,102 +7,139 @@ export type CityLocation = {
 };
 
 /**
- * Géocode une ville en utilisant le dataset Geonames d'Opendatasoft.
- * - Recherche textuelle (name, alternate_names, etc.)
- * - Essaie de choisir la ville qui matche le mieux le nom saisi
- * - Retourne lat/lon + un displayName propre
+ * Géocode une ville en utilisant notre microservice interne.
+ * - Utilise le client http centralisé (retry, logs, baseUrl)
+ * - Appelle /geo/geocode (routé par Nginx vers le service Python)
  */
 export async function geocodeCityByName(
   cityName: string
 ): Promise<CityLocation | null> {
-  console.log("[geocodeCityByName] input cityName =", cityName);
-
-  // 1. Normalisation de l'entrée
+  
   const trimmed = cityName.trim();
-  if (!trimmed) {
-    console.log("[geocodeCityByName] empty after trim → return null");
+  // On évite les appels inutiles pour 1 seule lettre
+  if (!trimmed || trimmed.length < 2) {
     return null;
   }
-  const normalized = trimmed.toLowerCase();
-
-  // 2. Construction de l’URL Opendatasoft
-  const baseUrl =
-    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/geonames-all-cities-with-a-population-1000/records";
-
-  // search("<term>") = recherche full-text dans plusieurs champs
-  // limit = on récupère plusieurs candidats pour pouvoir choisir le meilleur
-  const params = new URLSearchParams({
-    where: `search("${trimmed}")`,
-    limit: "20",
-  });
-
-  const url = `${baseUrl}?${params.toString()}`;
-  //console.log("[geocodeCityByName] fetch URL =", url);
-
-  // 3. Appel HTTP
-
-  let resp: Response | null = null;
 
   try {
-    resp = await fetch(url, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        "Accept-Language": "fr",
-      },
+    // 1. Appel via ton instance Axios configurée
+    // Pas besoin de mettre l'URL complète, juste le chemin relatif
+    // axios encode automatiquement les paramètres params
+    const response = await http.get('/geo/geocode', {
+      params: { name: trimmed },
+      // On peut définir un timeout spécifique si on veut que ce soit très rapide
+      timeout: 5000 
     });
+
+    const data = response.data;
+
+    // 2. Vérification si trouvé
+    if (!data || !data.found) {
+      // console.log("[geocodeCityByName] Ville non trouvée");
+      return null;
+    }
+
+    // 3. Mapping vers ton format frontend
+    return {
+      latitude: data.lat,
+      longitude: data.lon,
+      displayName: data.display_name, // "Paris (FR)"
+    };
+
   } catch (error) {
-    console.log("[geocodeCityByName] fetch error =", error);
-    throw new Error("Erreur de géocodage Opendatasoft");
+    // Ton intercepteur gère déjà les logs d'erreur, 
+    // on peut juste retourner null ici pour ne pas casser l'UI
+    // console.warn("[geocodeCityByName] Erreur silencieuse:", error);
+    return null;
   }
+}
 
-  if (!resp) return null;
-  //console.log( "[geocodeCityByName] response status =",resp.status,resp.statusText);
+/**
+ * Géocode une ville avec filtre strict sur le code pays (ISO 3166-1 alpha-2).
+ * - Utilise /geo/geocode-by-country (équivalent de Nominatim countrycodes)
+ * - Retourne null si la ville n'existe pas dans ce pays
+ * 
+ * @param cityName - Nom de la ville (ex: "Paris", "Fez")
+ * @param countryCode - Code pays ISO à 2 lettres (ex: "FR", "MA", "ES")
+ * 
+ * @example
+ * const paris = await geocodeCityByCountry("Paris", "FR"); // Trouvé
+ * const fez = await geocodeCityByCountry("Fez", "FR"); // null (Fez est au Maroc)
+ */
+export async function geocodeCityByCountry(
+  cityName: string,
+  countryCode: string
+): Promise<CityLocation | null> {
+  
+  const trimmed = cityName.trim();
+  const country = countryCode.trim().toUpperCase();
 
-  if (!resp.ok) {
-    const text = await resp.text().catch(() => "");
-    console.log("[geocodeCityByName] body on error =", text);
-    throw new Error("Erreur de géocodage Opendatasoft");
-  }
-   
-  // 4. Parsing de la réponse JSON
-  const data = await resp.json();
-  //console.log("[geocodeCityByName] raw data =", data);
-
-  const results = Array.isArray(data.results) ? data.results : [];
-  if (results.length === 0) {
-    console.log("[geocodeCityByName] no results → return null");
+  if (!trimmed || trimmed.length < 2 || !country) {
     return null;
   }
 
-  // 5. Sélection du "meilleur" résultat
-  //    1) match exact sur name
-  //    2) sinon match exact sur ascii_name
-  //    3) sinon premier résultat retourné par l’API
-  let best =
-    results.find(
-      (r: any) =>
-        typeof r.name === "string" &&
-        r.name.toLowerCase() === normalized
-    ) ||
-    results.find(
-      (r: any) =>
-        typeof r.ascii_name === "string" &&
-        r.ascii_name.toLowerCase() === normalized
-    ) ||
-    results[0];
+  try {
+    const response = await http.get('/geo/geocode-by-country', {
+      params: { 
+        name: trimmed,
+        country: country 
+      },
+      timeout: 5000
+    });
 
-  if (!best || !best.coordinates) {
-    console.log("[geocodeCityByName] no coordinates on best match → return null");
+    const data = response.data;
+
+    if (!data || !data.found) {
+      return null;
+    }
+
+    return {
+      latitude: data.lat,
+      longitude: data.lon,
+      displayName: data.display_name,
+    };
+
+  } catch (error) {
     return null;
   }
+}
 
-  // 6. Construction de l’objet de sortie
-  const loc: CityLocation = {
-    latitude: best.coordinates.lat,
-    longitude: best.coordinates.lon,
-    displayName: `${best.name} (${best.cou_name_en})`,
-  };
+/**
+ * Trouve la ville la plus proche d'une position GPS.
+ * - Utilise le microservice interne /geo/reverse
+ * - Idéal pour le bouton "Me géolocaliser"
+ */
+export async function reverseGeocodeCity(
+  latitude: number,
+  longitude: number
+): Promise<CityLocation | null> {
+  
+  // Vérification basique des coordonnées (évite d'envoyer 0,0 si bug GPS)
+  if (!latitude && !longitude) return null;
 
-  //console.log("[geocodeCityByName] resolved location =", loc);
-  return loc;
+  try {
+    const response = await http.get('/geo/reverse', {
+      params: { 
+        lat: latitude, 
+        lon: longitude 
+      },
+      timeout: 5000 // Timeout court pour ne pas bloquer l'UI
+    });
+
+    const data = response.data;
+
+    if (!data || !data.found) {
+      return null;
+    }
+
+    return {
+      latitude: data.lat,
+      longitude: data.lon,
+      displayName: data.display_name,
+    };
+
+  } catch (error) {
+    // Les erreurs sont loggées par l'intercepteur http
+    return null;
+  }
 }

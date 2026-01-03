@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState, useMemo } from "react";
+import React, { useCallback, useRef, useState, useMemo, useEffect } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Platform, Keyboard, ActivityIndicator, Dimensions } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import Animated, { useAnimatedStyle, SharedValue, withTiming, withSpring, FadeInUp, FadeOutUp } from "react-native-reanimated";
@@ -14,6 +14,7 @@ import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
+import { geocodeCityByCountry } from "../../geo/geocodeville";
 
 const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -34,10 +35,12 @@ export type Props = {
   addMode: boolean;
   onToggleAddMode: (add: boolean) => void;
   translateY?: SharedValue<number>;
+  selectedTerrain?: { latitude: number; longitude: number } | null;
 };
 
 export default function TerrainMap({
   userLocation,
+  selectedTerrain,
   onSelectTerrain,
   addMode,
   onToggleAddMode,
@@ -61,6 +64,29 @@ export default function TerrainMap({
   const { t } = useTranslation();
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
+
+   // Effet pour initialiser le pin VERT si on a un terrain sélectionné (Mode Édition)
+  useEffect(() => {
+    if (selectedTerrain && selectedTerrain.latitude && selectedTerrain.longitude) {
+      const coords = { 
+        latitude: Number(selectedTerrain.latitude), 
+        longitude: Number(selectedTerrain.longitude) 
+      };
+
+      // 1. On met le pin vert
+      setCustomPin(coords);
+
+      // 2. On centre la carte dessus avec un zoom plus serré
+      setTimeout(() => {
+        mapRef.current?.animateToRegion({
+          ...coords,
+          latitudeDelta: 0.005,
+          longitudeDelta: 0.005,
+        }, 1000);
+      }, 500); // Petit délai pour laisser la map charger
+    }
+  }, [selectedTerrain]); // Se déclenche quand selectedTerrain change
+
 
   // Fonction pour afficher un message temporaire avec animation
   const showTempMessage = useCallback((message: string) => {
@@ -124,21 +150,19 @@ export default function TerrainMap({
     Keyboard.dismiss();
     setLoading(true);
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchCity)}&countrycodes=${countryCode}&limit=1`;
-      const resp = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "fr" } });
-      const data = await resp.json();
-      if (data.length === 0) {
+      const result = await geocodeCityByCountry(searchCity, countryCode);
+
+      if (!result) {
         toast.error(t.publish.map.alerts.cityNotFound.message);
         setLoading(false);
         return;
       }
-      const result = data[0];
-      const newLocation = { latitude: parseFloat(result.lat), longitude: parseFloat(result.lon) };
+      const newLocation = { latitude: result.latitude, longitude: result.longitude };
 
       mapRef.current?.animateToRegion({ ...newLocation, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000);
       setMapCenter(newLocation);
       await loadTerrainsAroundLocation(newLocation, searchCity);
-      setVille(result.display_name.split(",")[0]);
+      setVille(result.displayName.split(" (")[0]);
     } catch {
       toast.error(t.publish.map.alerts.searchFailed.message);
     }
@@ -195,36 +219,53 @@ export default function TerrainMap({
 
   return (
     <View style={styles.container}>
-      <MapView
-        ref={mapRef}
-        style={styles.map}
-        initialRegion={{
-          latitude: userLocation?.latitude || 48.864716,
-          longitude: userLocation?.longitude || 2.349014,
-          latitudeDelta: 0.1,
-          longitudeDelta: 0.1,
-        }}
-        showsUserLocation
-        showsMyLocationButton={false} // Désactivé pour utiliser notre bouton custom
-        onPress={onMapPress}
-        onRegionChange={onMapRegionChange}
-      >
+          <MapView
+            ref={mapRef}
+            style={styles.map}
+            initialRegion={{
+              latitude: userLocation?.latitude || 48.864716,
+              longitude: userLocation?.longitude || 2.349014,
+              latitudeDelta: 0.1,
+              longitudeDelta: 0.1,
+            }}
+            showsUserLocation
+            showsMyLocationButton={false}
+            onPress={onMapPress}
+            // 👇 CHANGEMENT 1 : Utiliser Complete pour la performance
+            onRegionChangeComplete={onMapRegionChange} 
+          >
         {terrains.map((terrain, idx) => {
-          const center = terrain?.center ?? { lat: terrain?.lat, lon: terrain?.lon };
-          if (!center) return null;
+          // 👇 CHANGEMENT 2 : Récupération robuste des coordonnées (DB ou OSM)
+          const rawLat = terrain.latitude ?? terrain.lat ?? terrain.center?.lat;
+          const rawLon = terrain.longitude ?? terrain.lon ?? terrain.center?.lon;
+
+          // Sécurité anti-crash
+          if (rawLat === undefined || rawLon === undefined || rawLat === null || rawLon === null) return null;
+
+          // 👇 CHANGEMENT 3 : Conversion FORCEE en nombre (C'est ça qui fixe ton bug de zoom)
+          const lat = Number(rawLat);
+          const lon = Number(rawLon);
+
+          // Si la conversion échoue (NaN), on n'affiche pas
+          if (isNaN(lat) || isNaN(lon)) return null;
+
           return (
             <Marker
-              key={terrain.id || idx}
-              coordinate={{ latitude: center.lat, longitude: center.lon }}
+              // 👇 CHANGEMENT 4 : Clé unique composée + tracksViewChanges pour forcer le dessin
+              key={`${terrain.id || idx}-${lat}-${lon}`}
+              tracksViewChanges={true}
+              coordinate={{ latitude: lat, longitude: lon }}
               pinColor="red"
               onPress={() => onSelectMarker(terrain)}
             />
           );
         })}
+        
         {customPin && (
           <Marker coordinate={customPin} pinColor="green" draggable onDragEnd={onMapPress} />
         )}
       </MapView>
+
 
       <View style={styles.overlayZone} pointerEvents="box-none">
 

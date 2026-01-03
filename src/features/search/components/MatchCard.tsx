@@ -11,6 +11,7 @@ import { Match } from "../../../data/dto/Match";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { getCurrencyByCode } from "../../../shared/utils/supportedCurrencies";
 
 const CARD_WIDTH = Dimensions.get("window").width - 32;
 
@@ -64,10 +65,12 @@ export default function MatchCard({
       ? t.search.matchCard.status.oneSpotLeft
       : `${remaining} ${t.search.matchCard.status.spotsAvailable}`;
 
+  const currencySymbol = getCurrencyByCode(item.currency || "EUR")?.symbol || "€";
+
   const priceLabel =
     item.prixParPersonne === 0 || item.prixParPersonne == null
       ? t.search.matchCard.pricing.free
-      : `${item.prixParPersonne}${t.search.matchCard.pricing.perPerson}`;
+      : `${item.prixParPersonne}${currencySymbol}${t.search.matchCard.pricing.perPerson}`;
   const priceIsFree =
     item.prixParPersonne === 0 || item.prixParPersonne == null;
 

@@ -28,3 +28,25 @@ export async function deleteAccountAPI(userId: number) {
     throw new Error(getHttpErrorMessage(err, "Impossible de supprimer le compte"));
   }
 }
+
+export async function uploadUserAvatarAPI(userId: number, fileUri: string) {
+  try {
+    const form = new FormData();
+
+    form.append("file", {
+      uri: fileUri,
+      name: "avatar.jpg",
+      type: "image/jpeg",
+    } as any);
+
+    const res = await http.post(`/api/users/${userId}/avatar`, form, {
+      // ⚠️ Important: évite de forcer un boundary custom.
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    // Ton backend renvoie une String (URL publique)
+    return res.data as string;
+  } catch (err) {
+    throw new Error(getHttpErrorMessage(err, "Impossible d'uploader l'avatar"));
+  }
+}
