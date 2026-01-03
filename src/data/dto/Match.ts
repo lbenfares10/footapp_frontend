@@ -6,12 +6,8 @@ export interface Match {
   dateHeure: string;
   format: string;
   nbJoueursMax: number;
-  
-  // --- PRIX & DEVISE ---
   prixParPersonne?: number;
-  currency?: string; // ex: "EUR"
-  // ---------------------
-  
+  currency?: string;
   hasBallon: boolean;
   description?: string;
   autoAccept: boolean;
@@ -20,7 +16,7 @@ export interface Match {
   participants?: User[];
   demandes?: User[];
   offresBallons?: User[];
-  
+
   // Système de vote MVP
   mvpAwarded?: boolean;
   userHasVoted?: boolean;

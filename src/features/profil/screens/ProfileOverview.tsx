@@ -4,8 +4,7 @@ import {
     Text,
     StyleSheet,
     ScrollView,
-    TouchableOpacity,
-    Alert,
+    TouchableOpacity
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -74,6 +73,31 @@ export default function ProfileOverview() {
         });
     };
 
+    const handleDeleteAccount = () => {
+        toast.showActionToast({
+            message: t.profil.profile.deleteAccountConfirmMessage,
+            type: "error",
+            actions: [
+                {
+                    label: t.profil.profile.cancel,
+                    onPress: () => { },
+                    variant: "secondary"
+                },
+                {
+                    label: t.profil.profile.deleteAccount,
+                    onPress: async () => {
+                        try {
+                            await deleteAccountAPI(user!.id);
+                            signOut();
+                        } catch (error) {
+                            toast.error("Erreur lors de la suppression du compte");
+                        }
+                    },
+                    variant: "primary"
+                }
+            ]
+        });
+    };
 
     const handleChangeAvatar = async () => {
         try {
@@ -81,7 +105,7 @@ export default function ProfileOverview() {
 
             const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
             if (!perm.granted) {
-                Alert.alert("Permission requise", "Autorise l’accès à la galerie.");
+                toast.error("Permission requise : Autorise l’accès à la galerie.");
                 return;
             }
 
@@ -99,13 +123,12 @@ export default function ProfileOverview() {
             // 1) upload -> renvoie l’URL publique créée par le backend
             const photoUrl = await uploadUserAvatarAPI(user.id, fileUri);
 
-            console.log("Avatar uploaded, new URL:", photoUrl);
             // 2) met à jour user + storage via AuthProvider
             updateUser({ photoUrl });
 
-            Alert.alert("Succès", "Photo de profil mise à jour.");
+            toast.success("Photo de profil mise à jour.");
         } catch (e: any) {
-            Alert.alert("Erreur", e?.message ?? "Upload avatar impossible");
+            toast.error(e?.message ?? "Upload avatar impossible");
         }
     };
 
