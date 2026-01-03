@@ -81,10 +81,10 @@ export default function SearchHome() {
 
         {/* === CONTENU au-dessus du background === */}
         <View style={styles.content}>
-          {/* Titre au-dessus de la carte, comme demandé */}
+          {/* Titre au-dessus de la carte, comme demandé 
           <Text style={styles.heroTitle} accessibilityRole="header">
             {t.search.home.title}
-          </Text>
+          </Text>*/}
 
           {/* Carte posée SUR l'image */}
           <View style={styles.cardWrapper}>

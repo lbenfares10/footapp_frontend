@@ -212,7 +212,7 @@ export default function Login() {
       <View style={styles.headerWrapper}>
         <View style={styles.logoBadge}>
           <Image
-            source={require("../../../../assets/Logos/logo-transparent-png.png")}
+            source={require("../../../../assets/Logos/matchna_logo_name-png.png")}
             style={styles.logoImage}
             resizeMode="contain"
           />
@@ -282,7 +282,7 @@ export default function Login() {
             <View style={styles.dividerLine} />
           </View>
 
-          {/*<GoogleSignInButton />*/}
+          <GoogleSignInButton />
 
           <Text style={styles.legal}>
             {t.auth.login.legalText}{" "}

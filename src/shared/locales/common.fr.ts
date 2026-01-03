@@ -75,5 +75,6 @@ export const commonFr: CommonTranslations = {
         myMatches: "Vos matchs",
         messages: "Messages",
         profile: "Profil",
+        notifications: "Notifications",
     },
 };

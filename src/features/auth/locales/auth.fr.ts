@@ -108,4 +108,7 @@ export const authFr: AuthTranslations = {
         noResults: "Aucun pays trouvé.",
         close: "Fermer",
     },
+    landing: {
+        getStarted: "Commencer",
+    },
 };

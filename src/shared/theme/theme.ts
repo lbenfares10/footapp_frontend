@@ -28,7 +28,7 @@ export const lightTheme: Theme = {
 
     // Accent principal (brand)
     accent: {
-      default: "#4CB881",   // ta couleur principale
+      default: "#26a93f",   // ta couleur principale
       onAccent: "#FFFFFF",  // texte lisible sur fond accentué
       secondary: "#E7D3A5", // ta couleur secondaire
       onSecondary: "#0B1220", // texte lisible sur fond secondaire

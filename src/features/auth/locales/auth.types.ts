@@ -107,4 +107,7 @@ export interface AuthTranslations {
         noResults: string;
         close: string;
     };
+    landing: {
+        getStarted: string;
+    };
 }

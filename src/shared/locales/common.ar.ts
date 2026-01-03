@@ -75,5 +75,6 @@ export const commonAr: CommonTranslations = {
         myMatches: "مبارياتي",
         messages: "الرسائل",
         profile: "الملف الشخصي",
+        notifications: "الإشعارات",
     },
 };

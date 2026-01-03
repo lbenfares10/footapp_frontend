@@ -108,4 +108,7 @@ export const authEn: AuthTranslations = {
         noResults: "No country found.",
         close: "Close",
     },
+    landing: {
+        getStarted: "Get started",
+    },
 };

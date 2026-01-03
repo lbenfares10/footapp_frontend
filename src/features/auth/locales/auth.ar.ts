@@ -108,4 +108,7 @@ export const authAr: AuthTranslations = {
         noResults: "لم يتم العثور على بلد.",
         close: "إغلاق",
     },
+    landing: {
+        getStarted: "ابدأ",
+    },
 };

@@ -9,6 +9,7 @@ import { EditMatchParams } from "../../data/types/EditMatchParams";
 /** ----- Root ----- */
 export type RootStackParamList = {
   Splash: undefined;
+  Landing: undefined;
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
   CompleteProfile: undefined;
@@ -73,6 +74,3 @@ export type ProfileStackParamList = {
 };
 export type ProfileStackScreenProps<ScreenName extends keyof ProfileStackParamList = keyof ProfileStackParamList> = DrawerScreenProps<ProfileStackParamList, ScreenName>;
 export type ProfileStackNavigationProp<ParamList extends ProfileStackParamList = ProfileStackParamList> = DrawerNavigationProp<ParamList>;
-
-
-

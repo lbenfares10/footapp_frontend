@@ -8,6 +8,7 @@ import { useTheme } from "../../shared/theme/provider";
 import Splash from "../../shared/ui/Splash";
 
 import CompleteProfile from "../../features/auth/screens/CompleteProfile";
+import LandingScreen from "../../features/auth/screens/LandingScreen";
 
 const Root = createNativeStackNavigator<RootStackParamList>();
 
@@ -38,8 +39,11 @@ export default function RootNavigator() {
         <Root.Screen name="Main" component={MainTabs} />
 
       ) : (
-        // Non authentifié => Retourner à la connexion
-        <Root.Screen name="Auth" component={AuthStack} />
+        // Non authentifié => Landing screen
+        <>
+          <Root.Screen name="Landing" component={LandingScreen} />
+          <Root.Screen name="Auth" component={AuthStack} />
+        </>
       )}
     </Root.Navigator>
   );

@@ -31,7 +31,7 @@ export default function ProfileStack() {
         component={ProfileOverview}
         options={({ navigation }) => ({
           title: t.profil.profile.title,
-          headerRight: () => <NotificationsBell navigation={navigation} />, 
+          headerRight: () => <NotificationsBell navigation={navigation} />,
         })}
       />
       <Stack.Screen
@@ -65,9 +65,9 @@ export default function ProfileStack() {
         options={{ title: t.profil.terms.title }}
       />
       <Stack.Screen
-              name="Notifications"
-              component={NotificationsScreen}
-              options={{ title: "Notifications" }}
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{ title: t.navigation.notifications }}
       />
     </Stack.Navigator>
   );

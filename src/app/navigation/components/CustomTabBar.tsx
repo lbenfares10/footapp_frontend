@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform, Text } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform, Text, Image } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
@@ -151,11 +151,22 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                             activeOpacity={0.7}
                         >
                             <Animated.View style={[animatedIconStyle, { position: 'relative' }]}>
-                                <Ionicons
-                                    name={getIconName(route.name, isFocused)}
-                                    size={isFocused ? 28 : 24}
-                                    color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
-                                />
+                                {route.name === 'MyMatches' ? (
+                                    <Image
+                                        source={isFocused ? require('../../../../assets/Logos/matchna_logo-png.png') : require('../../../../assets/Logos/matchna_logo_icon-png.png')}
+                                        style={{
+                                            width: 40,
+                                            height: 40,
+                                        }}
+                                        resizeMode="contain"
+                                    />
+                                ) : (
+                                    <Ionicons
+                                        name={getIconName(route.name, isFocused)}
+                                        size={isFocused ? 28 : 24}
+                                        color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
+                                    />
+                                )}
                                 {showUnreadBadge && (
                                     <Badge count={unreadMessagesCount} />
                                 )}

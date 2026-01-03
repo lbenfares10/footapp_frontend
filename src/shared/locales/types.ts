@@ -98,6 +98,7 @@ export interface CommonTranslations {
         myMatches: string;
         messages: string;
         profile: string;
+        notifications: string;
     };
 }
 
