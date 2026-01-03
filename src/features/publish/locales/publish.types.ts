@@ -38,6 +38,7 @@ export interface PublishTranslations {
         buttons: {
             publish: string;
             update: string;
+            reset: string;
         };
         validation: {
             cityRequired: string;

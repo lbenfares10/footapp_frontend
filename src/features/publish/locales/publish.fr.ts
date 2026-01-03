@@ -39,6 +39,7 @@ export const publishFr: PublishTranslations = {
         buttons: {
             publish: "Publier",
             update: "Enregistrer",
+            reset: "Réinitialiser",
         },
         validation: {
             cityRequired: "Renseignez la ville !",

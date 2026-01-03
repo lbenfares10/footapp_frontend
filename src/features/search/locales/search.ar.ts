@@ -66,7 +66,7 @@ export const searchAr: SearchTranslations = {
             description: "الوصف",
             pricing: "السعر",
             free: "مجاني",
-            perPerson: "€ للشخص",
+            perPerson: " للشخص",
             ball: "الكرة",
             ballProvided: "الكرة مقدمة من المنظم",
             bringBall: "أحضر كرتك الخاصة",

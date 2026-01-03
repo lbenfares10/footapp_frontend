@@ -39,6 +39,7 @@ export const publishAr: PublishTranslations = {
         buttons: {
             publish: "نشر",
             update: "حفظ",
+            reset: "إعادة تعيين",
         },
         validation: {
             cityRequired: "يرجى إدخال المدينة!",

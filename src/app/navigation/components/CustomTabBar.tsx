@@ -77,7 +77,13 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                         });
 
                         if (!isFocused && !event.defaultPrevented) {
-                            navigation.navigate(route.name);
+                            if (route.name === 'Publish') {
+                                navigation.navigate(route.name, {
+                                    initialMatch: null
+                                });
+                            } else {
+                                navigation.navigate(route.name);
+                            }
                         }
                     };
 

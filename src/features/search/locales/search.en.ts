@@ -66,7 +66,7 @@ export const searchEn: SearchTranslations = {
             description: "Description",
             pricing: "Price",
             free: "Free",
-            perPerson: "€ per person",
+            perPerson: " per person",
             ball: "Ball",
             ballProvided: "Ball provided by organizer",
             bringBall: "Bring your own ball",

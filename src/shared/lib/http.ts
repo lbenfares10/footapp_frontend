@@ -20,8 +20,8 @@ const RETRY_CONFIG = {
   },
 };
 
-const DEFAULT_BASE_URL =  process.env.EXPO_PUBLIC_API_URL ||
-   "https://api.matchna.fr";   //"";http://localhost:8081  // si tu utilises pas un émulateur Android
+const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL ||
+  "https://api.matchna.fr";   //"";http://localhost:8081  // si tu utilises pas un émulateur Android
 
 export const http = axios.create({
   baseURL: DEFAULT_BASE_URL,  // ✅ Utilise l'env var !
@@ -32,7 +32,7 @@ export const http = axios.create({
 // 📨 Intercepteur REQUEST: ajoute Authorization: Bearer <token> si dispo
 http.interceptors.request.use(async (config) => {
   const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
-  console.log("📡 Requête →", fullUrl);
+  console.log("📡 Requête →", fullUrl, config);
   try {
     // ⛔ NE PAS AJOUTER DE TOKEN POUR /api/auth/*
     const url = config.url ?? "";

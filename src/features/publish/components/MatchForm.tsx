@@ -1,4 +1,3 @@
-// React
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   View,
@@ -11,10 +10,11 @@ import {
   ActivityIndicator,
   Platform,
   KeyboardAvoidingView,
+  Modal,
+  FlatList,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { Picker } from "@react-native-picker/picker";
 
 // API
 import { createMatch, CreateMatchBody, updateMatch, UpdateMatchBody } from "../api";
@@ -144,6 +144,8 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   // mode édition
   const isEditMode = !!initialMatch;
 
+  console.log("initialMatch", initialMatch);
+
   // Informations du terrain
   const [ville, setVille] = useState(isEditMode ? initialMatch.terrain.ville : terrainData.ville);           // Ville du terrain
   const [nomTerrain, setNomTerrain] = useState(isEditMode ? initialMatch.terrain.nom : terrainData.nom);   // Nom du terrain de foot
@@ -175,6 +177,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
   // Devise sélectionnée
   const [currency, setCurrency] = useState(initialMatch?.currency || "EUR");
+  const [showCurrencyModal, setShowCurrencyModal] = useState(false); // Modal de sélection de devise
 
   // Configuration équipement
   const [hasBall, setHasBall] = useState(
@@ -267,9 +270,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Se déclenche quand terrainData change (nouveau terrain sélectionné)
    */
   useEffect(() => {
-    setVille(terrainData.ville);
-    setNomTerrain(terrainData.nom);
-    setAdresse(terrainData.adresse);
+    if (!isEditMode) {
+      setVille(terrainData.ville);
+      setNomTerrain(terrainData.nom);
+      setAdresse(terrainData.adresse);
+    }
   }, [terrainData]);
 
   /**
@@ -279,6 +284,10 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    */
   useEffect(() => {
     if (!initialMatch) return;
+
+    setVille(initialMatch.terrain.ville);
+    setNomTerrain(initialMatch.terrain.nom);
+    setAdresse(initialMatch.terrain.adresse);
 
     setDate(new Date(initialMatch.dateHeure));
     setFormat(initialMatch.format);
@@ -376,6 +385,17 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         },
       });
     }
+  };
+
+  /**
+   * Gestionnaire de sélection de devise
+   * Met à jour la devise sélectionnée et ferme la modal
+   *
+   * @param selectedCurrency - Code de la devise sélectionnée
+   */
+  const handleCurrencySelect = (selectedCurrency: string) => {
+    setCurrency(selectedCurrency);
+    setShowCurrencyModal(false);
   };
 
   /**
@@ -486,7 +506,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
     }
   }, [
     // Dépendances pour useCallback - toutes les valeurs utilisées dans la fonction
-    ville, adresse, format, nbJoueursMax, isPaid, pricePerPerson,
+    ville, adresse, format, nbJoueursMax, isPaid, pricePerPerson, currency,
     hasBall, needsBallFromPlayers, description, date, nomTerrain,
     autoAccept, participe, terrainData, onSuccess, createurId, initialMatch
   ]);
@@ -703,29 +723,69 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               </View>
 
               {/* 2. Liste complète */}
-              <View style={{
-                borderWidth: 1,
-                borderColor: theme.colors.border.default,
-                borderRadius: 10,
-                backgroundColor: theme.colors.bg.surface,
-                marginTop: 4
-              }}>
-                <Picker
-                  selectedValue={currency}
-                  onValueChange={(itemValue) => setCurrency(itemValue)}
-                  style={{ color: theme.colors.text.primary }}
-                  dropdownIconColor={theme.colors.text.primary}
-                >
-                  {SUPPORTED_CURRENCIES.map((curr) => (
-                    <Picker.Item
-                      key={curr.code}
-                      label={`${curr.labelFr} (${curr.code})`}
-                      value={curr.code}
-                      style={{ fontSize: 14 }} // Ajustement font Android
+              <TouchableOpacity
+                onPress={() => setShowCurrencyModal(true)}
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.colors.border.default,
+                  borderRadius: 10,
+                  backgroundColor: theme.colors.bg.surface,
+                  padding: 12,
+                  marginTop: 4,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}
+              >
+                <Text style={{ color: theme.colors.text.primary, fontSize: 14 }}>
+                  {SUPPORTED_CURRENCIES.find(c => c.code === currency)?.labelFr || currency} ({currency})
+                </Text>
+                <Ionicons name="chevron-down" size={16} color={theme.colors.text.secondary} />
+              </TouchableOpacity>
+
+              {/* Modal de sélection de devise */}
+              <Modal
+                visible={showCurrencyModal}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() => setShowCurrencyModal(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.modalContent}>
+                    <View style={styles.modalHeader}>
+                      <Text style={styles.modalTitle}>Sélectionner une devise</Text>
+                      <TouchableOpacity onPress={() => setShowCurrencyModal(false)}>
+                        <Ionicons name="close" size={24} color={theme.colors.text.primary} />
+                      </TouchableOpacity>
+                    </View>
+                    <FlatList
+                      data={SUPPORTED_CURRENCIES}
+                      keyExtractor={(item) => item.code}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity
+                          onPress={() => handleCurrencySelect(item.code)}
+                          style={[
+                            styles.currencyItem,
+                            currency === item.code && styles.currencyItemSelected
+                          ]}
+                        >
+                          <Text style={[
+                            styles.currencyItemText,
+                            currency === item.code && styles.currencyItemTextSelected
+                          ]}>
+                            {item.labelFr} ({item.code})
+                          </Text>
+                          {currency === item.code && (
+                            <Ionicons name="checkmark" size={20} color={theme.colors.accent.default} />
+                          )}
+                        </TouchableOpacity>
+                      )}
+                      showsVerticalScrollIndicator={false}
+                      style={styles.currencyList}
                     />
-                  ))}
-                </Picker>
-              </View>
+                  </View>
+                </View>
+              </Modal>
             </View>
           )}
 
@@ -1000,5 +1060,53 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colors.bg.surface,
     fontWeight: "700",
     fontSize: 16
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: theme.colors.bg.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+    minHeight: '40%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: theme.colors.text.primary,
+  },
+  currencyList: {
+    padding: 20,
+  },
+  currencyItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.default,
+  },
+  currencyItemSelected: {
+    backgroundColor: theme.colors.accent.default + '20', // 20% opacity
+  },
+  currencyItemText: {
+    fontSize: 16,
+    color: theme.colors.text.primary,
+  },
+  currencyItemTextSelected: {
+    fontWeight: '700',
+    color: theme.colors.accent.default,
   },
 });
