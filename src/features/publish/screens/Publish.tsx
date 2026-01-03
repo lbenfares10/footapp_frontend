@@ -258,8 +258,8 @@ export default function Publish({ route, navigation }: Props) {
           onToggleAddMode={setAddMode}
           translateY={translateY}
           selectedTerrain={
-            terrainData 
-              ? { latitude: terrainData.latitude!, longitude: terrainData.longitude! } 
+            terrainData
+              ? { latitude: terrainData.latitude!, longitude: terrainData.longitude! }
               : null
           }
         />

@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { Picker } from "@react-native-picker/picker"; 
+import { Picker } from "@react-native-picker/picker";
 
 // API
 import { createMatch, CreateMatchBody, updateMatch, UpdateMatchBody } from "../api";
@@ -145,9 +145,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   const isEditMode = !!initialMatch;
 
   // Informations du terrain
-  const [ville, setVille] = useState(terrainData.ville);           // Ville du terrain
-  const [nomTerrain, setNomTerrain] = useState(terrainData.nom);   // Nom du terrain de foot
-  const [adresse, setAdresse] = useState(terrainData.adresse);     // Adresse complète
+  const [ville, setVille] = useState(isEditMode ? initialMatch.terrain.ville : terrainData.ville);           // Ville du terrain
+  const [nomTerrain, setNomTerrain] = useState(isEditMode ? initialMatch.terrain.nom : terrainData.nom);   // Nom du terrain de foot
+  const [adresse, setAdresse] = useState(isEditMode ? initialMatch.terrain.adresse : terrainData.adresse);     // Adresse complète
 
   // Configuration temporelle
   const [date, setDate] = useState(
@@ -423,7 +423,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       return;
     }
 
-    if(isPaid && currency.trim().length === 0) {
+    if (isPaid && currency.trim().length === 0) {
       toast.error(t.publish.form.validation.currencyRequired);
     }
 
@@ -664,12 +664,12 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             />
           </View>
 
-            {/* Champ de prix et Devise (affiché seulement si match payant) */}
-            {isPaid && (
+          {/* Champ de prix et Devise (affiché seulement si match payant) */}
+          {isPaid && (
             <View>
               {/* Prix */}
               <View style={{ marginBottom: 12 }}>
-                 <TextInput
+                <TextInput
                   style={styles.input}
                   keyboardType="decimal-pad"
                   placeholder={t.publish.form.placeholders.pricePerPerson}
@@ -682,7 +682,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
               {/* SÉLECTEUR DE DEVISE */}
               <Text style={[styles.fieldLabel, { marginTop: 8 }]}>Devise</Text>
-              
+
               {/* 1. Choix rapides (EUR, MAD, USD) */}
               <View style={[styles.grid, { marginBottom: 4 }]}>
                 {QUICK_CURRENCIES.map((code) => (
@@ -690,7 +690,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
                     key={code}
                     onPress={() => setCurrency(code)}
                     style={[
-                      styles.chip, 
+                      styles.chip,
                       currency === code && styles.chipActive,
                       { paddingVertical: 6, paddingHorizontal: 16 } // Un peu plus petit
                     ]}
@@ -703,12 +703,12 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               </View>
 
               {/* 2. Liste complète */}
-              <View style={{ 
-                  borderWidth: 1, 
-                  borderColor: theme.colors.border.default, 
-                  borderRadius: 10, 
-                  backgroundColor: theme.colors.bg.surface,
-                  marginTop: 4 
+              <View style={{
+                borderWidth: 1,
+                borderColor: theme.colors.border.default,
+                borderRadius: 10,
+                backgroundColor: theme.colors.bg.surface,
+                marginTop: 4
               }}>
                 <Picker
                   selectedValue={currency}
@@ -717,9 +717,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
                   dropdownIconColor={theme.colors.text.primary}
                 >
                   {SUPPORTED_CURRENCIES.map((curr) => (
-                    <Picker.Item 
-                      key={curr.code} 
-                      label={`${curr.labelFr} (${curr.code})`} 
+                    <Picker.Item
+                      key={curr.code}
+                      label={`${curr.labelFr} (${curr.code})`}
                       value={curr.code}
                       style={{ fontSize: 14 }} // Ajustement font Android
                     />
