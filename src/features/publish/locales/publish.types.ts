@@ -47,6 +47,7 @@ export interface PublishTranslations {
             priceRequired: string;
             ballRequired: string;
             terrainNameRequired: string;
+            currencyRequired: string;
         };
         success: {
             matchCreated: string;

@@ -35,7 +35,7 @@ export const searchEn: SearchTranslations = {
         },
         pricing: {
             free: "Free",
-            perPerson: "€ / person",
+            perPerson: " / person",
         },
         ball: {
             provided: "Ball provided by a player",

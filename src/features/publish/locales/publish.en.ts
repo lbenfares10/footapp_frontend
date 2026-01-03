@@ -48,6 +48,7 @@ export const publishEn: PublishTranslations = {
             priceRequired: "Please enter the price per person.",
             ballRequired: "Please indicate if you have a ball or if you ask participants for it.",
             terrainNameRequired: "Please enter the field name.",
+            currencyRequired: "Please select a currency.",
         },
         success: {
             matchCreated: "Match created successfully",

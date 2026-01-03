@@ -6,6 +6,7 @@ export type EditMatchParams = {
     format: "5v5" | "6v6" | "7v7" | "11v11";
     nbJoueursMax: number;
     prixParPersonne?: number;
+    currency?: string; // ex: "EUR"
     hasBallon: boolean;
     autoAccept: boolean;
     participeCreateur: boolean;  // ← champ de MatchForm

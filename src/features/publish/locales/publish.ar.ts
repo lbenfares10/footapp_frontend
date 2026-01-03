@@ -48,6 +48,7 @@ export const publishAr: PublishTranslations = {
             priceRequired: "يرجى إدخال السعر لكل شخص.",
             ballRequired: "يرجى الإشارة إلى ما إذا كان لديك كرة أو تطلب من المشاركين الحصول عليها.",
             terrainNameRequired: "يرجى إدخال اسم الملعب.",
+            currencyRequired: "يرجى اختيار عملة.",
         },
         success: {
             matchCreated: "تم إنشاء المباراة بنجاح",

@@ -35,7 +35,7 @@ export const searchAr: SearchTranslations = {
         },
         pricing: {
             free: "مجاني",
-            perPerson: "€ / للشخص",
+            perPerson: " / للشخص",
         },
         ball: {
             provided: "الكرة مقدمة من لاعب",

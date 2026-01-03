@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
+import { getCurrencyByCode } from "../../../shared/utils/supportedCurrencies";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 32; // 16px de marge de chaque côté
@@ -83,6 +84,9 @@ const MyMatchCardComponent = ({ item, onDetails }: Props) => {
       ? `${remainingPlaces} ${remainingPlaces === 1 ? t.myMatches.matchCard.remainingPlaces_one : t.myMatches.matchCard.remainingPlaces_other}`
       : `${remainingPlaces} ${t.myMatches.matchCard.availablePlaces}`
     );
+
+  //la devise du match
+  const currencySymbol = getCurrencyByCode(item.currency || "EUR")?.symbol || "€";
 
   return (
     <TouchableOpacity
@@ -189,7 +193,7 @@ const MyMatchCardComponent = ({ item, onDetails }: Props) => {
                     <Ionicons name="cash" size={14} color={theme.colors.accent.default} />
                     <Text style={styles.detailTitle}>{t.myMatches.matchCard.price}</Text>
                     <Text style={styles.detailInfo}>
-                      {item.prixParPersonne === 0 ? t.myMatches.matchCard.free : `${item.prixParPersonne}€`}
+                      {item.prixParPersonne === 0 ? t.myMatches.matchCard.free : `${item.prixParPersonne} ${currencySymbol}`}
                     </Text>
                   </View>
                 </View>
