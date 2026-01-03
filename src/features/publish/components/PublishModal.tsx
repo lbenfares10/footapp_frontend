@@ -1,10 +1,11 @@
 // React
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
     View,
     Text,
     StyleSheet,
     Dimensions,
+    TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { GestureDetector, Gesture } from "react-native-gesture-handler";
@@ -100,6 +101,9 @@ export default function PublishModal({
     onProgressUpdate
 }: PublishModalProps) {
     const isEditMode = !!initialMatch;
+
+    // État pour déclencher le reset du formulaire
+    const [resetTrigger, setResetTrigger] = useState(0);
 
     // Valeur partagée pour mémoriser la position de départ du geste
     const startY = useSharedValue(0);
@@ -214,16 +218,24 @@ export default function PublishModal({
 
                     {/* Header du modal avec progression */}
                     <View style={styles.headerContainer}>
-                        {/* Ligne supérieure : titre + pourcentage */}
+                        {/* Ligne supérieure : titre + reset + pourcentage */}
                         <View style={styles.headerTop}>
                             <View style={styles.titleContainer}>
                                 <Ionicons name="football" size={24} color={theme.colors.accent.default} />
                                 <Text style={styles.title}>{isEditMode ? t.publish.modal.editTitle : t.publish.modal.title}</Text>
                             </View>
-                            <View style={styles.progressContainer}>
-                                <Text style={styles.progressText}>
-                                    {Math.round((progress.completed / progress.total) * 100)}%
-                                </Text>
+                            <View style={styles.rightContainer}>
+                                <TouchableOpacity
+                                    onPress={() => setResetTrigger(prev => prev + 1)}
+                                    style={styles.resetButton}
+                                >
+                                    <Ionicons name="refresh" size={16} color={theme.colors.accent.default} />
+                                </TouchableOpacity>
+                                <View style={styles.progressContainer}>
+                                    <Text style={styles.progressText}>
+                                        {Math.round((progress.completed / progress.total) * 100)}%
+                                    </Text>
+                                </View>
                             </View>
                         </View>
 
@@ -249,6 +261,7 @@ export default function PublishModal({
                 onSuccess={onSuccess}
                 onFormFocus={onFormFocus}
                 onProgressUpdate={onProgressUpdate}
+                resetTrigger={resetTrigger}
             />
         </Animated.View>
     );
@@ -344,6 +357,22 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         fontSize: 12,               // Petite taille
         fontWeight: '600',          // Semi-gras
         color: theme.colors.accent.onAccent, // Couleur contrastée
+    },
+
+    /* Conteneur à droite (reset + pourcentage) */
+    rightContainer: {
+        flexDirection: 'row',       // Disposition horizontale
+        alignItems: 'center',       // Alignement vertical centré
+        gap: 8,                     // Espace entre reset et pourcentage
+    },
+
+    /* Bouton de réinitialisation */
+    resetButton: {
+        padding: 6,                 // Padding autour de l'icône
+        borderRadius: 8,            // Arrondi
+        backgroundColor: theme.colors.bg.surface, // Fond léger
+        borderWidth: 1,             // Bordure subtile
+        borderColor: theme.colors.border.default,
     },
 
     /* Conteneur de la barre de progression */

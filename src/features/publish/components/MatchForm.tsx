@@ -54,6 +54,8 @@ type Props = {
   onFormFocus?: () => void;
   /** Callback pour mettre à jour la progression du formulaire (optionnel) */
   onProgressUpdate?: (progress: { completed: number; total: number }) => void;
+  /** Trigger pour réinitialiser le formulaire */
+  resetTrigger?: number;
 };
 
 /**
@@ -137,14 +139,12 @@ const CardHeader: React.FC<CardHeaderProps> = ({ icon, text }) => {
  * @returns Le composant MatchForm rendu
  */
 
-export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgressUpdate, initialMatch }: Props) {
+export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgressUpdate, initialMatch, resetTrigger }: Props) {
   /* ---------------------------------------------------------------------- */
   /*                           État local                                   */
   /* ---------------------------------------------------------------------- */
   // mode édition
   const isEditMode = !!initialMatch;
-
-  console.log("initialMatch", initialMatch);
 
   // Informations du terrain
   const [ville, setVille] = useState(isEditMode ? initialMatch.terrain.ville : terrainData.ville);           // Ville du terrain
@@ -306,6 +306,58 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
     setDescription(initialMatch.description ?? "");
   }, [initialMatch]);
+
+  /**
+   * Effet de reset du formulaire
+   * Se déclenche quand resetTrigger change
+   * Comportement différent selon le mode édition
+   */
+  useEffect(() => {
+    if (resetTrigger === undefined) return;
+
+    if (isEditMode && initialMatch) {
+      // Mode édition : revenir aux valeurs de initialMatch
+      setVille(initialMatch.terrain.ville);
+      setNomTerrain(initialMatch.terrain.nom);
+      setAdresse(initialMatch.terrain.adresse);
+
+      setDate(new Date(initialMatch.dateHeure));
+      setFormat(initialMatch.format);
+      setNbJoueursMax(String(initialMatch.nbJoueursMax));
+      setAutoAccept(initialMatch.autoAccept);
+      setParticipe(initialMatch.participeCreateur);
+
+      const prix = initialMatch.prixParPersonne ?? 0;
+      const paid = prix > 0;
+      setIsPaid(paid);
+      setPricePerPerson(paid ? String(prix) : "");
+
+      setHasBall(initialMatch.hasBallon);
+      setNeedsBallFromPlayers(!initialMatch.hasBallon);
+      setCurrency(initialMatch.currency || "EUR");
+
+      setDescription(initialMatch.description ?? "");
+    } else {
+      // Mode création : remettre tout à zéro (ignorer terrainData)
+      setVille("");
+      setNomTerrain("");
+      setAdresse("");
+
+      setDate(new Date());
+      setFormat("");
+      setNbJoueursMax("10");
+      setIsPaid(false);
+      setPricePerPerson("");
+      setCurrency("EUR");
+
+      setHasBall(false);
+      setNeedsBallFromPlayers(true);
+
+      setDescription("");
+      setAutoAccept(true);
+      setParticipe(true);
+    }
+  }, [resetTrigger, isEditMode, initialMatch]);
 
   /**
    * Gestionnaire de changement de format de match

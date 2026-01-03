@@ -104,6 +104,8 @@ export default function Publish({ route, navigation }: Props) {
   // Valeur animée pour la position verticale du modal (gestion des gestes)
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
 
+
+
   // Thème de l'application pour les styles dynamiques
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -257,11 +259,7 @@ export default function Publish({ route, navigation }: Props) {
           addMode={addMode}
           onToggleAddMode={setAddMode}
           translateY={translateY}
-          selectedTerrain={
-            terrainData
-              ? { latitude: terrainData.latitude!, longitude: terrainData.longitude! }
-              : null
-          }
+          initialMatch={initialMatch}
         />
 
         {/* ------------------------------------------------------------------ */}

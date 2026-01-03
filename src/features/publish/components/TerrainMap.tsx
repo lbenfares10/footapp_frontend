@@ -29,18 +29,20 @@ export type TerrainDetails = {
   adresseCourte: string;
 };
 
+import { EditMatchParams } from "../../../data/types/EditMatchParams";
+
 export type Props = {
   userLocation: Coord | null;
   onSelectTerrain: (terrain: Terrain | null, details?: TerrainDetails, coords?: Coord) => void;
   addMode: boolean;
   onToggleAddMode: (add: boolean) => void;
   translateY?: SharedValue<number>;
-  selectedTerrain?: { latitude: number; longitude: number } | null;
+  initialMatch?: EditMatchParams;
 };
 
 export default function TerrainMap({
   userLocation,
-  selectedTerrain,
+  initialMatch,
   onSelectTerrain,
   addMode,
   onToggleAddMode,
@@ -65,18 +67,30 @@ export default function TerrainMap({
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-   // Effet pour initialiser le pin VERT si on a un terrain sélectionné (Mode Édition)
+  // Calcul de selectedTerrain basé sur initialMatch
+  const selectedTerrain = useMemo(() => {
+    if (initialMatch?.terrain?.latitude && initialMatch?.terrain?.longitude) {
+      const result = {
+        latitude: Number(initialMatch.terrain.latitude),
+        longitude: Number(initialMatch.terrain.longitude)
+      };
+      return result;
+    }
+    return null;
+  }, [initialMatch]);
+
+  // Effet pour gérer le pin VERT selon le mode (édition vs création)
   useEffect(() => {
-    if (selectedTerrain && selectedTerrain.latitude && selectedTerrain.longitude) {
-      const coords = { 
-        latitude: Number(selectedTerrain.latitude), 
-        longitude: Number(selectedTerrain.longitude) 
+    if (selectedTerrain && typeof selectedTerrain.latitude === 'number' && typeof selectedTerrain.longitude === 'number' && !isNaN(selectedTerrain.latitude) && !isNaN(selectedTerrain.longitude)) {
+      // Mode édition : met le pin vert et centre la carte
+      const coords = {
+        latitude: selectedTerrain.latitude,
+        longitude: selectedTerrain.longitude
       };
 
-      // 1. On met le pin vert
       setCustomPin(coords);
 
-      // 2. On centre la carte dessus avec un zoom plus serré
+      // Centre la carte dessus avec un zoom plus serré
       setTimeout(() => {
         mapRef.current?.animateToRegion({
           ...coords,
@@ -84,6 +98,9 @@ export default function TerrainMap({
           longitudeDelta: 0.005,
         }, 1000);
       }, 500); // Petit délai pour laisser la map charger
+    } else {
+      // Mode création : nettoie le pin vert
+      setCustomPin(null);
     }
   }, [selectedTerrain]); // Se déclenche quand selectedTerrain change
 
@@ -219,21 +236,21 @@ export default function TerrainMap({
 
   return (
     <View style={styles.container}>
-          <MapView
-            ref={mapRef}
-            style={styles.map}
-            initialRegion={{
-              latitude: userLocation?.latitude || 48.864716,
-              longitude: userLocation?.longitude || 2.349014,
-              latitudeDelta: 0.1,
-              longitudeDelta: 0.1,
-            }}
-            showsUserLocation
-            showsMyLocationButton={false}
-            onPress={onMapPress}
-            // 👇 CHANGEMENT 1 : Utiliser Complete pour la performance
-            onRegionChangeComplete={onMapRegionChange} 
-          >
+      <MapView
+        ref={mapRef}
+        style={styles.map}
+        initialRegion={{
+          latitude: userLocation?.latitude || 48.864716,
+          longitude: userLocation?.longitude || 2.349014,
+          latitudeDelta: 0.1,
+          longitudeDelta: 0.1,
+        }}
+        showsUserLocation
+        showsMyLocationButton={false}
+        onPress={onMapPress}
+        // 👇 CHANGEMENT 1 : Utiliser Complete pour la performance
+        onRegionChangeComplete={onMapRegionChange}
+      >
         {terrains.map((terrain, idx) => {
           // 👇 CHANGEMENT 2 : Récupération robuste des coordonnées (DB ou OSM)
           const rawLat = terrain.latitude ?? terrain.lat ?? terrain.center?.lat;
@@ -260,7 +277,7 @@ export default function TerrainMap({
             />
           );
         })}
-        
+
         {customPin && (
           <Marker coordinate={customPin} pinColor="green" draggable onDragEnd={onMapPress} />
         )}
