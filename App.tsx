@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
@@ -68,13 +69,21 @@ export default function App() {
           <ErrorBoundary>
             <AuthProvider>
               <MessageProvider>
-                <KeyboardProvider>
+                {Platform.OS === 'android' ? (
+                  <KeyboardProvider>
+                    <SafeAreaProvider>
+                      <NotificationProvider>
+                        <AppContent />
+                      </NotificationProvider>
+                    </SafeAreaProvider>
+                  </KeyboardProvider>
+                ) : (
                   <SafeAreaProvider>
                     <NotificationProvider>
                       <AppContent />
                     </NotificationProvider>
                   </SafeAreaProvider>
-                </KeyboardProvider>
+                )}
               </MessageProvider>
             </AuthProvider>
           </ErrorBoundary>
