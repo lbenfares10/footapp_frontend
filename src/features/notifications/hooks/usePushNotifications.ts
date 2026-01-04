@@ -109,7 +109,7 @@ export default function usePushNotifications() {
       console.log('🔍 Token data reçu:', tokenData);
       const token = tokenData.data;
       console.log('✅ Expo Push Token généré:', token);
-      toast.info('Inscription aux notifications réussie' + token);
+      toast.info('Inscription aux notifications réussie');
       return token;
     } catch (error) {
       console.log('❌ ERREUR getExpoPushTokenAsync:', error);

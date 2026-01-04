@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform, Text, Image } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform, Text, Image, PixelRatio } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
@@ -96,18 +96,9 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
 
                     // Animation pour l'icône avec rotation subtile
                     const animatedIconStyle = useAnimatedStyle(() => {
-                        const scale = withSpring(isFocused ? 1.15 : 1, {
-                            damping: 12,
-                            stiffness: 180,
-                        });
-
-                        const translateY = withSpring(isFocused ? -2 : 0, {
-                            damping: 15,
-                            stiffness: 150,
-                        });
-
+                        // Suppression complète du scale pour éviter le flou
                         return {
-                            transform: [{ scale }, { translateY }],
+                            transform: [],
                         };
                     });
 
@@ -159,17 +150,20 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
                             <Animated.View style={[animatedIconStyle, { position: 'relative' }]}>
                                 {route.name === 'MyMatches' ? (
                                     <Image
-                                        source={isFocused ? require('../../../../assets/Logos/matchna_logo-png.png') : require('../../../../assets/Logos/matchna_logo_icon-png.png')}
+                                        source={
+                                            isFocused ? require('../../../../assets/Logos/matchna_logo-png.png')
+                                                : require('../../../../assets/Logos/matchna_logo_icon-png.png')
+                                        }
                                         style={{
-                                            width: 40,
-                                            height: 40,
+                                            width: PixelRatio.roundToNearestPixel(46),
+                                            height: PixelRatio.roundToNearestPixel(46),
                                         }}
                                         resizeMode="contain"
                                     />
                                 ) : (
                                     <Ionicons
                                         name={getIconName(route.name, isFocused)}
-                                        size={isFocused ? 28 : 24}
+                                        size={28}
                                         color={isFocused ? theme.colors.accent.onAccent : theme.colors.text.secondary}
                                     />
                                 )}

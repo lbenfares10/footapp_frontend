@@ -14,7 +14,7 @@ export async function villeExisteDansPays(
     const resp = await fetch(url, {
       headers: {
         // IMPORTANT : User-Agent
-        "User-Agent": "FootApp/1.0 (https://ton-domaine.com; contact@ton-domaine.com)",
+        "User-Agent": "Matchna/1.0 (https://matchna.fr; matchna.contact@gmail.com)",
         "Accept": "application/json",
       },
     });

@@ -1,4 +1,4 @@
-const USER_AGENT = "footapp-mobile/1.0";
+const USER_AGENT = "matchna-mobile/1.0";
 
 /**
  * Crée une bounding box (zone rectangulaire GPS) autour d'un point donné.

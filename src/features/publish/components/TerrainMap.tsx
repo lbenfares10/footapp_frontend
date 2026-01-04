@@ -16,7 +16,6 @@ import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
 import { geocodeCityByCountry } from "../../geo/geocodeville";
 
-const USER_AGENT = "footapp-mobile/1.0 (contact@tonapp.com)";
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export type Coord = { latitude: number; longitude: number };

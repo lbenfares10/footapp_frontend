@@ -23,7 +23,7 @@ export default function About() {
     }
   };
 
-  const openWebsite = () => openExternal("https://footapp.com"); // Remplace par ton site
+  const openWebsite = () => openExternal("https://matchna.fr"); // Remplace par ton site
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.containerContent}>

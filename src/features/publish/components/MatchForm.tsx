@@ -271,11 +271,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Se déclenche quand terrainData change (nouveau terrain sélectionné)
    */
   useEffect(() => {
-    if (!isEditMode) {
-      setVille(terrainData.ville);
-      setNomTerrain(terrainData.nom);
-      setAdresse(terrainData.adresse);
-    }
+    setVille(terrainData.ville);
+    setNomTerrain(terrainData.nom);
+    setAdresse(terrainData.adresse);
   }, [terrainData]);
 
   /**

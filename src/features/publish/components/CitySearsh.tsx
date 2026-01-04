@@ -32,10 +32,12 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
       try {
         const url = `http://api.geonames.org/searchJSON?country=${countryCode.toUpperCase()}&featureClass=P&maxRows=1000&username=${username}`;
         const resp = await fetch(url);
+        console.log("Response:", resp);
         const data = await resp.json();
         const citiesSet = new Set(data.geonames.map((c: any) => c.name));
         if (!ignore) setAllCities(Array.from(citiesSet) as string[]);
-      } catch {
+      } catch (error) {
+        console.log("Error fetching cities", error);
         if (!ignore) setAllCities([]);
       }
     };

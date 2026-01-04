@@ -109,6 +109,7 @@ const LocaleContext = createContext<LocaleContextValue>({} as any);
  */
 export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [language, setLanguageState] = useState<LanguageCode>("fr");
+    const toast = useToast();
 
     // Charger la langue sauvegardée au démarrage
     useEffect(() => {
@@ -126,31 +127,34 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Fonction pour changer la langue
     const setLanguage = async (lang: LanguageCode) => {
-        const previousIsRTL = isRTLLanguage(language);
-        const newIsRTL = isRTLLanguage(lang);
-        const toast = useToast();
-        setLanguageState(lang);
-        await AsyncStorage.setItem(LOCALE_STORAGE_KEY, lang);
+        try {
+            const previousIsRTL = isRTLLanguage(language);
+            const newIsRTL = isRTLLanguage(lang);
+            setLanguageState(lang);
+            await AsyncStorage.setItem(LOCALE_STORAGE_KEY, lang);
 
-        // Si changement de RTL → demander redémarrage
-        if (previousIsRTL !== newIsRTL) {
-            const currentTranslations = translations[lang]; // Utiliser les traductions de la nouvelle langue
-            toast.showActionToast({
-                message: currentTranslations.restart.message,
-                type: "warning",
-                actions: [
-                    {
-                        label: currentTranslations.common.cancel,
-                        onPress: () => { },
-                        variant: "secondary"
-                    },
-                    {
-                        label: currentTranslations.common.confirm,
-                        onPress: () => RNRestart.Restart(),
-                        variant: "primary"
-                    }
-                ]
-            });
+            // Si changement de RTL → demander redémarrage
+            if (previousIsRTL !== newIsRTL) {
+                const currentTranslations = translations[lang]; // Utiliser les traductions de la nouvelle langue
+                toast.showActionToast({
+                    message: currentTranslations.restart.message,
+                    type: "warning",
+                    actions: [
+                        {
+                            label: currentTranslations.common.cancel,
+                            onPress: () => { },
+                            variant: "secondary"
+                        },
+                        {
+                            label: currentTranslations.common.confirm,
+                            onPress: () => RNRestart.Restart(),
+                            variant: "primary"
+                        }
+                    ]
+                });
+            }
+        } catch (error) {
+            console.error("Error setting language:", error);
         }
     };
 

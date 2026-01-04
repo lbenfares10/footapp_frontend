@@ -363,41 +363,18 @@ export default function MatchDetails({ route }: any) {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t.search.details.sections.information}</Text>
 
-          {data.description ? (
-            <View style={styles.row}>
-              <Ionicons
-                name="chatbubble-outline"
-                size={20}
-                color={theme.colors.accent.default}
-              />
-              <View style={styles.rowText}>
-                <Text style={styles.label}>{t.search.details.sections.description}</Text>
-                <Text style={styles.value}>{data.description}</Text>
-              </View>
-            </View>
-          ) : null}
-
           <View style={styles.row}>
             <Ionicons
               name="pricetag-outline"
               size={20}
-              color={
-                data.prixParPersonne === 0
-                  ? theme.colors.status.success
-                  : theme.colors.accent.default
-              }
+              color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
               <Text style={styles.label}>{t.search.details.sections.pricing}</Text>
               <Text
                 style={[
                   styles.value,
-                  {
-                    color:
-                      data.prixParPersonne === 0
-                        ? theme.colors.status.success
-                        : theme.colors.accent.default,
-                  },
+                  { color: theme.colors.accent.default },
                 ]}
               >
                 {data.prixParPersonne === 0
@@ -415,11 +392,7 @@ export default function MatchDetails({ route }: any) {
                   : "close-circle-outline"
               }
               size={20}
-              color={
-                data.hasBallon
-                  ? theme.colors.status.success
-                  : theme.colors.status.warning
-              }
+              color={theme.colors.accent.default}
             />
             <View style={styles.rowText}>
               <Text style={styles.label}>{t.search.details.sections.ball}</Text>
@@ -428,7 +401,7 @@ export default function MatchDetails({ route }: any) {
                   styles.value,
                   {
                     color: data.hasBallon
-                      ? theme.colors.status.success
+                      ? theme.colors.accent.default
                       : theme.colors.status.warning,
                   },
                 ]}
@@ -439,6 +412,20 @@ export default function MatchDetails({ route }: any) {
               </Text>
             </View>
           </View>
+
+          {data.description ? (
+            <View style={styles.row}>
+              <Ionicons
+                name="chatbubble-outline"
+                size={20}
+                color={theme.colors.accent.default}
+              />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>{t.search.details.sections.description}</Text>
+                <Text style={styles.value}>{data.description}</Text>
+              </View>
+            </View>
+          ) : null}
 
           {demandes.length > 0 && (
             <View style={styles.row}>

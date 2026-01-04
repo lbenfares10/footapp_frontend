@@ -97,8 +97,7 @@ export default function SearchCard({
         onConfirm={onPickDate}
         onCancel={() => setShowPicker(false)}
         minimumDate={new Date()}
-        textColor="#FFFFFF"
-        accentColor={theme.colors.accent.default}
+        buttonTextColorIOS={theme.colors.accent.default}
       />
 
       {/* === Format === */}
