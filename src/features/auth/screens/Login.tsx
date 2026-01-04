@@ -10,6 +10,8 @@ import {
   LayoutAnimation,
   Easing,
   StatusBar,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
@@ -181,10 +183,8 @@ export default function Login() {
     try {
       await loginSchema.validateAt("email", { email, password });
       await requestPasswordReset(email.trim());
-      LayoutAnimation.easeInEaseOut();
       navigation.navigate("ResetPassword", { email: email.trim() });
     } catch (e) {
-      LayoutAnimation.easeInEaseOut();
       triggerShake();
       if (e instanceof yup.ValidationError) {
         setFieldErrors((prev) => ({ ...prev, email: e.message }));
@@ -205,99 +205,103 @@ export default function Login() {
   const canSubmit = loginSchema.isValidSync({ email, password }) && !loading && cooldown === 0;
 
   return (
-    <KeyboardLayout withScroll contentContainerStyle={styles.container}>
+    <View style={styles.outerContainer}>
       <StatusBar barStyle="dark-content" />
-
-      {/* Header */}
-      <View style={styles.headerWrapper}>
-        <View style={styles.logoBadge}>
-          <Image
-            source={require("../../../../assets/Logos/matchna_logo_name-png.png")}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
+      >
+        {/* Header */}
+        <View style={styles.headerWrapper}>
+          <View style={styles.logoBadge}>
+            <Image
+              source={require("../../../../assets/Logos/matchna_logo_name-png.png")}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+          </View>
         </View>
-      </View>
 
-      {/* Formulaire */}
-      <Animated.View style={{ transform: [{ translateX: shakeTranslate }] }}>
-        <AppCard style={styles.cardContent}>
+        {/* Formulaire */}
+        <Animated.View style={{ transform: [{ translateX: shakeTranslate }] }}>
+          <AppCard style={styles.cardContent}>
+            <AppInput
+              label={t.auth.login.email}
+              placeholder={t.auth.login.emailPlaceholder}
+              value={email}
+              onChangeText={handleEmailChange}
+              error={fieldErrors.email}
+              leftIcon="mail-outline"
+              rightIcon={!fieldErrors.email && email.length > 5 && email.includes("@") ? "checkmark-circle" : undefined}
+              rightIconColor={theme.colors.status.success}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              returnKeyType="next"
+              onSubmitEditing={() => pwdRef.current?.focus()}
+            />
 
-          <AppInput
-            label={t.auth.login.email}
-            placeholder={t.auth.login.emailPlaceholder}
-            value={email}
-            onChangeText={handleEmailChange}
-            error={fieldErrors.email}
-            leftIcon="mail-outline"
-            rightIcon={!fieldErrors.email && email.length > 5 && email.includes("@") ? "checkmark-circle" : undefined}
-            rightIconColor={theme.colors.status.success}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            returnKeyType="next"
-            onSubmitEditing={() => pwdRef.current?.focus()}
-          />
+            <AppInput
+              ref={pwdRef}
+              label={t.auth.login.password}
+              placeholder={t.auth.login.passwordPlaceholder}
+              value={password}
+              onChangeText={handlePasswordChange}
+              error={fieldErrors.password}
+              leftIcon="lock-closed-outline"
+              secureTextEntry
+              returnKeyType="done"
+              onSubmitEditing={handleSubmit}
+            />
 
-          <AppInput
-            ref={pwdRef}
-            label={t.auth.login.password}
-            placeholder={t.auth.login.passwordPlaceholder}
-            value={password}
-            onChangeText={handlePasswordChange}
-            error={fieldErrors.password}
-            leftIcon="lock-closed-outline"
-            secureTextEntry
-            returnKeyType="done"
-            onSubmitEditing={handleSubmit}
-          />
+            {error && (
+              <View style={styles.bannerError}>
+                <Ionicons name="alert-circle" size={18} color={theme.colors.text.inverse} />
+                <Text style={styles.bannerErrorText}>{error}</Text>
+              </View>
+            )}
 
-          {error && (
-            <View style={styles.bannerError}>
-              <Ionicons name="alert-circle" size={18} color={theme.colors.text.inverse} />
-              <Text style={styles.bannerErrorText}>{error}</Text>
+            <AppButton
+              title={cooldown > 0 ? `${t.auth.login.retryIn} ${cooldown}s` : t.auth.login.loginButton}
+              onPress={handleSubmit}
+              loading={loading}
+              disabled={!canSubmit}
+              style={styles.loginButton}
+            />
+
+            <View style={styles.linksRow}>
+              <TouchableOpacity onPress={handleForgotPassword}>
+                <Text style={styles.link}>{t.auth.login.forgotPassword}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+                <Text style={styles.link}>{t.auth.login.createAccount}</Text>
+              </TouchableOpacity>
             </View>
-          )}
 
-          <AppButton
-            title={cooldown > 0 ? `${t.auth.login.retryIn} ${cooldown}s` : t.auth.login.loginButton}
-            onPress={handleSubmit}
-            loading={loading}
-            disabled={!canSubmit}
-            style={styles.loginButton}
-          />
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>{t.auth.login.or}</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-          <View style={styles.linksRow}>
-            <TouchableOpacity onPress={handleForgotPassword}>
-              <Text style={styles.link}>{t.auth.login.forgotPassword}</Text>
-            </TouchableOpacity>
+            <GoogleSignInButton />
 
-            <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.link}>{t.auth.login.createAccount}</Text>
-            </TouchableOpacity>
-          </View>
+            <Text style={styles.legal}>
+              {t.auth.login.legalText}{" "}
+              <Text style={styles.legalLink}>{t.auth.login.terms}</Text> {t.common.or === "ou" ? "et notre" : "and our"}{" "}
+              <Text
+                style={styles.legalLink}
+                onPress={() => WebBrowser.openBrowserAsync("https://www.privacypolicies.com/live/fae7f8ca-b626-4d96-8e2e-04e4c5b2f291")}
+              >
+                {t.auth.login.privacy}
+              </Text>.
+            </Text>
 
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>{t.auth.login.or}</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <GoogleSignInButton />
-
-          <Text style={styles.legal}>
-            {t.auth.login.legalText}{" "}
-            <Text style={styles.legalLink}>{t.auth.login.terms}</Text> {t.common.or === "ou" ? "et notre" : "and our"}{" "}
-            <Text
-              style={styles.legalLink}
-              onPress={() => WebBrowser.openBrowserAsync("https://www.privacypolicies.com/live/fae7f8ca-b626-4d96-8e2e-04e4c5b2f291")}
-            >
-              {t.auth.login.privacy}
-            </Text>.
-          </Text>
-
-        </AppCard>
-      </Animated.View>
-    </KeyboardLayout>
+          </AppCard>
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -306,6 +310,10 @@ export default function Login() {
 /* -------------------------------------------------------------------------- */
 
 const createStyles = (theme: Theme) => StyleSheet.create({
+  outerContainer: {
+    flex: 1,
+    backgroundColor: theme.colors.bg.surface,
+  },
   container: {
     flexGrow: 1,
     padding: 24,

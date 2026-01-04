@@ -10,6 +10,7 @@ import type { RootStackParamList } from "../../../app/navigation/types";
 
 // Composants UI partagés
 import { AppButton } from "../../../shared/ui/AppButton";
+import { TextInput } from "react-native-gesture-handler";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -47,6 +48,8 @@ export default function LandingScreen() {
                     resizeMode="contain"
                 />
             </View>
+
+
 
             {/* Bouton */}
             <View style={styles.buttonContainer}>
@@ -87,5 +90,14 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     },
     getStartedButton: {
         // Styles par défaut du bouton
+    },
+    input: {
+        width: "100%",
+        height: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: theme.colors.border.default,
+        paddingHorizontal: 16,
+        marginBottom: 16,
     },
 });
