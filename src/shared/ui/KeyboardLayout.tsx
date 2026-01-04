@@ -1,5 +1,5 @@
 import React, { ReactNode, useMemo } from 'react';
-import { View, StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import { View, StyleProp, StyleSheet, ViewStyle, Platform, ScrollView, KeyboardAvoidingView } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   KeyboardAwareScrollView,
@@ -56,12 +56,50 @@ export function KeyboardLayout({
   awareBottomOffset = 0,
   awareExtraKeyboardSpace = 0,
 }: KeyboardLayoutProps) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => getStyles(theme), [theme]);
+
+  // Sur iOS, utiliser KeyboardAvoidingView natif pour une meilleure compatibilité
+  if (Platform.OS === 'ios') {
+    const keyboardVerticalOffset = bottomInset + extraBottomOffset;
+
+    return (
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior="padding"
+        keyboardVerticalOffset={keyboardVerticalOffset}
+      >
+        {withScroll ? (
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={[styles.content, contentContainerStyle]}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={styles.flex}>
+            {children}
+          </View>
+        )}
+
+        {/* Accessoire non supporté sur iOS avec cette implémentation */}
+        {accessory && (
+          <View style={styles.accessoryInner}>
+            {accessory}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  // Sur Android, utiliser react-native-keyboard-controller pour de meilleures performances
   /**
    * Hook recommandé par la doc pour obtenir des valeurs animées du clavier.
    * - height.value : 0 → keyboardHeight
    * - progress.value : 0 (fermé) → 1 (ouvert)
    */
-  const { height, progress } = useReanimatedKeyboardAnimation();
+  const { height } = useReanimatedKeyboardAnimation();
 
   /**
    * Variante non-scroll : on pousse le contenu au-dessus du clavier
@@ -86,9 +124,6 @@ export function KeyboardLayout({
     closed: 0,
     opened: 0, // ajustez (ex: 8/12) si vous voulez un petit gap visuel
   }), []);
-
-  const { theme } = useTheme();
-  const styles = useMemo(() => getStyles(theme), [theme]);
 
   return (
     <View style={styles.flex}>
