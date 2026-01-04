@@ -229,14 +229,7 @@ const getStyles = (theme: Theme) => StyleSheet.create({
         paddingHorizontal: 12,
     },
     inputWrapperFocused: {
-        borderColor: theme.colors.accent.default,
-        // Ombre portée subtile sur iOS lors du focus
-        ...(Platform.OS === "ios" && {
-            shadowColor: theme.colors.accent.default,
-            shadowOpacity: 0.12,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 2 },
-        }),
+        borderColor: theme.colors.accent.default
     },
     inputWrapperError: {
         borderColor: theme.colors.status.danger,

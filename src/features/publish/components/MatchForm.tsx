@@ -155,6 +155,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   const [date, setDate] = useState(
     isEditMode ? new Date(initialMatch.dateHeure) : new Date()
   );
+  const [tempDate, setTempDate] = useState(date);                  // Date temporaire pour iOS
   const [showDate, setShowDate] = useState(false);                 // Affichage du DatePicker iOS
 
   // Configuration du match
@@ -378,7 +379,8 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    */
   const openDate = () => {
     if (Platform.OS === 'ios') {
-      // iOS : ouvre un DatePicker modal intégré
+      // iOS : initialise la date temporaire et ouvre le picker
+      setTempDate(date);
       setShowDate(true);
     } else {
       // Android : ouvre d'abord le sélecteur de date
@@ -393,16 +395,24 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
   /**
    * Gestionnaire de sélection de date iOS
-   * Ferme le DatePicker et met à jour la date si une date est sélectionnée
+   * Met à jour la date temporaire sans fermer le picker
    *
    * @param _ - Paramètre ignoré (événement non utilisé)
    * @param selectedDate - Date sélectionnée par l'utilisateur
    */
   const onPickIOS = (_: any, selectedDate?: Date) => {
-    setShowDate(false); // Ferme le DatePicker
     if (selectedDate) {
-      setDate(selectedDate); // Met à jour la date sélectionnée
+      setTempDate(selectedDate); // Met à jour la date temporaire
     }
+  };
+
+  /**
+   * Confirme la sélection de date iOS
+   * Ferme le picker et valide la date temporaire
+   */
+  const confirmIOSDate = () => {
+    setDate(tempDate); // Valide la date temporaire
+    setShowDate(false); // Ferme le picker
   };
 
   /**
@@ -638,14 +648,22 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
             </Text>
           </TouchableOpacity>
 
-          {/* DatePicker iOS (modal intégré) */}
+          {/* DatePicker iOS (affichage inline) */}
           {showDate && Platform.OS === "ios" && (
-            <DateTimePicker
-              value={date}
-              mode="datetime"
-              onChange={onPickIOS}
-              minimumDate={new Date()}
-            />
+            <View>
+              <DateTimePicker
+                value={tempDate}
+                mode="datetime"
+                onChange={onPickIOS}
+                minimumDate={new Date()}
+                display="inline"
+                accentColor={theme.colors.accent.default}
+              />
+              {/* Bouton Confirmer */}
+              <TouchableOpacity onPress={confirmIOSDate} style={[styles.cta, { marginTop: 12 }]}>
+                <Text style={styles.ctaText}>Confirmer</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </AppCard>
 

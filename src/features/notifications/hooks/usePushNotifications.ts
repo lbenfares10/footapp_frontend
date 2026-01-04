@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
+import { useToast } from "../../../shared/toast/ToastProvider";
 
 // ✅ TYPES pour data push
 interface PushData {
@@ -11,24 +12,25 @@ interface PushData {
 
 export const navigationRef = { current: null as any };
 export const setNavigationRef = (ref: any) => {
-    navigationRef.current = ref;
-  };
+  navigationRef.current = ref;
+};
 
 export default function usePushNotifications() {
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
-  
+  const toast = useToast();
+
 
   useEffect(() => {
 
     // 1️⃣ HANDLER EN PREMIER (affiche même app ouverte)
     Notifications.setNotificationHandler({
-        handleNotification: async () => ({
-            shouldShowAlert: true, 
-            shouldShowBanner: true,
-            shouldPlaySound: true,
-            shouldSetBadge: false,
-            shouldShowList: false,  // ✅ OBLIGATOIRE iOS
-            }),
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+        shouldShowList: false,  // ✅ OBLIGATOIRE iOS
+      }),
     });
 
     registerForPushNotificationsAsync().then(token => {
@@ -39,53 +41,52 @@ export default function usePushNotifications() {
     });
 
     const subscription = Notifications.addNotificationResponseReceivedListener(response => {
-        console.log('Notif cliquée:', response);
-      
+      console.log('Notif cliquée:', response);
+
       // Récupère les data du push (matchId, type)
       const data = response.notification.request.content.data as PushData;
       const { matchId, type } = data;
-      
+
       console.log('📱 Push data:', { matchId, type });
-      
+
       // Navigation intelligente selon type
-        // ✅ NAVIGATION POUR TOUS LES TYPES
-        if (matchId && type && navigationRef.current) {
-            switch (type) {
-              // Match details
-              case 'match_reminder':
-              case 'match_accepted':
-              case 'match_full':
-              case 'match_cancelled_pending':
-              case 'location_changed':
-              case 'date_changed':
-              case 'player_left':
-              case 'ballon_cancelled':
-              case 'cancelled_self':
-                navigationRef.current.navigate('MatchDetails', {  id: Number(matchId) });
-                break;
-                
-              // Gestion demandes / mes matchs
-              case 'match_cancelled':
-              case 'new_request':
-                navigationRef.current.navigate('MyMatches');
-                break;
-                
-              // Recherche nouveaux matchs
-              case 'new_match_city':
-                navigationRef.current.navigate('SearchHome');
-                break;
-                
-            
-              default:
-                Alert.alert('Notification', `Type de notification inconnu: ${type}`);
-                console.log('❓ Type inconnu:', type);
-            }
-          }
-        });
-    
-        return () => subscription.remove();
-      }, []);
-    
+      // ✅ NAVIGATION POUR TOUS LES TYPES
+      if (matchId && type && navigationRef.current) {
+        switch (type) {
+          // Match details
+          case 'match_reminder':
+          case 'match_accepted':
+          case 'match_full':
+          case 'match_cancelled_pending':
+          case 'location_changed':
+          case 'date_changed':
+          case 'player_left':
+          case 'ballon_cancelled':
+          case 'cancelled_self':
+            navigationRef.current.navigate('MatchDetails', { id: Number(matchId) });
+            break;
+
+          // Gestion demandes / mes matchs
+          case 'match_cancelled':
+          case 'new_request':
+            navigationRef.current.navigate('MyMatches');
+            break;
+
+          // Recherche nouveaux matchs
+          case 'new_match_city':
+            navigationRef.current.navigate('SearchHome');
+            break;
+
+
+          default:
+            console.log('❓ Type inconnu:', type);
+        }
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
+
 
   async function registerForPushNotificationsAsync() {
     if (!Device.isDevice) {
@@ -108,7 +109,7 @@ export default function usePushNotifications() {
       console.log('🔍 Token data reçu:', tokenData);
       const token = tokenData.data;
       console.log('✅ Expo Push Token généré:', token);
-      Alert.alert('Push Notifications', 'Inscription aux notifications réussie'+ token);
+      toast.info('Inscription aux notifications réussie' + token);
       return token;
     } catch (error) {
       console.log('❌ ERREUR getExpoPushTokenAsync:', error);
@@ -116,8 +117,8 @@ export default function usePushNotifications() {
     }
   }
 
-  return { 
-    expoPushToken, 
-    requestPermissions: registerForPushNotificationsAsync 
+  return {
+    expoPushToken,
+    requestPermissions: registerForPushNotificationsAsync
   };
 }

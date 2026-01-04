@@ -1,13 +1,16 @@
 import { useCallback } from "react";
-import { Alert } from "react-native";
-import { annulerDemande, annulerParticipation, participateInMatch, proposeBall } from "../api"; 
+import { annulerDemande, annulerParticipation, participateInMatch, proposeBall } from "../api";
+import { useToast } from "../../../shared/toast/ToastProvider";
+import { useTranslation } from "../../../shared/locales/provider";
 
 export const useMatchActions = (userId: number | null, onRefresh: () => Promise<void>) => {
-  
-    const handleParticipate = useCallback(async (matchId: number, hasBallon: boolean) => {
+
+  const toast = useToast();
+  const { t } = useTranslation();
+  const handleParticipate = useCallback(async (matchId: number, hasBallon: boolean) => {
     try {
       if (!userId) {
-        Alert.alert("Connexion requise", "Vous devez être connecté pour participer.");
+        toast.error(t.search.actions.loginRequired);
         return;
       }
 
@@ -15,111 +18,106 @@ export const useMatchActions = (userId: number | null, onRefresh: () => Promise<
 
       const participationMsg =
         status === "pending"
-          ? "Votre demande de participation est en attente de validation par le créateur du match."
-          : "Vous avez été ajouté au match.";
+          ? t.search.actions.participationPending
+          : t.search.actions.participationAdded;
 
       if (hasBallon) {
-        Alert.alert(
-          status === "pending" ? "Demande en attente" : "Participation enregistrée",
-          participationMsg
-        );
+        toast.success(status === "pending" ? t.search.actions.requestPending : t.search.actions.participationRegistered);
         await onRefresh();
         return;
       }
 
-      Alert.alert(
-        status === "pending" ? "Demande en attente" : "Participation enregistrée",
-        participationMsg +
-          "\n\nLe créateur n'a pas indiqué de ballon pour ce match. Peux-tu en apporter un ?",
-        [
-          { text: "Non", style: "cancel" },
+      toast.showActionToast({
+        message: participationMsg + "\n\n" + t.search.actions.ballQuestion,
+        type: status === "pending" ? "info" : "success",
+        actions: [
+          { label: t.search.actions.no, onPress: () => { }, variant: "secondary" },
           {
-            text: "Oui, je propose",
+            label: t.search.actions.yesPropose,
             onPress: async () => {
               try {
                 await proposeBall(matchId, userId);
-                Alert.alert("Merci !", "Ta proposition de ballon a été enregistrée.");
+                toast.success(t.search.actions.ballProposalSuccess);
                 await onRefresh();
               } catch (err: any) {
-                Alert.alert("Erreur", err?.message ?? "Action échouée.");
+                toast.error(err?.message ?? t.search.actions.actionFailed);
               }
             },
           },
         ]
-      );
+      });
 
       await onRefresh();
     } catch (e: any) {
       // 👈 ta logique d'erreur existante
-      Alert.alert("Erreur", e?.message ?? "Action échouée.");
+      toast.error(e?.message ?? t.search.actions.actionFailed);
     }
   }, [userId, onRefresh]);
 
   const handleCancelParticipation = useCallback(async (matchId: number) => {
     if (!userId) {
-      Alert.alert("Connexion requise", "Vous devez être connecté.");
+      toast.error(t.search.details.errors.sessionRequired);
       return;
     }
 
-    Alert.alert(
-      "Confirmer l'annulation",
-      "Voulez-vous vraiment annuler votre participation ?",
-      [
-        { text: "Annuler", style: "cancel" },
+    toast.showActionToast({
+      message: t.search.actions.confirmCancelParticipation,
+      type: "warning",
+      actions: [
+        { label: t.search.details.mvp.cancel, onPress: () => { }, variant: "secondary" },
         {
-          text: "Oui, annuler",
-          style: "destructive",
+          label: t.search.userMatchAction.cancelParticipation,
           onPress: async () => {
             try {
               await annulerParticipation(matchId, userId);
-              Alert.alert("Annulé", "Votre participation a été annulée.");
+              toast.success(t.search.actions.participationCancelled);
               await onRefresh();
             } catch (e: any) {
-                // 👈 HIERARCHIE des messages backend
-                const msg = e?.response?.data?.message ?? 
-                            e?.response?.data ?? 
-                            e?.message ?? 
-                            "Erreur inconnue";
-                            
-                Alert.alert("Erreur", String(msg));
+              // 👈 HIERARCHIE des messages backend
+              const msg = e?.response?.data?.message ??
+                e?.response?.data ??
+                e?.message ??
+                t.search.actions.unknownError;
+
+              toast.error(String(msg));
             }
           },
         },
       ]
-    );
-  }, [userId, onRefresh]);
+    });
+  }, [userId, onRefresh, toast, t]);
 
   const handleCancelRequest = useCallback(async (matchId: number) => {
     if (!userId) {
-      Alert.alert("Connexion requise", "Vous devez être connecté.");
+      toast.error(t.search.details.errors.sessionRequired);
       return;
     }
 
-    Alert.alert(
-      "Confirmer",
-      "Voulez-vous annuler votre demande de participation ?",
-      [
-        { text: "Annuler", style: "cancel" },
+    toast.showActionToast({
+      message: t.search.actions.confirmCancelRequest,
+      type: "warning",
+      actions: [
+        { label: t.search.details.mvp.cancel, onPress: () => { }, variant: "secondary" },
         {
-          text: "Oui, annuler",
+          label: t.search.userMatchAction.cancelRequest,
           onPress: async () => {
             try {
               await annulerDemande(matchId, userId);
-              Alert.alert("Annulé", "Votre demande a été annulée.");
+              toast.success(t.search.actions.requestCancelled);
               await onRefresh();
             } catch (e: any) {
-              const msg = e?.response?.data?.message ?? 
-                            e?.response?.data ?? 
-                            e?.message ?? 
-                            "Erreur inconnue";
-                            
-              Alert.alert("Erreur", String(msg));
+              const msg = e?.response?.data?.message ??
+                e?.response?.data ??
+                e?.message ??
+                t.search.actions.unknownError;
+
+              toast.error(String(msg));
             }
           },
         },
       ]
-    );
-  }, [userId, onRefresh]);
+    });
+  }, [userId, onRefresh, toast, t]);
 
   return { handleParticipate, handleCancelParticipation, handleCancelRequest };
 };

@@ -11,7 +11,7 @@ import {
   StyleSheet,
   Platform,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DateTimePickerModal from "react-native-modal-datetime-picker";
 
 // Thème & constantes
 import { MATCH_FORMATS, MatchFormat } from "../../../shared/constants";
@@ -48,7 +48,7 @@ export default function SearchCard({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [showPicker, setShowPicker] = useState(false);
 
-  const onPickDate = (_: any, selected?: Date) => {
+  const onPickDate = (selected: Date) => {
     setShowPicker(false);
     const today = new Date(new Date().setHours(0, 0, 0, 0));
     if (selected && selected >= today) {
@@ -90,15 +90,16 @@ export default function SearchCard({
       </View>
 
       {/* === DatePicker natif === */}
-      {showPicker && (
-        <DateTimePicker
-          mode="date"
-          value={date}
-          onChange={onPickDate}
-          minimumDate={new Date()}
-          display={Platform.select({ ios: "inline", android: "calendar" })}
-        />
-      )}
+      <DateTimePickerModal
+        isVisible={showPicker}
+        mode="date"
+        date={date}
+        onConfirm={onPickDate}
+        onCancel={() => setShowPicker(false)}
+        minimumDate={new Date()}
+        textColor="#FFFFFF"
+        accentColor={theme.colors.accent.default}
+      />
 
       {/* === Format === */}
       <View style={styles.row}>
@@ -178,6 +179,17 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   inputText: {
     color: theme.colors.text.inverse,
     fontWeight: "600",
+  },
+
+  datePicker: {
+    fontSize: 14,
+    color: theme.colors.text.inverse,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
   },
 
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

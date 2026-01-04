@@ -306,7 +306,12 @@ export default function Inbox() {
           </View>
         }
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.text.primary} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.colors.accent.default]}
+            tintColor={theme.colors.accent.default}
+          />
         }
         contentContainerStyle={matches.length === 0 ? styles.emptyListContent : styles.listContent}
         showsVerticalScrollIndicator={false}

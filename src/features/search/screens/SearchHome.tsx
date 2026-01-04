@@ -45,16 +45,16 @@ export default function SearchHome() {
 
   useEffect(() => {
     if (!userId || !expoPushToken) {
-      toast.error('Pas userId ou token');
+      //toast.error('Pas userId ou token');
       return;
     }
 
     if (user?.expoPushToken === expoPushToken) {
-      toast.info(`Token Identique: ${expoPushToken.slice(0, 20)}...`);
+      //toast.info(`Token Identique: ${expoPushToken.slice(0, 20)}...`);
       return;
     }
 
-    toast.info(`Nouveau: ${expoPushToken.slice(0, 20)}...`);
+    //toast.info(`Nouveau: ${expoPushToken.slice(0, 20)}...`);
     updatePushToken(userId, expoPushToken);
   }, [userId, expoPushToken, user?.expoPushToken]);
 
@@ -63,7 +63,6 @@ export default function SearchHome() {
   const SCREEN_H = Dimensions.get("window").height;
 
   return (
-    // ⚠️ Même si KeyboardContainer est un ScrollView, on force une hauteur mini
     <KeyboardContainer
       backgroundColor={theme.colors.bg.surface}
       style={{ flex: 1 }}

@@ -30,7 +30,7 @@ export default function UserStatsCard({ user }: UserStatsCardProps) {
                 <Text style={styles.statLabel}>{t.profil.profile.levelLabel}</Text>
             </View>
             <View style={styles.statDivider} />
-            <View style={styles.statItem}>
+            <View style={styles.levelItem}>
                 <Ionicons name="football" style={styles.statIcon} />
                 <Text style={styles.statValue}>{getPositionLabel(user?.positionPreferee, t)}</Text>
                 <Text style={styles.statLabel}>{t.profil.profile.positionLabel}</Text>

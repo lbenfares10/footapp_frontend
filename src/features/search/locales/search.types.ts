@@ -138,4 +138,21 @@ export interface SearchTranslations {
         searchResults: string;
         matchDetails: string;
     };
+    actions: {
+        loginRequired: string;
+        participationPending: string;
+        participationAdded: string;
+        requestPending: string;
+        participationRegistered: string;
+        ballQuestion: string;
+        no: string;
+        yesPropose: string;
+        ballProposalSuccess: string;
+        actionFailed: string;
+        confirmCancelParticipation: string;
+        participationCancelled: string;
+        unknownError: string;
+        confirmCancelRequest: string;
+        requestCancelled: string;
+    };
 }

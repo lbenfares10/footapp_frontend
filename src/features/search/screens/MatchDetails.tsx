@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   ScrollView,
+  RefreshControl,
   Image,
   TouchableOpacity,
   Linking,
@@ -66,6 +67,7 @@ export default function MatchDetails({ route }: any) {
   const [data, setData] = useState<Match | null>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<number | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   // --- charge les données du match ---
   const loadMatch = useCallback(async () => {
@@ -86,6 +88,12 @@ export default function MatchDetails({ route }: any) {
     (async () => {
       await loadMatch();
     })();
+  }, [loadMatch]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadMatch();
+    setRefreshing(false);
   }, [loadMatch]);
 
   // --- actions (accepter / refuser) ---
@@ -246,6 +254,14 @@ export default function MatchDetails({ route }: any) {
       <ScrollView
         contentContainerStyle={styles.screen}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.colors.accent.default]}
+            tintColor={theme.colors.accent.default}
+          />
+        }
       >
         {/* === HEADER SIMPLE === */}
         <View style={styles.header}>

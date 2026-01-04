@@ -9,12 +9,12 @@ import UserStatsCard from './UserStatsCard';
 import { buildDefaultAvatar } from '../services/settings';
 
 
-  
+
 type ProfileHeaderProps = {
     user: User | null;
     showEditButton?: boolean;
     onEditPress?: () => void;
-    onAvatarPress?: () => void; 
+    onAvatarPress?: () => void;
 };
 
 export default function ProfileHeader({
@@ -26,7 +26,6 @@ export default function ProfileHeader({
     const { theme } = useTheme();
     const { t } = useTranslation();
     const styles = createStyles(theme);
-    console.log(" user photo url : ",user?.photoUrl );
     return (
         <View style={styles.header}>
             <View style={styles.avatarContainer}>
@@ -36,12 +35,12 @@ export default function ProfileHeader({
                     resizeMode="cover"
                 />
                 {showEditButton && (onAvatarPress || onEditPress) && (
-                <TouchableOpacity
-                    style={styles.editAvatarButton}
-                    onPress={onAvatarPress ?? onEditPress}
-                >
-                    <Ionicons name="camera" size={18} color={theme.colors.accent.onAccent} />
-                </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.editAvatarButton}
+                        onPress={onAvatarPress ?? onEditPress}
+                    >
+                        <Ionicons name="camera" size={18} color={theme.colors.accent.onAccent} />
+                    </TouchableOpacity>
                 )}
 
             </View>
