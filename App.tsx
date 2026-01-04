@@ -13,7 +13,7 @@ import { LocaleProvider } from "./src/shared/locales/provider";
 import { AuthProvider } from "./src/features/auth/provider/AuthProvider";
 import { MessageProvider } from "./src/features/messages/provider/MessageProvider";
 
-import { KeyboardProvider } from "react-native-keyboard-controller";
+
 import { StatusBar, View } from "react-native";
 import { NotificationProvider } from "./src/features/notifications/services/NotificationProvider";
 import { InAppNotificationBanner } from "./src/features/notifications/components/InAppNotificationBanner";
@@ -69,21 +69,11 @@ export default function App() {
           <ErrorBoundary>
             <AuthProvider>
               <MessageProvider>
-                {Platform.OS === 'android' ? (
-                  <KeyboardProvider>
-                    <SafeAreaProvider>
-                      <NotificationProvider>
-                        <AppContent />
-                      </NotificationProvider>
-                    </SafeAreaProvider>
-                  </KeyboardProvider>
-                ) : (
-                  <SafeAreaProvider>
-                    <NotificationProvider>
-                      <AppContent />
-                    </NotificationProvider>
-                  </SafeAreaProvider>
-                )}
+                <SafeAreaProvider>
+                  <NotificationProvider>
+                    <AppContent />
+                  </NotificationProvider>
+                </SafeAreaProvider>
               </MessageProvider>
             </AuthProvider>
           </ErrorBoundary>

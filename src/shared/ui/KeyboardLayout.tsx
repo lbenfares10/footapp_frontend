@@ -1,11 +1,5 @@
 import React, { ReactNode, useMemo } from 'react';
 import { View, StyleProp, StyleSheet, ViewStyle, Platform, ScrollView, KeyboardAvoidingView } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import {
-  KeyboardAwareScrollView,
-  KeyboardStickyView,
-  useReanimatedKeyboardAnimation,
-} from 'react-native-keyboard-controller';
 import { useTheme } from '../theme/provider';
 import type { Theme } from '../theme/types';
 
@@ -59,102 +53,35 @@ export function KeyboardLayout({
   const { theme } = useTheme();
   const styles = useMemo(() => getStyles(theme), [theme]);
 
-  // Sur iOS, utiliser KeyboardAvoidingView natif pour une meilleure compatibilité
-  if (Platform.OS === 'ios') {
-    const keyboardVerticalOffset = bottomInset + extraBottomOffset;
-
-    return (
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior="padding"
-        keyboardVerticalOffset={keyboardVerticalOffset}
-      >
-        {withScroll ? (
-          <ScrollView
-            style={styles.flex}
-            contentContainerStyle={[styles.content, contentContainerStyle]}
-            keyboardShouldPersistTaps="handled"
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={styles.flex}>
-            {children}
-          </View>
-        )}
-
-        {/* Accessoire non supporté sur iOS avec cette implémentation */}
-        {accessory && (
-          <View style={styles.accessoryInner}>
-            {accessory}
-          </View>
-        )}
-      </KeyboardAvoidingView>
-    );
-  }
-
-  // Sur Android, utiliser react-native-keyboard-controller pour de meilleures performances
-  /**
-   * Hook recommandé par la doc pour obtenir des valeurs animées du clavier.
-   * - height.value : 0 → keyboardHeight
-   * - progress.value : 0 (fermé) → 1 (ouvert)
-   */
-  const { height } = useReanimatedKeyboardAnimation();
-
-  /**
-   * Variante non-scroll : on pousse le contenu au-dessus du clavier
-   * en ajoutant un paddingBottom animé = height + offsets.
-   *
-   * ⚠️ Si vous utilisez KeyboardAwareScrollView, PAS BESOIN de ce padding :
-   * la ScrollView s'occupe d'assurer la visibilité de l'input focus (utilisez
-   * plutôt bottomOffset/extraKeyboardSpace côté ScrollView).
-   */
-  const animatedBottomPadding = useAnimatedStyle(() => ({
-    paddingBottom: withScroll
-      ? 0 // géré par KeyboardAwareScrollView
-      : height.value + extraBottomOffset + bottomInset,
-  }));
-
-  /**
-   * Accessoire sticky : utilisez l'API officielle KeyboardStickyView.
-   * → Ne pas bricoler un translateY manuel si vous voulez un comportement natif et fiable.
-   *   Props utiles : offset.opened / offset.closed pour micro-ajustements.
-   */
-  const stickyOffset = useMemo(() => ({
-    closed: 0,
-    opened: 0, // ajustez (ex: 8/12) si vous voulez un petit gap visuel
-  }), []);
+  const keyboardVerticalOffset = bottomInset + extraBottomOffset + (awareBottomOffset || 0);
 
   return (
-    <View style={styles.flex}>
-      <Animated.View style={[styles.flex, animatedBottomPadding]}>
-        {/*
-         * Variante Scroll : KeyboardAwareScrollView respecte les props documentées :
-         * - bottomOffset : distance caret-clavier (équivalent à extraHeight de RNKAS)
-         * - extraKeyboardSpace : étend/réduit la frame clavier pour mieux cohabiter avec un sticky footer
-         */}
-        {withScroll ? (
-          <KeyboardAwareScrollView
-            style={styles.flex}
-            contentContainerStyle={[styles.content, contentContainerStyle]}
-            bottomOffset={awareBottomOffset}
-            extraKeyboardSpace={awareExtraKeyboardSpace}
-            disableScrollOnKeyboardHide={false}
-          >
-            {children}
-          </KeyboardAwareScrollView>
-        ) : (
-          <View style={styles.flex}>{children}</View>
-        )}
-      </Animated.View>
-
-      {/* Footer collé au clavier (optionnel) */}
-      {accessory ? (
-        <KeyboardStickyView offset={stickyOffset} enabled>
-          <View style={styles.accessoryInner}>{accessory}</View>
-        </KeyboardStickyView>
-      ) : null}
-    </View>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={keyboardVerticalOffset}
+    >
+      {withScroll ? (
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={[styles.content, contentContainerStyle]}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'none' : 'interactive'}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={styles.flex}>
+          {children}
+        </View>
+      )}
+      {accessory && (
+        <View style={styles.accessoryInner}>
+          {accessory}
+        </View>
+      )}
+    </KeyboardAvoidingView>
   );
 }
 
