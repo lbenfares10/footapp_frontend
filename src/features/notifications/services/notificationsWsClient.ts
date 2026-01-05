@@ -49,18 +49,17 @@ export function attachNotificationsHandlers(
         const mapped = mapToInAppNotifications([dto]);
         onNew(mapped);
       } catch (e) {
-        console.error("❌ Erreur parsing notif WS:", e);
+        console.log("❌ Erreur parsing notif WS:", e);
       }
     });
   };
 
   client.onStompError = (frame: IFrame) => {
-    console.error("❌ Erreur STOMP NOTIF:", frame.headers["message"]);
-    console.error("📄 Body:", frame.body);
+    // Erreur STOMP gérée silencieusement - reconnexion automatique
   };
 
   client.onWebSocketError = (event: any) => {
-    console.error("❌ Erreur WebSocket NOTIF:", event);
+    // Erreur WebSocket gérée silencieusement - reconnexion automatique
   };
 }
 

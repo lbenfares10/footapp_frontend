@@ -37,7 +37,6 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
     const filtered = countriesList.filter(c =>
       c.name.toLowerCase().startsWith(query.toLowerCase())
     );// augmenter limite si 
-    console.log("filtered countries:", filtered);
     setSuggestedCountries(filtered);
   };
 

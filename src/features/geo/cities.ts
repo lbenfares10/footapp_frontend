@@ -19,8 +19,6 @@ export async function villeExisteDansPays(
       },
     });
 
-    console.log("Nominatim status:", resp);
-
     if (!resp.ok) {
       // Si tu vois 403 ici → IP ou usage déjà limité par Nominatim
       console.error("Nominatim HTTP error:", resp.status);

@@ -32,7 +32,6 @@ export async function fetchMatchesList(params: {
     }
 
     const url = buildMatchesUrl(params);
-    console.log("Fetching matches from URL:", url);
     const { data } = await http.get<Match[]>(url);
     return data ?? [];
   } catch (err) {

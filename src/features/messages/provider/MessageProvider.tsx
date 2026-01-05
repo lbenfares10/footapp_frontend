@@ -192,7 +192,7 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         // Gestion des erreurs
         client.onStompError = (frame: IFrame) => {
-            toast.error('❌ [MessageProvider] Erreur STOMP:' + frame.headers['message']);
+            //toast.error('❌ [MessageProvider] Erreur STOMP:' + frame.headers['message']);
             setIsWsConnected(false);
         };
 
@@ -202,12 +202,12 @@ export const MessageProvider: React.FC<{ children: React.ReactNode }> = ({ child
         };
 
         client.onWebSocketError = (event: any) => {
-            toast.error('❌ [MessageProvider] Erreur WebSocket:' + event);
+            //toast.error('❌ [MessageProvider] Erreur WebSocket:' + event);
             setIsWsConnected(false);
         };
 
         client.onWebSocketClose = (event: any) => {
-            console.log('🔴 [MessageProvider] WebSocket fermé:', event.code, event.reason);
+            //console.log('🔴 [MessageProvider] WebSocket fermé:', event.code, event.reason);
             setIsWsConnected(false);
         };
 

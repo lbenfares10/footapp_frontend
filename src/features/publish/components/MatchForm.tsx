@@ -392,6 +392,23 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
   };
 
   /**
+   * 
+   */
+  const adjustDate = (selectedDate: any) => {
+    // Récupère les composants locaux (l'heure affichée au picker)
+    const y = selectedDate.getFullYear();
+    const m = selectedDate.getMonth();
+    const d = selectedDate.getDate();
+    const h = selectedDate.getHours();
+    const min = selectedDate.getMinutes();
+
+    // Crée une date qui représente cette heure locale *sans décalage UTC*
+    const localToUtc = new Date(Date.UTC(y, m, d, h, min));
+
+    return localToUtc;
+  };
+
+  /**
    * Gestionnaire de sélection de date iOS
    * Met à jour la date temporaire sans fermer le picker
    *
@@ -409,7 +426,8 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Ferme le picker et valide la date temporaire
    */
   const confirmIOSDate = () => {
-    setDate(tempDate); // Valide la date temporaire
+    const adjustedDate = adjustDate(tempDate);
+    setDate(adjustedDate); // Valide la date temporaire
     setShowDate(false); // Ferme le picker
   };
 
@@ -437,10 +455,12 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               selectedTime.getHours(),
               selectedTime.getMinutes()
             );
-            setDate(finalDateTime);
+            const adjustedDate = adjustDate(finalDateTime)
+            setDate(adjustedDate);
           } else {
             // Si pas d'heure sélectionnée, garde juste la date
-            setDate(selectedDate);
+            const adjustedDate = adjustDate(selectedDate)
+            setDate(adjustedDate);
           }
         },
       });
@@ -547,6 +567,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         await updateMatch(initialMatch.id, body as UpdateMatchBody, { createurId });
         toast.success(t.publish.form.success.matchUpdated);
       } else {
+        console.log("Création du match", body);
         await createMatch(body, {
           createurId,
           autoAccept,

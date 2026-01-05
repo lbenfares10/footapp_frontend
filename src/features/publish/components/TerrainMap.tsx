@@ -128,7 +128,6 @@ export default function TerrainMap({
           toast.warning("Pas de terrains DB");
         }
       }
-      console.log("allTerrains", allTerrains);
       if (allTerrains.length === 0) {
         toast.warning("Aucun terrain trouvé. Zoomez ou changez de zone.");
       }
