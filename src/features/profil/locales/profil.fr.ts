@@ -46,6 +46,13 @@ export const profilFr: ProfilTranslations = {
         french: "Français",
         english: "Anglais",
         arabic: "Arabe",
+        notifications: {
+            enabled: "Notifications activées",
+            disabled: "Notifications desactivées",
+            permissionsRequired: "Permissions nécessaires pour les notifications",
+            enableError: "Erreur activation notifs",
+            disableError: "Erreur desactivation notifs",
+        },
         errors: {
             loadFailed: "Impossible de charger les paramètres",
             saveFailed: "Échec de la sauvegarde",

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, Image, StatusBar } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, withDelay } from "react-native-reanimated";
 
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
@@ -10,7 +11,7 @@ import type { RootStackParamList } from "../../../app/navigation/types";
 
 // Composants UI partagés
 import { AppButton } from "../../../shared/ui/AppButton";
-import { TextInput } from "react-native-gesture-handler";
+import LogoBackground from "../components/LogoBackground";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -36,15 +37,34 @@ export default function LandingScreen() {
         navigation.navigate({ name: "Auth", params: undefined as any });
     };
 
+    // Animation values
+    const logoOpacity = useSharedValue(0);
+    const logoScale = useSharedValue(0.5);
+    const logoTranslateY = useSharedValue(-200);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: logoOpacity.value,
+        transform: [
+            { translateY: logoTranslateY.value },
+            { scale: logoScale.value },
+        ],
+    }));
+
+    useEffect(() => {
+        logoOpacity.value = withTiming(1, { duration: 1500 });
+        logoScale.value = withSpring(1, { damping: 10, stiffness: 100 });
+        logoTranslateY.value = withSpring(0, { damping: 10, stiffness: 100 });
+    }, []);
+
     return (
-        <View style={styles.container}>
+        <LogoBackground style={styles.container}>
             <StatusBar barStyle="dark-content" />
 
             {/* Logo */}
             <View style={styles.logoContainer}>
-                <Image
+                <Animated.Image
                     source={require("../../../../assets/Logos/matchna_logo_name-png.png")}
-                    style={styles.logoImage}
+                    style={[styles.logoImage, animatedStyle]}
                     resizeMode="contain"
                 />
             </View>
@@ -59,7 +79,7 @@ export default function LandingScreen() {
                     style={styles.getStartedButton}
                 />
             </View>
-        </View>
+        </LogoBackground>
     );
 }
 
@@ -69,8 +89,6 @@ export default function LandingScreen() {
 
 const createStyles = (theme: Theme) => StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: theme.colors.bg.surface,
         justifyContent: "center",
         alignItems: "center",
         padding: 24,
@@ -81,8 +99,8 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         alignItems: "center",
     },
     logoImage: {
-        width: 250,
-        height: 150,
+        width: 350,
+        height: 350,
     },
     buttonContainer: {
         width: "100%",

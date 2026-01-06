@@ -67,15 +67,16 @@ export default function App() {
       <ThemeProvider>
         <LocaleProvider>
           <ErrorBoundary>
-            <AuthProvider>
-              <MessageProvider>
-                <SafeAreaProvider>
-                  <NotificationProvider>
+            <NotificationProvider>
+              <AuthProvider>
+                <MessageProvider>
+                  <SafeAreaProvider>
+
                     <AppContent />
-                  </NotificationProvider>
-                </SafeAreaProvider>
-              </MessageProvider>
-            </AuthProvider>
+                  </SafeAreaProvider>
+                </MessageProvider>
+              </AuthProvider>
+            </NotificationProvider>
           </ErrorBoundary>
         </LocaleProvider>
       </ThemeProvider>

@@ -11,6 +11,13 @@ export const profilAr: ProfilTranslations = {
         french: "الفرنسية",
         english: "الإنجليزية",
         arabic: "العربية",
+        notifications: {
+            enabled: "تم تفعيل الإشعارات",
+            disabled: "تم تعطيل الإشعارات",
+            permissionsRequired: "الصلاحيات مطلوبة للإشعارات",
+            enableError: "خطأ في تفعيل الإشعارات",
+            disableError: "خطأ في تعطيل الإشعارات",
+        },
         errors: {
             loadFailed: "تعذر تحميل الإعدادات",
             saveFailed: "فشل في الحفظ",

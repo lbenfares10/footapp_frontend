@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "footappMobile",
+    "name": "Matchna",
     "slug": "myfootapp",
     "scheme": "myfootapp",
     "version": "1.0.0",
@@ -18,25 +18,10 @@
       "bundleIdentifier": "com.chyyy777.footapp",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "icon": "./assets/Logos/matchna_logo.png"
     },
     "android": {
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
-          "data": [
-            {
-              "scheme": "https",
-              "host": "footapp.vercel.app",
-              "pathPrefix": "/reset"
-            }
-          ]
-        }
-      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/Logos/matchna_logo.png",
         "backgroundColor": "#ffffff"

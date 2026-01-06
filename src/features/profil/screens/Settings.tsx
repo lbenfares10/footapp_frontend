@@ -20,7 +20,7 @@ export default function Settings() {
   const { expoPushToken, requestPermissions } = usePushNotifications();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const [notifications, setNotifications] = useState<boolean>(false);
+  const [notifications, setNotifications] = useState<boolean>(true);
 
   const isDarkMode = theme.isDark;
 
@@ -38,22 +38,34 @@ export default function Settings() {
   const toggleNotifications = useCallback(async (val: boolean) => {
     setNotifications(val);
 
-    if (val && user?.id) {
-      // Activer : demander permissions + token
-      try {
-        const token = await requestPermissions();
-        if (token) {
-          await updatePushToken(user.id, token);
-          toast.success('✅ Token push enregistré');
-        } else {
-          toast.error('Permissions nécessaires pour les notifications');
-          setNotifications(false); // Remettre à false si échec
+    if (user?.id) {
+      if (val) {
+        // Activer : demander permissions + token
+        try {
+          const token = await requestPermissions();
+          if (token) {
+            await updatePushToken(user.id, token);
+            toast.success(t.profil.settings.notifications.enabled);
+          } else {
+            toast.error(t.profil.settings.notifications.permissionsRequired);
+            setNotifications(false); // Remettre à false si échec
+            return;
+          }
+        } catch (error) {
+          toast.error(t.profil.settings.notifications.enableError + ': ' + error);
+          setNotifications(false);
           return;
         }
-      } catch (error) {
-        toast.error('Erreur activation notifs:' + error);
-        setNotifications(false);
-        return;
+      } else {
+        // Desactiver : supprimer token
+        try {
+          await updatePushToken(user.id, '');
+          toast.success(t.profil.settings.notifications.disabled);
+        } catch (error) {
+          toast.error(t.profil.settings.notifications.disableError + ': ' + error);
+          setNotifications(true);
+          return;
+        }
       }
     }
 

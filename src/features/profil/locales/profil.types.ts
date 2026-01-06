@@ -10,6 +10,13 @@ export interface ProfilTranslations {
         french: string;
         english: string;
         arabic: string;
+        notifications: {
+            enabled: string;
+            disabled: string;
+            permissionsRequired: string;
+            enableError: string;
+            disableError: string;
+        };
         errors: {
             loadFailed: string;
             saveFailed: string;

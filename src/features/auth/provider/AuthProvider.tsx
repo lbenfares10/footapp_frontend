@@ -6,6 +6,8 @@ import { jwtDecode } from "jwt-decode";
 import { getUserById, login, loginWithApple, loginWithGoogle, requestPasswordReset } from "../api";
 import { AuthResponse } from "../types/AuthResponse";
 import { useToast } from "../../../shared/toast/ToastProvider";
+import usePushNotifications from "../../../features/notifications/hooks/usePushNotifications";
+import { updatePushToken } from "../../search/api";
 
 type JwtPayload = {
   sub: string;  // c’est le "subject", ici = email
@@ -21,6 +23,7 @@ const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const { expoPushToken } = usePushNotifications();
   const [isLoading, setIsLoading] = useState(true);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
   const toast = useToast();
@@ -43,6 +46,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const profileCompleted = authResponse.profileCompleted;
     await setProfileCompleteAtStorage(profileCompleted);
     setIsProfileComplete(profileCompleted);
+
+    // Activer les notifications
+    if (expoPushToken) {
+      await updatePushToken(userId, expoPushToken);
+    }
   }
 
   // ---- Recharger la session au démarrage ----
