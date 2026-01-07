@@ -45,21 +45,26 @@ export function attachNotificationsHandlers(
 
     client.subscribe("/user/queue/notifications", (message: IMessage) => {
       try {
+        console.log("📨 Nouvelle notification WS reçue:", message.body);
         const dto = JSON.parse(message.body);
         const mapped = mapToInAppNotifications([dto]);
+        console.log("✅ Notification WS traitée:", mapped[0]?.title);
         onNew(mapped);
       } catch (e) {
-        console.log("❌ Erreur parsing notif WS:", e);
+        console.error("❌ Erreur parsing notif WS:", e);
+        console.error("❌ Message brut:", message.body);
       }
     });
   };
 
   client.onStompError = (frame: IFrame) => {
-    // Erreur STOMP gérée silencieusement - reconnexion automatique
+    console.error("❌ Erreur STOMP notifications:", frame.headers?.message || frame.body);
+    // Erreur STOMP - reconnexion automatique
   };
 
   client.onWebSocketError = (event: any) => {
-    // Erreur WebSocket gérée silencieusement - reconnexion automatique
+    console.error("❌ Erreur WebSocket notifications:", event);
+    // Erreur WebSocket - reconnexion automatique
   };
 }
 

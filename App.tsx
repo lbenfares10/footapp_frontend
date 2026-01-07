@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Platform } from "react-native";
 
 // Navigation
 import RootNavigator from "./src/app/navigation/RootNavigator";
@@ -23,10 +22,16 @@ import ErrorBoundary from "./src/shared/ui/errors/ErrorBoundary";
 import NetworkStatusBanner from "./src/shared/ui/errors/NetworkStatusBanner";
 import { navigationRef } from "./src/app/navigation/navigationRef";
 import usePushNotifications from "./src/features/notifications/hooks/usePushNotifications";
+import { useAuth } from "./src/features/auth/provider/AuthProvider";
+import { updatePushToken } from "./src/features/search/api";
+import { useToast } from "./src/shared/toast/ToastProvider";
 
 
 const AppContent = () => {
   const { theme, mode } = useTheme();
+  const { user, token } = useAuth(); // ✅ Récupérer aussi le token JWT
+  const toast = useToast();
+  const registeredTokensRef = useRef(new Set()); // ✅ Tracker des tokens déjà enregistrés
 
   const navigationTheme = useMemo(() => ({
     dark: mode === 'dark',
@@ -41,7 +46,32 @@ const AppContent = () => {
     fonts: DefaultTheme.fonts,
   }), [theme, mode]);
 
-  const pushToken = usePushNotifications();
+  const { expoPushToken } = usePushNotifications();
+
+  // 🔄 ENREGISTREMENT DU PUSH TOKEN LORSQU'IL EST DISPONIBLE (UNE SEULE FOIS)
+  useEffect(() => {
+    const registerToken = async () => {
+      if (expoPushToken && user?.id && token) {  // Vérifier user + token JWT
+        const tokenKey = `${user.id}-${expoPushToken}`; // Clé unique user-token
+
+        if (!registeredTokensRef.current.has(tokenKey)) {  // Éviter doublons
+          console.log("🔄 Enregistrement push token pour user:", user.id);
+          try {
+            await updatePushToken(user.id, expoPushToken);
+            registeredTokensRef.current.add(tokenKey); // Marquer comme enregistré
+            console.log("✅ Push token enregistré avec succès");
+          } catch (error) {
+            console.error("❌ Erreur enregistrement push token:", error);
+            toast.error("Erreur activation notifications push");
+          }
+        } else {
+          console.log("ℹ️ Push token déjà enregistré pour cet utilisateur");
+        }
+      }
+    };
+
+    registerToken();
+  }, [expoPushToken, user?.id, token]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -67,16 +97,16 @@ export default function App() {
       <ThemeProvider>
         <LocaleProvider>
           <ErrorBoundary>
-            <NotificationProvider>
-              <AuthProvider>
+            <AuthProvider>
+              <NotificationProvider>
                 <MessageProvider>
                   <SafeAreaProvider>
 
                     <AppContent />
                   </SafeAreaProvider>
                 </MessageProvider>
-              </AuthProvider>
-            </NotificationProvider>
+              </NotificationProvider>
+            </AuthProvider>
           </ErrorBoundary>
         </LocaleProvider>
       </ThemeProvider>

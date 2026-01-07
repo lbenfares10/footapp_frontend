@@ -21,6 +21,7 @@ export default function usePushNotifications() {
 
 
   useEffect(() => {
+    console.log("🚀 Initialisation notifications push");
 
     // 1️⃣ HANDLER EN PREMIER (affiche même app ouverte)
     Notifications.setNotificationHandler({
@@ -36,8 +37,15 @@ export default function usePushNotifications() {
     registerForPushNotificationsAsync().then(token => {
       if (token) {
         setExpoPushToken(token);
-        console.log('✅ Expo Push Token:', token);
+        console.log('✅ Expo Push Token généré:', token);
+        // Toast retiré - géré dans AppContent après enregistrement backend
+      } else {
+        console.error('❌ Échec génération push token');
+        // Toast retiré - pas d'erreur visible pour utilisateurs non connectés
       }
+    }).catch(error => {
+      console.error('❌ Erreur initialisation push:', error);
+      // Toast retiré - pas d'erreur visible pour utilisateurs non connectés
     });
 
     const subscription = Notifications.addNotificationResponseReceivedListener(response => {
@@ -109,7 +117,7 @@ export default function usePushNotifications() {
       console.log('🔍 Token data reçu:', tokenData);
       const token = tokenData.data;
       console.log('✅ Expo Push Token généré:', token);
-      toast.info('Inscription aux notifications réussie');
+      // Toast retiré - géré dans AppContent après enregistrement backend
       return token;
     } catch (error) {
       console.log('❌ ERREUR getExpoPushTokenAsync:', error);

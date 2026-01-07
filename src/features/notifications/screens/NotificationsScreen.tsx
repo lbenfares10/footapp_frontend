@@ -1,13 +1,14 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 
 import { useNotifications } from "../services/NotificationProvider";
 import { useTheme } from "../../../shared/theme/provider";
@@ -15,6 +16,7 @@ import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { InAppNotification } from "../../../data/types/InAppNotification";
 import { useToast } from "../../../shared/toast/ToastProvider";
+
 export const NotificationsScreen: React.FC = () => {
   const {
     notifications,
@@ -22,6 +24,7 @@ export const NotificationsScreen: React.FC = () => {
     markAllAsRead,
     deleteNotification,
     deleteAllNotifications,
+    loadFromBackend,
   } = useNotifications();
 
   const { theme } = useTheme();
@@ -29,19 +32,58 @@ export const NotificationsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 🔄 FORCER RECHARGEMENT QUAND LE SCREEN SE MONTE
+  useFocusEffect(
+    useCallback(() => {
+      const loadNotifications = async () => {
+        console.log("📱 NotificationsScreen: focus - rechargement notifications");
+        try {
+          await loadFromBackend();
+        } catch (error) {
+          console.error("❌ Erreur rechargement notifications screen:", error);
+        }
+      };
+      loadNotifications();
+    }, [loadFromBackend])
+  );
 
   const handlePressNotification = useCallback(
     (notif: InAppNotification) => {
       markAsRead(notif.id);
       if (notif.target?.screen) {
-        navigation.navigate("Search", {
-          screen: notif.target.screen,
-          params: notif.target.params ?? {},
-        });
+        // ✅ CORRECTION NAVIGATION: utiliser le bon stack selon le screen
+        if (notif.target.screen === 'MatchDetails') {
+          navigation.navigate('MyMatches', {
+            screen: 'MatchDetails',
+            params: notif.target.params ?? {},
+          });
+        } else {
+          navigation.navigate("Search", {
+            screen: notif.target.screen,
+            params: notif.target.params ?? {},
+          });
+        }
       }
     },
     [markAsRead, navigation]
   );
+
+  // 🔄 PULL-TO-REFRESH
+  const onRefresh = useCallback(async () => {
+    console.log("🔄 Pull-to-refresh notifications");
+    setRefreshing(true);
+    try {
+      await loadFromBackend();
+      toast.success("Notifications actualisées");
+    } catch (error) {
+      console.error("❌ Erreur refresh notifications:", error);
+      toast.error("Erreur de rafraîchissement");
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadFromBackend, toast]);
 
   const handleDeleteNotification = useCallback(
     (notif: InAppNotification) => {
@@ -109,6 +151,14 @@ export const NotificationsScreen: React.FC = () => {
         data={notifications}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.colors.accent.default]}
+            tintColor={theme.colors.accent.default}
+          />
+        }
         ListEmptyComponent={
           <Text style={styles.empty}>
             {t.notifications.screen.emptyState}

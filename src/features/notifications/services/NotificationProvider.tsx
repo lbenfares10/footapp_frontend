@@ -56,12 +56,30 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [userId]);
 
-  // Charge les notifications au démarrage
+  // Charge les notifications au démarrage + rechargement forcé
   useEffect(() => {
     if (userId) {
-      loadFromBackend();
+      console.log("🔄 Chargement initial des notifications pour user:", userId);
+      loadFromBackend().catch((error) => {
+        console.error("❌ Erreur chargement initial notifications:", error);
+        toast.error("Erreur chargement notifications");
+      });
     }
   }, [userId, loadFromBackend]);
+
+  // 🔄 RECHARGEMENT FORCÉ À CHAQUE OUVERTURE D'APP
+  useEffect(() => {
+    if (userId && openedAt) {
+      console.log("🚀 App ouverte à", new Date(openedAt).toISOString(), "- rechargement notifications");
+      const timer = setTimeout(() => {
+        loadFromBackend().catch((error) => {
+          console.error("❌ Erreur rechargement notifications:", error);
+        });
+      }, 1000); // Petit délai pour laisser l'app s'initialiser
+
+      return () => clearTimeout(timer);
+    }
+  }, [userId, openedAt, loadFromBackend]);
 
   // ici, showNotification ne crée rien, il peut juste forcer un refresh si tu veux
   const showNotification: NotificationContextValue["showNotification"] =
@@ -129,13 +147,20 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Connexion WebSocket notifications
   useEffect(() => {
-    if (!userId || !token) return;
+    if (!userId || !token) {
+      console.log("⚠️ WS NOTIF: pas de userId ou token, skip connexion");
+      return;
+    }
+
+    console.log("🔌 WS NOTIF: Initialisation connexion pour user:", userId);
 
     const client = createNotificationsClient(token);
 
     attachNotificationsHandlers(client, (newNotifs) => {
+      console.log("📨 WS NOTIF: Réception de", newNotifs.length, "nouvelle(s) notification(s)");
       setNotifications((prev) => {
         const merged = [...newNotifs, ...prev];
+        console.log("📊 WS NOTIF: Total notifications après merge:", merged.length);
 
         // Auto-hide bannières après 5s (sans toucher à read)
         newNotifs.forEach((n) => {
@@ -153,9 +178,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     console.log("[WS NOTIF] Activation du client STOMP");
-    client.activate(); // 👈 IMPORTANT
-
-    stompClientRef.current = client;
+    try {
+      client.activate(); // 👈 IMPORTANT
+      stompClientRef.current = client;
+      console.log("✅ WS NOTIF: Client activé avec succès");
+    } catch (error) {
+      console.error("❌ WS NOTIF: Erreur activation client:", error);
+      toast.error("Erreur connexion notifications temps réel");
+    }
 
     return () => {
       if (stompClientRef.current) {

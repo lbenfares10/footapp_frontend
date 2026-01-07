@@ -24,9 +24,9 @@ export default function UserStatsCard({ user }: UserStatsCardProps) {
                 <Text style={styles.statLabel}>{t.profil.profile.cityLabel}</Text>
             </View>
             <View style={styles.statDivider} />
-            <View style={styles.levelItem}>
+            <View style={styles.levelItem} >
                 <Ionicons name="star" style={styles.statIcon} />
-                <Text style={styles.statValue}>{getNiveauLabel(user?.niveauJeu, t)}</Text>
+                <Text style={styles.statValue} numberOfLines={1}>{getNiveauLabel(user?.niveauJeu, t)}</Text>
                 <Text style={styles.statLabel}>{t.profil.profile.levelLabel}</Text>
             </View>
             <View style={styles.statDivider} />
@@ -67,7 +67,7 @@ const createStyles = (theme: Theme) =>
         },
         levelItem: {
             alignItems: 'center',
-            flex: 1.3,
+            flex: 1.4,
         },
         statValue: {
             fontSize: 12,
