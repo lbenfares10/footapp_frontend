@@ -208,13 +208,30 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
 
   // Thème de l'application pour les styles dynamiques
   const { theme } = useTheme();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   /* ---------------------------------------------------------------------- */
   /*                           Callbacks & Logique                         */
   /* ---------------------------------------------------------------------- */
+
+  /**
+   * Helper pour obtenir le label de devise selon la langue actuelle
+   * @param currency - Objet devise
+   * @returns Le label dans la langue appropriée
+   */
+  const getCurrencyLabel = (currency: typeof SUPPORTED_CURRENCIES[0]) => {
+    switch (language) {
+      case 'en':
+        return currency.labelEn;
+      case 'ar':
+        return currency.labelAr;
+      case 'fr':
+      default:
+        return currency.labelFr;
+    }
+  };
 
   /**
    * Calcule la progression du formulaire en temps réel
@@ -564,6 +581,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       };
 
       if (isEditMode) {
+        console.log("Mise à jour du match", body);
         await updateMatch(initialMatch.id, body as UpdateMatchBody, { createurId });
         toast.success(t.publish.form.success.matchUpdated);
       } else {
@@ -827,7 +845,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
                 }}
               >
                 <Text style={{ color: theme.colors.text.primary, fontSize: 14 }}>
-                  {SUPPORTED_CURRENCIES.find(c => c.code === currency)?.labelFr || currency} ({currency})
+                  {getCurrencyLabel(SUPPORTED_CURRENCIES.find(c => c.code === currency)!) || currency} ({currency})
                 </Text>
                 <Ionicons name="chevron-down" size={16} color={theme.colors.text.secondary} />
               </TouchableOpacity>
@@ -842,7 +860,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
                 <View style={styles.modalOverlay}>
                   <View style={styles.modalContent}>
                     <View style={styles.modalHeader}>
-                      <Text style={styles.modalTitle}>Sélectionner une devise</Text>
+                    <Text style={styles.modalTitle}>{t.publish.form.labels.selectCurrency}</Text>
                       <TouchableOpacity onPress={() => setShowCurrencyModal(false)}>
                         <Ionicons name="close" size={24} color={theme.colors.text.primary} />
                       </TouchableOpacity>
@@ -862,7 +880,7 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
                             styles.currencyItemText,
                             currency === item.code && styles.currencyItemTextSelected
                           ]}>
-                            {item.labelFr} ({item.code})
+                            {getCurrencyLabel(item)} ({item.code})
                           </Text>
                           {currency === item.code && (
                             <Ionicons name="checkmark" size={20} color={theme.colors.accent.default} />

@@ -25,6 +25,8 @@ export interface PublishTranslations {
             askPlayers: string;
             autoAccept: string;
             participate: string;
+            currency: string;
+            selectCurrency: string;
         };
         placeholders: {
             city: string;

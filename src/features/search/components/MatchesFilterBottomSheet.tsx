@@ -82,7 +82,7 @@ export const MatchesFilterBottomSheet = forwardRef<BottomSheet, Props>(
                     ? t.search.filters.allPrices
                     : value === 0
                       ? t.search.filters.free
-                      : `${value}${t.search.filters.euro}`;
+                      : `${value}`;
                 return (
                   <Pressable
                     key={idx}
@@ -143,6 +143,7 @@ const createStyles = (theme: Theme) =>
     content: {
       flex: 1,
       padding: 16,
+      paddingBottom : "35%",
       backgroundColor: theme.colors.bg.surface,
     },
     title: {
@@ -160,7 +161,7 @@ const createStyles = (theme: Theme) =>
     },
     chipsRow: { flexDirection: "row", flexWrap: "wrap" },
     chip: {
-      paddingHorizontal: 10,
+      paddingHorizontal: 8,
       paddingVertical: 6,
       borderRadius: 16,
       borderWidth: 1,

@@ -109,10 +109,15 @@ export async function updateMatch(
   params: { createurId: number }
 ) {
   try {
+    console.log("Mise à jour du match avec le corps:", body, "et les params:", params);
     const { data } = await http.put(`/api/matches/${matchId}`, body, { params });
+    console.log("Réponse de la mise à jour du match:", data);
     return data;
   } catch (error: any) {
     console.error("Erreur lors de la modification du match:", error);
     throw new Error(getHttpErrorMessage(error, "Impossible de modifier le match"));
+  }finally{
+    console.log("updateMatch terminé");
+
   }
 }
