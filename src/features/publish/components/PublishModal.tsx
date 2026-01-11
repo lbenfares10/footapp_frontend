@@ -105,6 +105,14 @@ export default function PublishModal({
     // État pour déclencher le reset du formulaire
     const [resetTrigger, setResetTrigger] = useState(0);
 
+    // Wrapper pour onSuccess qui reset aussi le formulaire
+    const handleSuccess = () => {
+        // Incrémente resetTrigger pour vider les champs du formulaire
+        setResetTrigger(prev => prev + 1);
+        // Appelle le onSuccess original (resetForm dans Publish.tsx)
+        onSuccess();
+    };
+
     // Valeur partagée pour mémoriser la position de départ du geste
     const startY = useSharedValue(0);
 
@@ -258,7 +266,7 @@ export default function PublishModal({
             <MatchForm
                 initialMatch={initialMatch}
                 terrainData={terrainData || defaultTerrain}
-                onSuccess={onSuccess}
+                onSuccess={handleSuccess}
                 onFormFocus={onFormFocus}
                 onProgressUpdate={onProgressUpdate}
                 resetTrigger={resetTrigger}

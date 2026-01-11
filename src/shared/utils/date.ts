@@ -36,12 +36,31 @@ export function toLocalDateTimeString(dateIso: string): string {
   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 }
 
+/**
+ * Parse une date du backend en s'assurant qu'elle est traitée comme UTC.
+ * Les dates du backend peuvent être envoyées sans 'Z' mais doivent être interprétées comme UTC.
+ *
+ * @param dateString - Chaîne de date du backend
+ * @returns Objet Date correctement parsé
+ */
+export function parseBackendDate(dateString: string): Date {
+  if (!dateString) return new Date();
+
+  // Si la date se termine par 'Z', c'est déjà UTC
+  if (dateString.endsWith('Z')) {
+    return new Date(dateString);
+  }
+
+  // Sinon, on ajoute 'Z' pour forcer l'interprétation comme UTC
+  return new Date(dateString + 'Z');
+}
+
 /** Formate une date ISO en une chaîne lisible.
- * 
+ *
  * - Si la date est celle d'aujourd'hui, renvoie seulement l'heure (ex: "14:32:10").
  * - Sinon, renvoie uniquement la date (ex: "19/10/2025").
  * - Si aucune date n’est fournie, renvoie une chaîne vide.
- * 
+ *
  * @param iso - Chaîne de date au format ISO (ex: "2025-10-19T12:30:00Z").
  * @returns Une chaîne formatée représentant l’heure ou la date.
  */
@@ -49,8 +68,8 @@ export function formatTime(iso?: string | null): string {
   // Si aucune date n'est passée (null ou undefined), on retourne une chaîne vide
   if (!iso) return "";
 
-  // On crée un objet Date à partir de la chaîne ISO
-  const d = new Date(iso);
+  // On crée un objet Date à partir de la chaîne ISO, en s'assurant qu'elle est traitée comme UTC
+  const d = parseBackendDate(iso);
 
   // On récupère la date actuelle pour comparaison
   const n = new Date();
@@ -90,7 +109,7 @@ export const formatDate = (dateString: string, dateTranslations?: {
   invalidDate: string;
 }) => {
   try {
-    const date = new Date(dateString);
+    const date = parseBackendDate(dateString);
 
     // Vérifier si la date est valide
     if (isNaN(date.getTime())) {
@@ -143,7 +162,7 @@ export const formatMessageDate = (dateString: string, dateTranslations: {
   format: string;
 }): string => {
   try {
-    const date = new Date(dateString);
+    const date = parseBackendDate(dateString);
 
     if (dateString === '') return '';
 

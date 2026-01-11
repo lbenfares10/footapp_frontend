@@ -26,6 +26,7 @@ import { useMessages } from "../provider/MessageProvider";
 import KeyboardLayout from "../../../shared/ui/KeyboardLayout";
 import { Message } from "../../../data/dto/Message";
 import { useToast } from "../../../shared/toast/ToastProvider";
+import { parseBackendDate } from "../../../shared/utils/date";
 
 type MessagesRouteProp = RouteProp<ChatStackParamList, "Messages">;
 
@@ -372,16 +373,29 @@ export default function Messages() {
           onEndReachedThreshold={0.3} // Déclenche loadMore à 30% de la fin
           ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.colors.accent.default} /> : null}
           keyExtractor={(item, index) => item.id ? `msg-${item.id}` : `temp-${index}-${Date.now()}`}
-          renderItem={({ item }) => (
-            <Bubble
-              text={item.content}
-              time={new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
-              mine={item.senderId === currentUser?.id}
-              senderName={item.senderName}
-              avatarUrl={item.senderAvatar}
-              senderId={item.senderId}
-            />
-          )}
+          renderItem={({ item }) => {
+            const parsedDate = parseBackendDate(item.sentAt);
+            const timeString = parsedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+            console.log('🔍 Message debug après correction:', {
+              sentAt: item.sentAt,
+              parsedDate: parsedDate,
+              localTimeString: timeString,
+              utcTimeString: parsedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }),
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            });
+
+            return (
+              <Bubble
+                text={item.content}
+                time={timeString}
+                mine={item.senderId === currentUser?.id}
+                senderName={item.senderName}
+                avatarUrl={item.senderAvatar}
+                senderId={item.senderId}
+              />
+            );
+          }}
           contentContainerStyle={styles.listContent}
           keyboardShouldPersistTaps="handled" // Permet de cliquer sur les messages même avec le clavier ouvert
           keyboardDismissMode="on-drag" // Ferme le clavier lors du scroll

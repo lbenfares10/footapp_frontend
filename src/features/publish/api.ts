@@ -12,17 +12,17 @@ export type CreateMatchBody = {
   hasBallon: boolean;                             // true si créateur a ballon
   description: string;                         // Description ajoutée par l'utilisateur
   terrain: Omit<Terrain, 'id'>;               // ✅ Utilise le type Terrain
+  autoAccept?: boolean;
+  participe: boolean;
 };
 
 export type UpdateMatchBody = CreateMatchBody;
 
 // ✅ Créer un match
 export async function createMatch(
-  body: CreateMatchBody,
-  params: { createurId: number; autoAccept: boolean; participe: boolean }
-) {
+  body: CreateMatchBody,) {
   try {
-    const { data } = await http.post(`/api/matches`, body, { params });
+    const { data } = await http.post(`/api/matches`, body);
     return data;
   } catch (error: any) {
     console.error("Erreur lors de la création du match:", error);
@@ -56,6 +56,20 @@ export async function getTerrainsByVille(ville: string): Promise<Terrain[]> {
     throw new Error(getHttpErrorMessage(error, `Impossible de charger les terrains de ${ville}`));
   }
 }
+
+// ✅ Récupérer les terrains par rayon géographique (par défaut 50km)
+export async function getTerrainsInRadius(lat: number, lon: number): Promise<Terrain[]> {
+  try {
+    const { data } = await http.get(
+      `/api/terrains/radius?lat=${lat}&lon=${lon}`
+    );
+    return data || [];
+  } catch (error: any) {
+    console.error(`Erreur chargement terrains (lat:${lat}, lon:${lon}):`, error);
+    return []; 
+  }
+}
+
 
 // ✅ Récupérer un terrain par ID
 export async function getTerrainById(id: number): Promise<Terrain> {
@@ -105,12 +119,10 @@ export async function deleteTerrain(id: number): Promise<void> {
 
 export async function updateMatch(
   matchId: number,
-  body: UpdateMatchBody,
-  params: { createurId: number }
-) {
+  body: UpdateMatchBody,) {
   try {
-    console.log("Mise à jour du match avec le corps:", body, "et les params:", params);
-    const { data } = await http.put(`/api/matches/${matchId}`, body, { params });
+    console.log("Mise à jour du match avec le corps:", body);
+    const { data } = await http.put(`/api/matches/${matchId}`, body);
     console.log("Réponse de la mise à jour du match:", data);
     return data;
   } catch (error: any) {

@@ -72,6 +72,17 @@ export const publishAr: PublishTranslations = {
             touchToPlace: "لمس الخريطة لوضع الملعب",
             searching: "البحث عن الملاعب...",
         },
+        buttons: {
+            searchHere: "البحث عن ملاعب حول هذه المنطقة",
+            searchHereHint: "اضغط للبحث عن ملاعب كرة قدم قرب موقع الخريطة الحالي",
+            myLocation: "توسيط الخريطة على موقع GPS الخاص بي",
+            myLocationHint: "اضغط لنقل الخريطة إلى موقعك الحالي",
+            addTerrain: "إضافة ملعب مخصص",
+            addTerrainHint: "اضغط لوضع ملعب مخصص على الخريطة",
+            validateTerrain: "تأكيد الملعب المحدد",
+            validateTerrainHint: "اضغط لتأكيد وضع الملعب",
+            searching: "جارٍ البحث",
+        },
         alerts: {
             locationDenied: {
                 title: "تم رفض الإذن",
@@ -99,6 +110,24 @@ export const publishAr: PublishTranslations = {
         permissionDenied: {
             title: "تم رفض الإذن",
             message: "فعل الموقع لاستخدام هذه الميزة.",
+        },
+    },
+    tutorial: {
+        title: "دليل الأزرار",
+        buttonText: "فهمت",
+        steps: {
+            searchHere: {
+                title: "البحث هنا",
+                description: "يبحث عن ملاعب كرة قدم حول موقع الخريطة الحالي",
+            },
+            myLocation: {
+                title: "موقعي",
+                description: "يوسّط الخريطة على موقع GPS الحالي الخاص بك",
+            },
+            addTerrain: {
+                title: "إضافة ملعب",
+                description: "يسمح بوضع ملعب مخصص على الخريطة",
+            },
         },
     },
 };

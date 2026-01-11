@@ -104,6 +104,9 @@ export default function Publish({ route, navigation }: Props) {
   // Valeur animée pour la position verticale du modal (gestion des gestes)
   const translateY = useSharedValue(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
 
+  // État pour déclencher le reset de la carte
+  const [mapResetTrigger, setMapResetTrigger] = useState(0);
+
 
 
   // Thème de l'application pour les styles dynamiques
@@ -203,6 +206,7 @@ export default function Publish({ route, navigation }: Props) {
       // Sinon, on remet les états à zéro
       setTerrainData(null);  // Suppression des données de terrain
       setAddMode(false);     // Désactivation du mode ajout
+      setMapResetTrigger(prev => prev + 1); // Reset de la carte
       // Animation du modal vers la position par défaut avec ressort
       translateY.value = withSpring(SCREEN_HEIGHT - SNAP_POINTS.DEFAULT);
     }
@@ -260,6 +264,7 @@ export default function Publish({ route, navigation }: Props) {
           onToggleAddMode={setAddMode}
           translateY={translateY}
           initialMatch={initialMatch}
+          resetTrigger={mapResetTrigger}
         />
 
         {/* ------------------------------------------------------------------ */}

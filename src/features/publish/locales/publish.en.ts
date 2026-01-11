@@ -72,6 +72,17 @@ export const publishEn: PublishTranslations = {
             touchToPlace: "Touch the map to place the field",
             searching: "Searching for fields...",
         },
+        buttons: {
+            searchHere: "Search for fields around this area",
+            searchHereHint: "Tap to search for soccer fields near the current map location",
+            myLocation: "Center map on my GPS location",
+            myLocationHint: "Tap to move the map to your current location",
+            addTerrain: "Add custom field",
+            addTerrainHint: "Tap to place a custom field on the map",
+            validateTerrain: "Validate selected field",
+            validateTerrainHint: "Tap to confirm field placement",
+            searching: "Searching",
+        },
         alerts: {
             locationDenied: {
                 title: "Permission denied",
@@ -99,6 +110,24 @@ export const publishEn: PublishTranslations = {
         permissionDenied: {
             title: "Permission denied",
             message: "Enable location to use this feature.",
+        },
+    },
+    tutorial: {
+        title: "Button Guide",
+        buttonText: "Got it",
+        steps: {
+            searchHere: {
+                title: "Search here",
+                description: "Search for soccer fields around the current map location",
+            },
+            myLocation: {
+                title: "My location",
+                description: "Center the map on your current GPS location",
+            },
+            addTerrain: {
+                title: "Add field",
+                description: "Allows you to place a custom field on the map",
+            },
         },
     },
 };

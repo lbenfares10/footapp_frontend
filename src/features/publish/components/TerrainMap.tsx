@@ -1,20 +1,22 @@
 import React, { useCallback, useRef, useState, useMemo, useEffect } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Platform, Keyboard, ActivityIndicator, Dimensions } from "react-native";
 import MapView, { Marker } from "react-native-maps";
-import Animated, { useAnimatedStyle, SharedValue, withTiming, withSpring, FadeInUp, FadeOutUp } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, SharedValue, withTiming, withSpring, FadeInUp, FadeOutUp, FadeOut } from "react-native-reanimated";
 import Icon from "react-native-vector-icons/Feather";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { parseFullAddress, getTerrainLabel } from "../services/address";
 import { createBoundingBox, reverseGeocode, searchSoccerPitches } from "../services/osm";
 import { filterCloseTerrains } from "../services/terrainUtils";
 import CountrySearch from "../components/CountrySearsh";
 import CitySearch from "../components/CitySearsh";
-import { getTerrainsByVille } from "../api";
+import { getTerrainsByVille, getTerrainsInRadius } from "../api";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
-import { geocodeCityByCountry } from "../../geo/geocodeville";
+import { useAuth } from "../../auth/provider/AuthProvider";
+import { geocodeCityByName, geocodeCityByCountry } from "../../geo/geocodeville";
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -29,6 +31,7 @@ export type TerrainDetails = {
 };
 
 import { EditMatchParams } from "../../../data/types/EditMatchParams";
+const DEFAULT_LOCATION = { latitude: 48.864716, longitude: 2.349014 }; // Paris
 
 export type Props = {
   userLocation: Coord | null;
@@ -37,6 +40,7 @@ export type Props = {
   onToggleAddMode: (add: boolean) => void;
   translateY?: SharedValue<number>;
   initialMatch?: EditMatchParams;
+  resetTrigger?: number; // Déclencheur de reset pour nettoyer la carte
 };
 
 export default function TerrainMap({
@@ -46,6 +50,7 @@ export default function TerrainMap({
   addMode,
   onToggleAddMode,
   translateY,
+  resetTrigger,
 }: Props) {
   // --- ÉTATS ---
   const [terrains, setTerrains] = useState<Terrain[]>([]);
@@ -57,13 +62,15 @@ export default function TerrainMap({
   const [, setVille] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [customPin, setCustomPin] = useState<Coord | null>(null);
-  const [mapCenter, setMapCenter] = useState<Coord | null>(userLocation);
+  const [mapCenter, setMapCenter] = useState<Coord>( userLocation || DEFAULT_LOCATION);
   const [tempMessage, setTempMessage] = useState<string>("");
+  const [showTutorial, setShowTutorial] = useState(false);
 
   const mapRef = useRef<MapView>(null);
   const { theme } = useTheme();
   const { t } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // Calcul de selectedTerrain basé sur initialMatch
@@ -103,6 +110,84 @@ export default function TerrainMap({
     }
   }, [selectedTerrain]); // Se déclenche quand selectedTerrain change
 
+  // Effet pour vérifier si le tutoriel doit être affiché
+  useEffect(() => {
+    const checkTutorialStatus = async () => {
+      try {
+        const tutorialSeen = await AsyncStorage.getItem('terrainMapTutorialSeen');
+        if (!tutorialSeen) {
+          setShowTutorial(true);
+        }
+      } catch (error) {
+        console.warn('Erreur lors de la vérification du tutoriel:', error);
+      }
+    };
+
+    checkTutorialStatus();
+  }, []);
+
+  // Effet pour initialiser la carte avec la ville de l'utilisateur
+  // 2. Logique de positionnement
+  useEffect(() => {
+    // CAS A : GPS activé
+    if (userLocation) {
+      setMapCenter(userLocation);
+      mapRef.current?.animateToRegion({
+        ...userLocation,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
+      }, 1000);
+    }
+    // CAS B : Ville du profil
+    else if (user?.ville) {
+      geocodeCityByName(user.ville).then(result => {
+        const target = result
+          ? { latitude: result.latitude, longitude: result.longitude }
+          : DEFAULT_LOCATION; // Repli sur default si ville introuvable
+
+        setMapCenter(target);
+        mapRef.current?.animateToRegion({
+          ...target,
+          latitudeDelta: 0.1,
+          longitudeDelta: 0.1,
+        }, 1000);
+      }).catch(() => {
+        // En cas d'erreur API, on reste sur la valeur par défaut (déjà initialisée)
+      });
+    }
+  }, [userLocation, user?.ville]);
+
+  // Effet pour gérer le reset de la carte
+  useEffect(() => {
+    if (resetTrigger && resetTrigger > 0) {
+      // Vider les terrains affichés
+      setTerrains([]);
+      // Remettre les champs de recherche à zéro
+      setCountryCode("");
+      setSearchCountry("");
+      setSearchCity("");
+      setCustomPin(null);
+      // Remettre la vue par défaut
+      setMapCenter(userLocation || DEFAULT_LOCATION);
+      mapRef.current?.animateToRegion({
+        ...(userLocation || DEFAULT_LOCATION),
+        latitudeDelta: 0.1,
+        longitudeDelta: 0.1,
+      }, 1000);
+    }
+  }, [resetTrigger, userLocation]);
+
+  // Fonction pour masquer le tutoriel
+  const dismissTutorial = useCallback(async () => {
+    try {
+      await AsyncStorage.setItem('terrainMapTutorialSeen', 'true');
+      setShowTutorial(false);
+    } catch (error) {
+      console.warn('Erreur lors de la sauvegarde du statut du tutoriel:', error);
+      setShowTutorial(false); // Masquer quand même en cas d'erreur
+    }
+  }, []);
+
 
   // Fonction pour afficher un message temporaire avec animation
   const showTempMessage = useCallback((message: string) => {
@@ -118,16 +203,14 @@ export default function TerrainMap({
       const bbox = createBoundingBox(location, 0.05);
       const osmList = await searchSoccerPitches(bbox);
       allTerrains.push(...osmList);
-
-      if (villeName) {
         try {
-          const dbTerrains = await getTerrainsByVille(villeName);
+          const dbTerrains = await getTerrainsInRadius(location.latitude, location.longitude);
           const validTerrains = dbTerrains.filter(t => t.latitude != null && t.longitude != null);
           allTerrains.push(...validTerrains);
         } catch (error) {
           toast.warning("Pas de terrains DB");
         }
-      }
+      
       if (allTerrains.length === 0) {
         toast.warning("Aucun terrain trouvé. Zoomez ou changez de zone.");
       }
@@ -242,8 +325,7 @@ export default function TerrainMap({
         ref={mapRef}
         style={styles.map}
         initialRegion={{
-          latitude: userLocation?.latitude || 48.864716,
-          longitude: userLocation?.longitude || 2.349014,
+          ...DEFAULT_LOCATION,
           latitudeDelta: 0.1,
           longitudeDelta: 0.1,
         }}
@@ -357,10 +439,16 @@ export default function TerrainMap({
             style={styles.fabButton}
             onPress={searchHere}
             disabled={loading}
+            accessibilityLabel={loading ? t.publish.map.buttons.searching : t.publish.map.buttons.searchHere}
+            accessibilityHint={t.publish.map.buttons.searchHereHint}
           >
             {
               loading ?
-                <ActivityIndicator color={theme.colors.accent.onAccent} size="small" /> :
+                <ActivityIndicator
+                  color={theme.colors.accent.onAccent}
+                  size="small"
+                  accessibilityLabel={t.publish.map.buttons.searching}
+                /> :
                 <Icon name="target" size={20} color={theme.colors.accent.onAccent} />
             }
           </TouchableOpacity>
@@ -369,6 +457,8 @@ export default function TerrainMap({
           <TouchableOpacity
             style={styles.fabButton}
             onPress={centerOnUser}
+            accessibilityLabel={t.publish.map.buttons.myLocation}
+            accessibilityHint={t.publish.map.buttons.myLocationHint}
           >
             <Icon name="navigation" size={20} color={theme.colors.accent.onAccent} />
           </TouchableOpacity>
@@ -383,6 +473,8 @@ export default function TerrainMap({
               const newAddMode = !addMode;
               onToggleAddMode(newAddMode);
             }}
+            accessibilityLabel={addMode ? t.publish.map.buttons.validateTerrain : t.publish.map.buttons.addTerrain}
+            accessibilityHint={addMode ? t.publish.map.buttons.validateTerrainHint : t.publish.map.buttons.addTerrainHint}
           >
             <Icon
               name={addMode ? "check" : "plus"}
@@ -391,6 +483,57 @@ export default function TerrainMap({
             />
           </TouchableOpacity>
         </Animated.View>
+
+        {/* Tutoriel d'introduction */}
+        {showTutorial && (
+          <Animated.View
+            entering={FadeInUp.springify()}
+            exiting={FadeOut}
+            style={styles.tutorialOverlay}
+            pointerEvents="auto"
+          >
+            <View style={styles.tutorialContent}>
+              <Text style={styles.tutorialTitle}>{t.publish.tutorial.title}</Text>
+
+              <View style={styles.tutorialStep}>
+                <Icon name="target" size={24} color={theme.colors.accent.default} />
+                <View style={styles.tutorialTextContainer}>
+                  <Text style={styles.tutorialStepTitle}>{t.publish.tutorial.steps.searchHere.title}</Text>
+                  <Text style={styles.tutorialStepDescription}>
+                    {t.publish.tutorial.steps.searchHere.description}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.tutorialStep}>
+                <Icon name="navigation" size={24} color={theme.colors.accent.default} />
+                <View style={styles.tutorialTextContainer}>
+                  <Text style={styles.tutorialStepTitle}>{t.publish.tutorial.steps.myLocation.title}</Text>
+                  <Text style={styles.tutorialStepDescription}>
+                    {t.publish.tutorial.steps.myLocation.description}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.tutorialStep}>
+                <Icon name="plus" size={24} color={theme.colors.accent.default} />
+                <View style={styles.tutorialTextContainer}>
+                  <Text style={styles.tutorialStepTitle}>{t.publish.tutorial.steps.addTerrain.title}</Text>
+                  <Text style={styles.tutorialStepDescription}>
+                    {t.publish.tutorial.steps.addTerrain.description}
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.tutorialButton}
+                onPress={dismissTutorial}
+              >
+                <Text style={styles.tutorialButtonText}>{t.publish.tutorial.buttonText}</Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        )}
       </View>
     </View>
   );
@@ -472,5 +615,72 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   },
   disabled: {
     opacity: 0.6,
+  },
+
+  // Tutorial
+  tutorialOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 200,
+  },
+  tutorialContent: {
+    backgroundColor: theme.colors.bg.surface,
+    borderRadius: 16,
+    padding: 24,
+    margin: 20,
+    maxWidth: 320,
+    width: '90%',
+    shadowColor: theme.colors.shadow.default,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  tutorialTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: theme.colors.text.primary,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  tutorialStep: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+    paddingVertical: 8,
+  },
+  tutorialTextContainer: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  tutorialStepTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.colors.text.primary,
+    marginBottom: 4,
+  },
+  tutorialStepDescription: {
+    fontSize: 14,
+    color: theme.colors.text.secondary,
+    lineHeight: 18,
+  },
+  tutorialButton: {
+    backgroundColor: theme.colors.accent.default,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  tutorialButtonText: {
+    color: theme.colors.accent.onAccent,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

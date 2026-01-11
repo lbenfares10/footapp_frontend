@@ -472,11 +472,11 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
               selectedTime.getHours(),
               selectedTime.getMinutes()
             );
-            const adjustedDate = adjustDate(finalDateTime)
+            const adjustedDate = finalDateTime
             setDate(adjustedDate);
           } else {
             // Si pas d'heure sélectionnée, garde juste la date
-            const adjustedDate = adjustDate(selectedDate)
+            const adjustedDate = selectedDate
             setDate(adjustedDate);
           }
         },
@@ -562,9 +562,20 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
         throw new Error("Utilisateur non reconnu pour créer le Match.");
       }
 
+      // Formater la date locale sans conversion UTC
+      const formatLocalDateTime = (date: Date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+      };
+
       // Construction du corps de la requête avec typage strict
       const body: CreateMatchBody = {
-        dateHeure: date.toISOString(), // Conversion en format ISO
+        dateHeure: formatLocalDateTime(date), // Envoie l'heure locale choisie directement
         format,
         nbJoueursMax: Number(nbJoueursMax),
         prixParPersonne: isPaid ? Number(pricePerPerson) : 0,
@@ -578,19 +589,18 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
           latitude: terrainData.latitude,
           longitude: terrainData.longitude
         },
+        autoAccept,
+        participe,
       };
 
       if (isEditMode) {
         console.log("Mise à jour du match", body);
-        await updateMatch(initialMatch.id, body as UpdateMatchBody, { createurId });
+        await updateMatch(initialMatch.id, body as UpdateMatchBody);
         toast.success(t.publish.form.success.matchUpdated);
       } else {
         console.log("Création du match", body);
-        await createMatch(body, {
-          createurId,
-          autoAccept,
-          participe
-        });
+        await createMatch(body
+        );
         toast.success(t.publish.form.success.matchCreated);
       }
       onSuccess(); // Callback de succès (fermeture modal, reset, etc.)

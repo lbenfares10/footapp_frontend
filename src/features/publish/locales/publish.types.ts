@@ -71,6 +71,17 @@ export interface PublishTranslations {
             touchToPlace: string;
             searching: string;
         };
+        buttons: {
+            searchHere: string;
+            searchHereHint: string;
+            myLocation: string;
+            myLocationHint: string;
+            addTerrain: string;
+            addTerrainHint: string;
+            validateTerrain: string;
+            validateTerrainHint: string;
+            searching: string;
+        };
         alerts: {
             locationDenied: {
                 title: string;
@@ -98,6 +109,24 @@ export interface PublishTranslations {
         permissionDenied: {
             title: string;
             message: string;
+        };
+    };
+    tutorial: {
+        title: string;
+        buttonText: string;
+        steps: {
+            searchHere: {
+                title: string;
+                description: string;
+            };
+            myLocation: {
+                title: string;
+                description: string;
+            };
+            addTerrain: {
+                title: string;
+                description: string;
+            };
         };
     };
 }

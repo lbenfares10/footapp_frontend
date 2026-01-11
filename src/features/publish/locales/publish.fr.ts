@@ -72,6 +72,17 @@ export const publishFr: PublishTranslations = {
             touchToPlace: "Touchez la carte pour placer le terrain",
             searching: "Recherche de terrains...",
         },
+        buttons: {
+            searchHere: "Rechercher des terrains autour de cette zone",
+            searchHereHint: "Appuyez pour chercher des terrains de football près de l'emplacement actuel de la carte",
+            myLocation: "Centrer la carte sur ma position GPS",
+            myLocationHint: "Appuyez pour déplacer la carte vers votre position actuelle",
+            addTerrain: "Ajouter un terrain personnalisé",
+            addTerrainHint: "Appuyez pour placer un terrain personnalisé sur la carte",
+            validateTerrain: "Valider le terrain sélectionné",
+            validateTerrainHint: "Appuyez pour confirmer le placement du terrain",
+            searching: "Recherche en cours",
+        },
         alerts: {
             locationDenied: {
                 title: "Permission refusée",
@@ -99,6 +110,24 @@ export const publishFr: PublishTranslations = {
         permissionDenied: {
             title: "Permission refusée",
             message: "Active la localisation pour utiliser cette fonctionnalité.",
+        },
+    },
+    tutorial: {
+        title: "Guide des boutons",
+        buttonText: "J'ai compris",
+        steps: {
+            searchHere: {
+                title: "Rechercher ici",
+                description: "Cherche des terrains de football autour de l'emplacement actuel de la carte",
+            },
+            myLocation: {
+                title: "Ma position",
+                description: "Centre la carte sur votre position GPS actuelle",
+            },
+            addTerrain: {
+                title: "Ajouter un terrain",
+                description: "Permet de placer un terrain personnalisé sur la carte",
+            },
         },
     },
 };
