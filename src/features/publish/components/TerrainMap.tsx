@@ -139,6 +139,11 @@ export default function TerrainMap({
   // Effet pour initialiser la carte avec la ville de l'utilisateur
   // 2. Logique de positionnement
   useEffect(() => {
+    // En mode édition avec terrain valide, on ne centre pas sur GPS pour éviter le conflit
+    if (selectedTerrain) {
+      return; // L'effet d'édition gère déjà le centrage
+    }
+
     // CAS A : GPS activé
     if (userLocation) {
       setMapCenter(userLocation);
@@ -165,7 +170,7 @@ export default function TerrainMap({
         // En cas d'erreur API, on reste sur la valeur par défaut (déjà initialisée)
       });
     }
-  }, [userLocation, user?.ville]);
+  }, [userLocation, user?.ville, selectedTerrain]);
 
   // Effet pour gérer le reset de la carte
   useEffect(() => {
@@ -175,6 +180,7 @@ export default function TerrainMap({
       // Remettre les champs de recherche à zéro
       setCountryCode("");
       setSearchCountry("");
+      setSelectedCountry(null);
       setSearchCity("");
       setCustomPin(null);
       // Remettre la vue par défaut
@@ -207,25 +213,35 @@ export default function TerrainMap({
   // --- LOGIQUE METIER ---
 
   const loadTerrainsAroundLocation = async (location: { latitude: number; longitude: number }, villeName?: string) => {
+    console.log("TerrainMap.loadTerrainsAroundLocation - Location:", location);
     setLoading(true);
     let allTerrains = [];
     try {
       const bbox = createBoundingBox(location, 0.05);
+      console.log("TerrainMap.loadTerrainsAroundLocation - Bbox:", bbox);
       const osmList = await searchSoccerPitches(bbox);
+      console.log("TerrainMap.loadTerrainsAroundLocation - OSM terrains:", osmList);
       allTerrains.push(...osmList);
         try {
           const dbTerrains = await getTerrainsInRadius(location.latitude, location.longitude);
+          console.log("TerrainMap.loadTerrainsAroundLocation - DB terrains (raw):", dbTerrains);
           const validTerrains = dbTerrains.filter(t => t.latitude != null && t.longitude != null);
+          console.log("TerrainMap.loadTerrainsAroundLocation - DB terrains (filtered):", validTerrains);
           allTerrains.push(...validTerrains);
         } catch (error) {
+          console.log("TerrainMap.loadTerrainsAroundLocation - DB error:", error);
           toast.warning("Pas de terrains DB");
         }
-      
+
+      console.log("TerrainMap.loadTerrainsAroundLocation - All terrains before filtering:", allTerrains);
       if (allTerrains.length === 0) {
         toast.warning("Aucun terrain trouvé. Zoomez ou changez de zone.");
       }
-      setTerrains(filterCloseTerrains(allTerrains, 500));
+      const filteredTerrains = filterCloseTerrains(allTerrains, 500);
+      console.log("TerrainMap.loadTerrainsAroundLocation - Final terrains after filtering:", filteredTerrains);
+      setTerrains(filteredTerrains);
     } catch (e) {
+      console.log("TerrainMap.loadTerrainsAroundLocation - Error:", e);
       toast.error("Erreur lors du chargement des terrains : " + e);
     } finally {
       setLoading(false);
@@ -282,17 +298,64 @@ export default function TerrainMap({
   };
 
   const onSelectMarker = useCallback(async (terrain: Terrain) => {
-    const center = terrain?.center ?? { lat: terrain?.lat, lon: terrain?.lon };
-    if (!center) {
+    console.log("TerrainMap.onSelectMarker - Terrain sélectionné:", terrain);
+    console.log("TerrainMap.onSelectMarker - terrain.center:", terrain?.center);
+    console.log("TerrainMap.onSelectMarker - terrain.lat:", terrain?.lat, "terrain.lon:", terrain?.lon);
+    console.log("TerrainMap.onSelectMarker - terrain.latitude:", terrain?.latitude, "terrain.longitude:", terrain?.longitude);
+    // Extraction des coordonnées - supporte OSM et DB
+    let center;
+    if (terrain?.center) {
+      console.log("TerrainMap.onSelectMarker - Utilise center");
+      center = terrain.center;
+    } else if (terrain?.lat !== undefined && terrain?.lon !== undefined) {
+      console.log("TerrainMap.onSelectMarker - Utilise lat/lon");
+      center = { lat: terrain.lat, lon: terrain.lon };
+    } else if (terrain?.latitude !== undefined && terrain?.longitude !== undefined) {
+      console.log("TerrainMap.onSelectMarker - Utilise latitude/longitude");
+      center = { lat: terrain.latitude, lon: terrain.longitude };
+    } else {
+      console.log("TerrainMap.onSelectMarker - Aucune coordonnée trouvée");
+    }
+    console.log("TerrainMap.onSelectMarker - Center extrait:", center);
+    if (!center || center.lat === undefined || center.lon === undefined) {
+      console.log("TerrainMap.onSelectMarker - Pas de center valide, appel onSelectTerrain(null)");
       onSelectTerrain(null);
       return;
     }
     const coords = { latitude: center.lat, longitude: center.lon };
-    const fullAddress = await reverseGeocode(coords);
-    const details = parseFullAddress(fullAddress);
-    if (searchCity.trim()) details.ville = searchCity;
-    const nom = getTerrainLabel(terrain.tags || {});
-    onSelectTerrain(terrain, { ...details, nom }, coords);
+    console.log("TerrainMap.onSelectMarker - Coordonnées finales:", coords);
+
+    let finalDetails: TerrainDetails;
+
+    // Si c'est un vrai terrain DB (avec nom, ville, adresse), utiliser ses données directement
+    if (terrain.nom && terrain.ville && terrain.adresse) {
+      console.log("TerrainMap.onSelectMarker - Terrain DB détecté, utilisation données directes");
+      finalDetails = {
+        nom: terrain.nom,
+        rue: "",
+        ville: terrain.ville,
+        codePostal: "",
+        adresseCourte: terrain.adresse
+      };
+    } else {
+      // Terrain OSM : faire reverse geocoding + nom des tags (logique originale)
+      console.log("TerrainMap.onSelectMarker - Terrain OSM détecté, reverse geocoding + tags");
+      const fullAddress = await reverseGeocode(coords);
+      console.log("TerrainMap.onSelectMarker - Adresse complète reverse geocodée:", fullAddress);
+      const details = parseFullAddress(fullAddress);
+      console.log("TerrainMap.onSelectMarker - Détails parsés:", details);
+      if (searchCity.trim()) {
+        details.ville = searchCity;
+        console.log("TerrainMap.onSelectMarker - Ville remplacée par searchCity:", searchCity);
+      }
+      const nom = getTerrainLabel(terrain.tags || {});
+      console.log("TerrainMap.onSelectMarker - Nom du terrain:", nom);
+      finalDetails = { ...details, nom };
+    }
+
+    console.log("TerrainMap.onSelectMarker - Détails finaux envoyés:", finalDetails);
+    console.log("TerrainMap.onSelectMarker - Appel onSelectTerrain avec:", { terrain, details: finalDetails, coords });
+    onSelectTerrain(terrain, finalDetails, coords);
     onToggleAddMode(false);
   }, [onSelectTerrain, onToggleAddMode, searchCity]);
 
@@ -421,6 +484,7 @@ export default function TerrainMap({
               <View style={{ flex: 1 }}>
                 <CitySearch
                   countryCode={countryCode}
+                  value={searchCity}
                   onSelectCity={setSearchCity}
                   onFocus={() => setIsTyping(true)}
                   onBlur={() => setIsTyping(false)}

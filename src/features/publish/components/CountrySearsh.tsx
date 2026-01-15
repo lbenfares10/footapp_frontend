@@ -26,6 +26,9 @@ export default function CountrySearch({ defaultCountryCode, onSelectCountry, onF
     if (defaultCountryCode) {
       const defaultCountry = countriesList.find(c => c.code === defaultCountryCode);
       if (defaultCountry) setSearchCountry(defaultCountry.name);
+    } else {
+      // Remettre à zéro si defaultCountryCode est vide
+      setSearchCountry("");
     }
   }, [defaultCountryCode]);
 

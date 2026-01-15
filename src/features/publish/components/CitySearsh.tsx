@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { View, TextInput, StyleSheet } from "react-native";
 import { useTheme } from "../../../shared/theme/provider";
 import type { Theme } from "../../../shared/theme/types";
@@ -6,20 +6,18 @@ import { useTranslation } from "../../../shared/locales/provider";
 
 type Props = {
   countryCode: string;
+  value?: string;
   onSelectCity: (city: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
 };
 
-export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur }: Props) {
-  const [searchCity, setSearchCity] = useState("");
-
+export default function CitySearch({ countryCode, value, onSelectCity, onFocus, onBlur }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const onChangeCity = (text: string) => {
-    setSearchCity(text);
     onSelectCity(text);
   };
 
@@ -27,7 +25,7 @@ export default function CitySearch({ countryCode, onSelectCity, onFocus, onBlur 
     <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <TextInput
         style={styles.input}
-        value={searchCity}
+        value={value || ""}
         onChangeText={onChangeCity}
         onFocus={onFocus}
         onBlur={onBlur}

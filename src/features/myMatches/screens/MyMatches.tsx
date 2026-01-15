@@ -71,19 +71,16 @@ export default function MyMatchesHome({ navigation }: any) {
         }
         onEndReached={hasNext ? loadMore : undefined}
         onEndReachedThreshold={0.5}
-        initialNumToRender={4}
-        maxToRenderPerBatch={4}
-        windowSize={2}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={3}
         removeClippedSubviews
         getItemLayout={(data, index) => ({
           length: 180, // hauteur approximative d'une carte
           offset: 180 * index + 10 * index, // + séparation
           index,
         })}
-        maintainVisibleContentPosition={{
-          minIndexForVisible: 0,
-          autoscrollToTopThreshold: 10,
-        }}
+        // Supprimé maintainVisibleContentPosition qui causait les espaces blancs lors du scroll rapide
         refreshControl={
           <RefreshControl
             refreshing={loading}
@@ -106,7 +103,7 @@ const createStyles = (theme: Theme) =>
       alignItems: "center",
       backgroundColor: theme.colors.bg.surface,
     },
-    listContent: { padding: 12, paddingBottom: 50 },
+    listContent: { paddingHorizontal: '4%', paddingVertical: 12, paddingBottom: 50 },
     itemSep: { height: 10 },
     empty: {
       color: theme.colors.text.secondary,

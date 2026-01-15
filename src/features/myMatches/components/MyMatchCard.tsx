@@ -14,7 +14,7 @@ import type { Theme } from "../../../shared/theme/types";
 import { getCurrencyByCode } from "../../../shared/utils/supportedCurrencies";
 
 const { width } = Dimensions.get("window");
-const CARD_WIDTH = width - 32; // 16px de marge de chaque côté
+const CARD_WIDTH = width - (width * 0.04 * 2); // Adapter à 4% de padding horizontal de chaque côté
 
 type Props = {
   item: Match & {
