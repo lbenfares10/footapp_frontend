@@ -627,7 +627,7 @@ const createStyles = (theme: Theme) =>
   StyleSheet.create({
     screen: {
       padding: 16,
-      paddingBottom: "30%",
+      paddingBottom: "37%",
       backgroundColor: theme.colors.bg.surface,
       flexGrow: 1,
     },

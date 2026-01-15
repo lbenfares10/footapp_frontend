@@ -143,7 +143,7 @@ const createStyles = (theme: Theme) =>
     content: {
       flex: 1,
       padding: 16,
-      paddingBottom : "35%",
+      paddingBottom : "45%",
       backgroundColor: theme.colors.bg.surface,
     },
     title: {

@@ -500,6 +500,9 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
    * Effectue la validation complète, crée le match via l'API, et gère les erreurs
    */
   const submit = useCallback(async () => {
+    console.log("MatchForm.submit - Mode édition:", isEditMode);
+    console.log("MatchForm.submit - Terrain initial:", initialMatch?.terrain);
+    console.log("MatchForm.submit - TerrainData actuel:", terrainData);
     /* ---------------------------------------------------------------------- */
     /*                           Validation                                  */
     /* ---------------------------------------------------------------------- */
@@ -550,6 +553,12 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       return;
     }
 
+    // Validation des coordonnées du terrain
+    if (!terrainData.latitude || !terrainData.longitude) {
+      toast.error("Veuillez sélectionner le terrain sur la carte en utilisant le bouton +");
+      return;
+    }
+
     /* ---------------------------------------------------------------------- */
     /*                           Soumission                                  */
     /* ---------------------------------------------------------------------- */
@@ -594,13 +603,14 @@ export default function MatchForm({ terrainData, onSuccess, onFormFocus, onProgr
       };
 
       if (isEditMode) {
-        console.log("Mise à jour du match", body);
-        await updateMatch(initialMatch.id, body as UpdateMatchBody);
+        console.log("MatchForm.submit - Mise à jour du match avec body:", body);
+        const response = await updateMatch(initialMatch.id, body as UpdateMatchBody);
+        console.log("MatchForm.submit - Réponse backend updateMatch:", response);
         toast.success(t.publish.form.success.matchUpdated);
       } else {
-        console.log("Création du match", body);
-        await createMatch(body
-        );
+        console.log("MatchForm.submit - Création du match avec body:", body);
+        const response = await createMatch(body);
+        console.log("MatchForm.submit - Réponse backend createMatch:", response);
         toast.success(t.publish.form.success.matchCreated);
       }
       onSuccess(); // Callback de succès (fermeture modal, reset, etc.)
@@ -1034,7 +1044,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     padding: 16
   },
   formContent: {
-    paddingBottom: 200,
+    paddingBottom: 210,
     minHeight: "100%",
   },
   card: {

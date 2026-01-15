@@ -223,7 +223,7 @@ const createStyles = (theme: Theme) =>
   StyleSheet.create({
     screen: {
       flex: 1,
-      paddingBottom: "30%",
+      paddingBottom: "35%",
       backgroundColor: theme.colors.bg.surface,
     },
     headerRow: {

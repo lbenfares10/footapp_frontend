@@ -96,6 +96,16 @@ export default function TerrainMap({
 
       setCustomPin(coords);
 
+      // Notifier le parent avec les coordonnées du terrain enregistré pour synchroniser terrainData
+      const details = {
+        nom: initialMatch?.terrain?.nom || "",
+        rue: "",
+        ville: initialMatch?.terrain?.ville || "",
+        codePostal: "",
+        adresseCourte: initialMatch?.terrain?.adresse || ""
+      };
+      onSelectTerrain(null, details, coords);
+
       // Centre la carte dessus avec un zoom plus serré
       setTimeout(() => {
         mapRef.current?.animateToRegion({
@@ -108,7 +118,7 @@ export default function TerrainMap({
       // Mode création : nettoie le pin vert
       setCustomPin(null);
     }
-  }, [selectedTerrain]); // Se déclenche quand selectedTerrain change
+  }, [selectedTerrain, initialMatch, onSelectTerrain]); // Se déclenche quand selectedTerrain change
 
   // Effet pour vérifier si le tutoriel doit être affiché
   useEffect(() => {
