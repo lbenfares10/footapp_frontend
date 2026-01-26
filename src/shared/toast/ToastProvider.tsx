@@ -38,6 +38,8 @@ export interface ToastConfig {
     duration?: number;
     /** Actions disponibles pour ce toast (optionnel) */
     actions?: ToastAction[];
+    /** Si vrai, le toast ne peut pas être fermé manuellement ou automatiquement (défaut: false) */
+    isMandatory?: boolean;
 }
 
 /**
@@ -132,8 +134,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setToasts((prev) => [...prev, newToast]);
 
         // Configure le timer pour supprimer automatiquement le toast
-        // seulement si pas d'actions (les toasts avec actions restent jusqu'à interaction)
-        if (!config.actions || config.actions.length === 0) {
+        // seulement si pas d'actions et pas obligatoire (les toasts avec actions ou obligatoires restent jusqu'à interaction)
+        if ((!config.actions || config.actions.length === 0) && !config.isMandatory) {
             setTimeout(() => {
                 setToasts((prev) => prev.filter((t) => t.id !== id));
             }, newToast.duration);

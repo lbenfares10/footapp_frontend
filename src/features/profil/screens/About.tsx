@@ -1,6 +1,6 @@
 // src/screens/AboutApp.tsx
 import React, { useMemo } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, Image } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
@@ -27,6 +27,15 @@ export default function About() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.containerContent}>
+      <View style={styles.headerWrapper}>
+        <View style={styles.logoBadge}>
+          <Image
+            source={require("../../../../assets/Logos/matchna_logo_name-png.png")}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+        </View>
+      </View>
       <View style={styles.body}>
         <View style={styles.infoCard}>
           <Text style={styles.description}>
@@ -41,14 +50,14 @@ export default function About() {
 
         <View style={styles.infoCard}>
           <Text style={styles.label}>{t.profil.about.developedBy}</Text>
-          <Text style={styles.value}>Larbi Benfares</Text>
-          <Text style={styles.value}>Youssef Chaiboub</Text>
+          <Text style={styles.value}>BENFARES Larbi </Text>
+          <Text style={styles.value}>CHAIBOUB Youssef</Text>
         </View>
 
-        <TouchableOpacity style={styles.linkBtn} onPress={openWebsite} activeOpacity={0.9}>
+        {/* <TouchableOpacity style={styles.linkBtn} onPress={openWebsite} activeOpacity={0.9}>
           <Ionicons name="globe-outline" size={20} color={theme.colors.bg.surface} />
           <Text style={styles.linkText}>{t.profil.about.visitWebsite}</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         <Text style={styles.footer}>{t.profil.about.footer}</Text>
       </View>
@@ -59,6 +68,18 @@ export default function About() {
 const createStyles = (theme: Theme) => StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg.surface },
   containerContent: { paddingVertical: 16 },
+
+  headerWrapper: {
+    alignItems: "center",
+  },
+  logoBadge: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoImage: {
+    width: 200,
+    height: 120,
+  },
 
   title: {
     color: theme.colors.text.primary,

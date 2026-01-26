@@ -121,6 +121,15 @@ export interface SearchTranslations {
     editMatch: {
         buttonText: string;
     };
+    deleteMatch: {
+        buttonText: string;
+        confirmTitle: string;
+        confirmMessage: string;
+        success: string;
+        error: string;
+        cancel: string;
+        confirm: string;
+    };
     pendingRequests: {
         unknownUser: string;
         offeredBall: string;

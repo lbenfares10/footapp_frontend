@@ -24,12 +24,13 @@ import MapView, { Marker } from "react-native-maps";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 
 // API
-import { acceptPending, getMatchById, rejectPending, voteForMvp } from "../api";
+import { acceptPending, getMatchById, rejectPending, voteForMvp, deleteMatch } from "../api";
 
 // Composants
 import PendingRequests from "../components/PendingRequests";
 import UserMatchAction from "../components/UserMatchAction";
 import EditMatchAction from "../components/EditMatchAction";
+import DeleteMatchAction from "../components/DeleteMatchAction";
 import MvpVoteSection from "../components/MvpVoteSection";
 
 // Provider / hooks
@@ -143,6 +144,35 @@ export default function MatchDetails({ route }: any) {
     },
     [id, userId, loadMatch, t]
   );
+
+  // --- suppression du match ---
+  const handleDelete = useCallback(async () => {
+    toast.showActionToast({
+      message: t.search.deleteMatch.confirmMessage,
+      type: "error",
+      actions: [
+        {
+          label: t.search.deleteMatch.cancel,
+          onPress: () => { },
+          variant: "secondary",
+        },
+        {
+          label: t.search.deleteMatch.confirm,
+          onPress: async () => {
+            try {
+              setLoading(true);
+              await deleteMatch(id);
+              toast.success(t.search.deleteMatch.success);
+              navigation.goBack();
+            } catch (e: any) {
+              toast.error(e?.message || t.search.deleteMatch.error);
+              setLoading(false);
+            }
+          },
+        },
+      ],
+    });
+  }, [id, navigation, t, toast]);
 
   // --- ouvre Google Maps avec lat/lon ---
   const openInMaps = (lat: number, lon: number, label?: string) => {
@@ -615,6 +645,10 @@ export default function MatchDetails({ route }: any) {
               })
             }
           />
+        )}
+
+        {isOwner && !isFinished && (
+          <DeleteMatchAction onPress={handleDelete} />
         )}
 
       </ScrollView>

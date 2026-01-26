@@ -27,7 +27,7 @@ export default function Settings() {
   useEffect(() => {
     (async () => {
       try {
-        const notifs = await getBool(SETTINGS_KEYS.notifications, false);
+        const notifs = await getBool(SETTINGS_KEYS.notifications, true);
         setNotifications(notifs);
       } catch (e) {
         toast.error(t.profil.settings.errors.loadFailed);
@@ -60,7 +60,7 @@ export default function Settings() {
         // Desactiver : supprimer token
         try {
           await updatePushToken(user.id, '');
-          toast.success(t.profil.settings.notifications.disabled);
+          toast.warning(t.profil.settings.notifications.disabled);
         } catch (error) {
           toast.error(t.profil.settings.notifications.disableError + ': ' + error);
           setNotifications(true);

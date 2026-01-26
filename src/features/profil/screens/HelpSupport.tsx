@@ -1,115 +1,66 @@
-// src/screens/HelpSupport.tsx
-import React, { useState, memo, useMemo } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking } from "react-native";
+// src/features/profil/screens/HelpSupport.tsx
+import React, { useMemo, useCallback } from "react";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, Platform } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "../../../shared/theme/provider";
 import { useTranslation } from "../../../shared/locales/provider";
 import type { Theme } from "../../../shared/theme/types";
 import { useToast } from "../../../shared/toast/ToastProvider";
 
-// Sous-composant pour une entrée de FAQ (meilleure lisibilité)
-const AccordionItem = memo(function AccordionItem({
-  id,
-  title,
-  answer,
-  expandedId,
-  onToggle,
-}: {
-  id: number;
-  title: string;
-  answer: string;
-  expandedId: number | null;
-  onToggle: (id: number) => void;
-}) {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createAccordionStyles(theme), [theme]);
-  const expanded = expandedId === id;
-
-  return (
-    <View style={styles.faqItem}>
-      <TouchableOpacity
-        style={styles.faqQuestion}
-        onPress={() => onToggle(id)}
-        accessibilityRole="button"
-        accessibilityLabel={expanded ? "Réduire la réponse" : "Afficher la réponse"}
-        activeOpacity={0.8}
-      >
-        <Text style={styles.questionText}>{title}</Text>
-        <Ionicons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={20}
-          color={theme.colors.text.secondary}
-        />
-      </TouchableOpacity>
-      {expanded && (
-        <View style={styles.answerContainer}>
-          <Text style={styles.answerText}>{answer}</Text>
-        </View>
-      )}
-    </View>
-  );
-});
+const FAQ_EMAIL = "matchnacontact@gmail.com";
 
 export default function HelpSupport() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const toast = useToast();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [expanded, setExpanded] = useState<number | null>(null);
 
-  const faqData = [
-    { id: 1, question: t.profil.help.faq.q1, answer: t.profil.help.faq.a1 },
-    { id: 2, question: t.profil.help.faq.q2, answer: t.profil.help.faq.a2 },
-    { id: 3, question: t.profil.help.faq.q3, answer: t.profil.help.faq.a3 },
-    { id: 4, question: t.profil.help.faq.q4, answer: t.profil.help.faq.a4 },
-  ];
+  const handleEmailSupport = useCallback(async () => {
+    const subject = encodeURIComponent(t.profil.help.emailSubject);
+    const body = encodeURIComponent(t.profil.help.emailBody);
+    const mailtoUrl = `mailto:${FAQ_EMAIL}?subject=${subject}&body=${body}`;
 
-  const toggleFAQ = (id: number) => setExpanded(expanded === id ? null : id);
-
-  const contactSupport = () => {
-    toast.showActionToast({
-      message: "Contacter le support technique ?",
-      type: "info",
-      actions: [
-        {
-          label: "Plus tard",
-          onPress: () => toast.success("Demande reportée"),
-          variant: "secondary"
-        },
-        {
-          label: "Contacter",
-          onPress: () => {
-            toast.error("Oups : Service de support temporairement indisponible");
-          }
-        }
-      ]
-    });
-  };
+    try {
+      const supported = await Linking.canOpenURL(mailtoUrl);
+      if (supported) {
+        await Linking.openURL(mailtoUrl);
+        toast.success(t.profil.help.toast.emailSuccess);
+      } else {
+        toast.error(t.profil.help.toast.emailError);
+      }
+    } catch (error) {
+      toast.error(t.profil.help.toast.emailError);
+    }
+  }, [t, toast]);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t.profil.help.title}</Text>
-        <View style={styles.faqList}>
-          {faqData.map((item) => (
-            <AccordionItem
-              key={item.id}
-              id={item.id}
-              title={item.question}
-              answer={item.answer}
-              expandedId={expanded}
-              onToggle={toggleFAQ}
-            />
-          ))}
-        </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Header Section */}
+      <View style={styles.header}>
+        <Text style={styles.subtitle}>{t.profil.help.description}</Text>
       </View>
 
+      {/* Contact Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t.profil.help.description}</Text>
-        <TouchableOpacity style={styles.contactBtn} onPress={contactSupport} activeOpacity={0.9}>
-          <Ionicons name="mail-outline" size={20} color={theme.colors.accent.onAccent} />
-          <Text style={styles.contactText}>{t.profil.help.contactUs}</Text>
+        <TouchableOpacity
+          style={styles.contactCard}
+          onPress={handleEmailSupport}
+          activeOpacity={0.9}
+        >
+          <View style={styles.contactIconBg}>
+            <Ionicons name="mail" size={24} color={theme.colors.accent.default} />
+          </View>
+          <View style={styles.contactInfo}>
+            <Text style={styles.contactLabel}>{t.profil.help.emailSupport}</Text>
+            <Text style={styles.contactSublabel}>{FAQ_EMAIL}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={theme.colors.text.muted} />
         </TouchableOpacity>
+        <Text style={styles.contactHint}>{t.profil.help.contactDescription}</Text>
       </View>
     </ScrollView>
   );
@@ -121,75 +72,76 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     backgroundColor: theme.colors.bg.surface,
   },
   contentContainer: {
-    padding: 24,
+    padding: 20,
     paddingBottom: 40,
+  },
+  header: {
+    marginTop: 10,
+    marginBottom: 30,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: theme.colors.text.primary,
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: theme.colors.text.secondary,
+    marginTop: 8,
+    lineHeight: 22,
   },
   section: {
     marginBottom: 32,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: theme.colors.accent.default,
-    marginBottom: 16,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border.default,
-  },
-  faqList: {
-    gap: 12,
-  },
-  contactBtn: {
+  contactCard: {
     flexDirection: "row",
-    backgroundColor: theme.colors.accent.default,
+    backgroundColor: theme.colors.bg.elevated,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 20,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: theme.colors.border.muted,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 12,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  contactIconBg: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: theme.colors.accent.default + '15', // 15% opacity
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: theme.colors.accent.default,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  contactText: {
-    color: theme.colors.accent.onAccent,
-    fontWeight: "600",
-    marginLeft: 8,
-    fontSize: 16,
-  },
-});
-
-const createAccordionStyles = (theme: Theme) => StyleSheet.create({
-  faqItem: {
-    backgroundColor: theme.colors.bg.elevated,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: theme.colors.border.default,
-    overflow: "hidden",
-  },
-  faqQuestion: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-  },
-  questionText: {
-    color: theme.colors.text.primary,
-    fontSize: 15,
-    fontWeight: '500',
+  contactInfo: {
     flex: 1,
-    paddingRight: 10,
+    marginLeft: 16,
   },
-  answerContainer: {
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border.default,
-    backgroundColor: theme.colors.bg.surface,
+  contactLabel: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: theme.colors.text.primary,
   },
-  answerText: {
-    color: theme.colors.text.secondary,
+  contactSublabel: {
     fontSize: 14,
-    padding: 16,
-    lineHeight: 22,
+    color: theme.colors.text.secondary,
+    marginTop: 2,
+  },
+  contactHint: {
+    fontSize: 13,
+    color: theme.colors.text.muted,
+    textAlign: 'center',
+    marginTop: 12,
+    paddingHorizontal: 20,
+    lineHeight: 18,
   },
 });

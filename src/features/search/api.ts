@@ -163,7 +163,7 @@ async function fetchMatchesByRadius(params: {
   return data ?? [];
 }
 
-/** ➕ NOUVEAU : Modifier un match (créateur uniquement) */
+/** Modifier un match (créateur uniquement) */
 export async function modifierMatch(
   matchId: number,
   updatedMatch: Partial<Match>,
@@ -175,7 +175,7 @@ export async function modifierMatch(
   return data;
 }
 
-/** ➕ NOUVEAU : Annuler participation à un match */
+/** Annuler participation à un match */
 export async function annulerParticipation(matchId: number, userId: number): Promise<Match> {
   const { data } = await http.delete(`/api/matches/${matchId}/participation`, {
     params: { userId }
@@ -183,12 +183,17 @@ export async function annulerParticipation(matchId: number, userId: number): Pro
   return data;
 }
 
-/** ➕ NOUVEAU : Annuler demande (liste d'attente) */
+/** Annuler demande (liste d'attente) */
 export async function annulerDemande(matchId: number, userId: number): Promise<Match> {
   const { data } = await http.delete(`/api/matches/${matchId}/demande`, {
     params: { userId }
   });
   return data;
+}
+
+/** Supprimer un match (créateur uniquement) */
+export async function deleteMatch(matchId: number): Promise<void> {
+  await http.delete(`/api/matches/${matchId}`);
 }
 
 export async function updatePushToken(userId: number, expoPushToken: string) {

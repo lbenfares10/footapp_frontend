@@ -122,6 +122,15 @@ export const searchAr: SearchTranslations = {
     editMatch: {
         buttonText: "تعديل هذا المباراة",
     },
+    deleteMatch: {
+        buttonText: "حذف هذه المباراة",
+        confirmTitle: "حذف المباراة",
+        confirmMessage: "هل تريد حقاً حذف هذه المباراة؟ هذا الإجراء لا يمكن التراجع عنه.",
+        success: "تم حذف المباراة بنجاح",
+        error: "تعذر حذف المباراة",
+        cancel: "إلغاء",
+        confirm: "حذف",
+    },
     pendingRequests: {
         unknownUser: "غير معروف",
         offeredBall: "اقترح كرة",

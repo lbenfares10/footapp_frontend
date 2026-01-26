@@ -122,6 +122,15 @@ export const searchEn: SearchTranslations = {
     editMatch: {
         buttonText: "Edit this match",
     },
+    deleteMatch: {
+        buttonText: "Delete this match",
+        confirmTitle: "Delete match",
+        confirmMessage: "Do you really want to delete this match? This action is irreversible.",
+        success: "Match deleted successfully",
+        error: "Unable to delete match",
+        cancel: "Cancel",
+        confirm: "Delete",
+    },
     pendingRequests: {
         unknownUser: "Unknown",
         offeredBall: "Offered a ball",

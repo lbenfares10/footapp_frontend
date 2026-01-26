@@ -96,16 +96,13 @@ export interface ProfilTranslations {
     help: {
         title: string;
         description: string;
-        contactUs: string;
-        faq: {
-            q1: string;
-            a1: string;
-            q2: string;
-            a2: string;
-            q3: string;
-            a3: string;
-            q4: string;
-            a4: string;
+        contactDescription: string;
+        emailSupport: string;
+        emailSubject: string;
+        emailBody: string;
+        toast: {
+            emailError: string;
+            emailSuccess: string;
         };
     };
     userProfile: {
@@ -126,6 +123,7 @@ export interface ProfilTranslations {
     };
     terms: {
         title: string;
+        lastUpdated: string;
         section1: string;
         section1Content: string;
         section2: string;

@@ -139,12 +139,8 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 toast.showActionToast({
                     message: currentTranslations.restart.message,
                     type: "warning",
+                    isMandatory: true,
                     actions: [
-                        {
-                            label: currentTranslations.common.cancel,
-                            onPress: () => { },
-                            variant: "secondary"
-                        },
                         {
                             label: currentTranslations.common.confirm,
                             onPress: () => RNRestart.Restart(),

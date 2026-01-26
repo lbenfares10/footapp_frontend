@@ -98,6 +98,7 @@ export const Toast: React.FC<ToastProps> = ({ toast }) => {
      * Ferme le toast avec animation
      */
     const handleDismiss = () => {
+        if (toast.isMandatory) return;
         // Anime le toast vers le bas
         translateY.value = withTiming(100, { duration: 200 });
         opacity.value = withTiming(0, { duration: 200 }, () => {
@@ -114,6 +115,7 @@ export const Toast: React.FC<ToastProps> = ({ toast }) => {
      * Geste de swipe vers le bas pour fermer le toast
      */
     const panGesture = Gesture.Pan()
+        .enabled(!toast.isMandatory)
         .onUpdate((event) => {
             // Permet seulement le swipe vers le bas
             if (event.translationY > 0) {
@@ -186,8 +188,9 @@ export const Toast: React.FC<ToastProps> = ({ toast }) => {
                     {/* Section message (toujours cliquable pour fermer) */}
                     <TouchableOpacity
                         style={styles.messageSection}
-                        activeOpacity={0.9}
+                        activeOpacity={toast.isMandatory ? 1 : 0.9}
                         onPress={handleDismiss}
+                        disabled={toast.isMandatory}
                     >
                         {/* Icône du toast */}
                         <Ionicons name={iconName as any} size={22} color={theme.colors.status.onSuccess} style={styles.icon} />
