@@ -122,9 +122,10 @@ export default function ProfileOverview() {
 
             // 1) upload -> renvoie l’URL publique créée par le backend
             const photoUrl = await uploadUserAvatarAPI(user.id, fileUri);
-
+            
+            
             // 2) met à jour user + storage via AuthProvider
-            updateUser({ photoUrl });
+            updateUser({ photoUrl: photoUrl + '?cache=' + Date.now() });
 
             toast.success("Photo de profil mise à jour.");
         } catch (e: any) {
